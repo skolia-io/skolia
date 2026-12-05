@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     # Only for the type: plugin.py imports the lexicon schema, which imports from lang/
     from ..plugin import LanguagePlugin
 
-LANGS = ("en", "fr", "pl")
+LANGS = ("en", "fr", "pl", "zh")
 
 
 def plugin(lang: str) -> LanguagePlugin:
@@ -26,5 +26,9 @@ def plugin(lang: str) -> LanguagePlugin:
             from .pl import plugin as pl
 
             return pl
+        case "zh":
+            from .zh import plugin as zh
+
+            return zh
         case _:
             raise KeyError(f"no plugin for language {lang!r}; known: {', '.join(LANGS)}")

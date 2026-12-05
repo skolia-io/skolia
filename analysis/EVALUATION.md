@@ -52,7 +52,7 @@ UD French GSD (master, downloaded 2026-11-08), test: 416 sentences, 10k words, t
 
 On the same text analysed and bundled with the lexicon (Kaikki extract of 2026-11-08), the word sheet would mark the token's own form in its table for 825 of 827 verbs, 361 of 361 auxiliaries, 1661 of 1681 nouns and 556 of 565 adjectives that have one. The misses read are parser errors (*bougeront* as first person), capitals without their accent (*Eglise*) and abbreviations (*M.*).
 
-Memory, in the French image (Docker, amd64 emulated), loading the ingest pipeline and analysing and bundling the first 19,948 characters of the test text (the import limit is 20,000; 4011 tokens): 1.08 GiB once loaded, and a peak of 5.74 GiB with Stanza's batches of 5000 words, so the whole text goes through CamemBERT at once. In batches of 1000 words for the tagger and the parser the peak is 3.50 GiB, and the test set's output is byte for byte the same, so the French parser uses 1000.
+Memory, in the French image (Docker, amd64 emulated), loading the ingest pipeline and analysing and bundling the first 19,948 characters of the test text (the import limit is 20,000; 4011 tokens): 1.08 GiB once loaded, and a peak of 5.74 GiB with Stanza's batches of 5000 words, so the whole text goes through CamemBERT at once. In batches of 1000 words the peak is 3.50 GiB, and the test set's output is byte for byte the same, so the French parser uses 1000. That setting then capped only the parser: Stanza's `pos_batch_size` counts sentences, and the tagger's word cap (`batch_maximum_tokens`, 5000) was above the text's 4011 tokens. `batch_words` now sets that cap too; French wasn't measured again.
 
 ## Lexicon coverage
 
@@ -104,3 +104,25 @@ French is next: ahead on features and lemmas, which pick the table cell and the 
 - Each language is scored on its own treebank, all in-domain (Stanza's French and German models are trained on several treebanks including GSD, Russian's on SynTagRus), so the gaps are partly between treebanks.
 - Most Russian misses are lemmas spelled with е where Wiktionary has ё (тяжелый, ученый); folding ё would recover them. Most German misses are compounds (Wirtschaftsgipfel) and lemmas spelled differently from Wiktionary's headwords (letzt). Numbers and names are common misses in all four.
 - Inflection tables: of the gold verbs found, 99.8% of French, 99.8% of German and 97.3% of Russian entries have forms (median 45, 53 and 25 distinct forms).
+
+## Chinese
+
+Simplified Chinese only, scored before it had a plugin (2026-12-05), each pipeline run on its own from the raw text of each test set (one sentence per paragraph) and scored with the CoNLL 2018 evaluator. Words is segmentation, which picks what's looked up and carded. Test sets, UD master as of 2026-11-10: GSDSimp test (500 sentences, 12,010 words; Stanza's and UDPipe's training treebank), PUD (1000 sentences, 21,415 words; traditional, converted with OpenCC 1.4.2 t2s, which changed no lengths), CFL (learner essays, 451 sentences, 7,256 words) and Beginner (graded HSK1–5 sentences, 2,295 sentences, 19,999 words). F1, %.
+
+| Model | Words GSDSimp | PUD | CFL | Beginner | UPOS GSDSimp | LAS GSDSimp | LAS PUD | Time GSDSimp |
+|---|---|---|---|---|---|---|---|---|
+| Stanza 1.15 zh-hans default_accurate (electra-large) | 94.94 | 91.44 | 83.16 | | 92.35 | 80.59 | 57.11 | 54 s |
+| Stanza 1.15 zh-hans default (charlm) | 92.49 | 88.91 | 79.98 | 68.84 | 88.66 | 70.82 | 49.59 | 8 s |
+| UDPipe 2 (`chinese-gsdsimp-ud-2.17-251125`, LINDAT API) | 90.23 | 88.84 | 78.88 | 77.00 | 86.76 | 69.86 | 50.09 | |
+| HanLP 2.1.5 (`CLOSE_TOK_POS_NER_SRL_UDEP_SDP_CON_ELECTRA_SMALL_ZH`) | 83.15 | 90.43 | 93.21 | 89.49 | 64.26 | 30.17 | 41.43 | |
+| LTP 4.2.14 (`LTP/base2`) | 81.39 | 88.51 | 92.17 | 86.52 | 63.07 | | | 7 s |
+| spaCy `zh_core_web_trf` | 78.99 | 87.05 | 89.43 | 83.78 | 61.62 | 27.79 | 39.53 | 6 s |
+| jieba 0.42.1 (segmentation only) | 79.89 | 84.39 | 83.96 | 76.76 | | | | |
+
+Stanza default_accurate is the analyser: ahead of every model on GSDSimp and PUD in words, tags and tree. Times are CPU on an Apple M-series laptop; UDPipe's are a round trip to LINDAT, so they're left out.
+
+- HanLP and LTP segment learner text (CFL, Beginner) 10–20 points better than Stanza. Unchecked whether that is accuracy or those treebanks segmenting more as the CTB-trained models do; their tags and trees aren't UD v2 (LTP's LAS isn't comparable), so they could only split words for Stanza.
+- spaCy's words are pkuseg's (identical scores on all four sets); its parser follows an older conversion.
+- default_accurate wasn't run on Beginner.
+- Memory, macOS arm64 (not the image), one process per run, on the first 20,000 characters of the GSDSimp test text (11,850 words, 495 sentences): default_accurate loads at 2.6 GiB and peaks at 9.9 GiB with Stanza's batches, since the tagger takes up to 5000 words at once whatever its batch size. Capping the tagger and the parser at 1000 words gives 4.7 GiB, at 500 words 3.5 GiB, in 38 s; the output is byte for byte the same in every run. The Chinese parser uses 500. default peaks at 5.6 GiB uncapped and 1.9 GiB at 1000, in 8 s.
+- Not tried: Trankit (2021, installs only with old torch and transformers pinned; trained on GSDSimp like Stanza) and HanLP's multilingual UD model (1.16 GB, its server sends about 140 KB/s).

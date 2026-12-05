@@ -615,7 +615,8 @@
         "type": "string",
         "enum": [
           "Imp",
-          "Perf"
+          "Perf",
+          "Prog"
         ]
       },
       "ConjType": {
@@ -811,7 +812,8 @@
         "type": "string",
         "enum": [
           "Act",
-          "Pass"
+          "Pass",
+          "Cau"
         ]
       },
       "Sense": {

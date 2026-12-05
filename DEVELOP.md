@@ -92,7 +92,7 @@ cd analysis
 uv sync                      # runtime + dev dependencies
 ```
 
-Each language is a package under `src/skolia_analysis/lang/` (`lang/pl/`: COMBO, case reasons; `lang/en/` and `lang/fr/`: Stanza), using Morfeusz, NKJP tags and Walenty from `lib/py/src/skolia/pl/`; each language's lexicon conversion is `lexicon/src/skolia_lexicon/lang/{lang}.py`. The rest of the code is language-neutral and reaches a language through `plugin.py`. Its tests and scripts sit in `tests/pl/` and `scripts/pl/`.
+Each language is a package under `src/skolia_analysis/lang/` (`lang/pl/`: COMBO, case reasons; `lang/en/`, `lang/fr/` and `lang/zh/`: Stanza), using Morfeusz, NKJP tags and Walenty from `lib/py/src/skolia/pl/`; each language's lexicon conversion is `lexicon/src/skolia_lexicon/lang/{lang}.py`. The rest of the code is language-neutral and reaches a language through `plugin.py`. Its tests and scripts sit in `tests/pl/` and `scripts/pl/`.
 
 Models download on first use:
 - COMBO (the default): from Hugging Face into `~/.cache/huggingface/hub`

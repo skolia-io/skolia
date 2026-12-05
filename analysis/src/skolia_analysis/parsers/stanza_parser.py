@@ -11,9 +11,11 @@ from ..parsed import ParsedSentence, ParsedToken, ParsedWord
 if TYPE_CHECKING:
     from stanza.models.common.doc import Document, Token, Word
 
-# tokenize: split into sentences and tokens; mwt: split fused words (zrobiłem -> zrobił + em);
-# pos: UPOS + XPOS + features; lemma: dictionary form; depparse: head + deprel
-PROCESSORS = "tokenize,mwt,pos,lemma,depparse"
+# tokenize: split into sentences and tokens; mwt: split fused words (zrobiłem -> zrobił + em),
+# for languages that have them; pos: UPOS + XPOS + features; lemma: dictionary form;
+# depparse: head + deprel
+MWT = "mwt"
+PROCESSORS = ("tokenize", MWT, "pos", "lemma", "depparse")
 
 # Stanza numbers words in a sentence from 1 and uses head 0 for the root
 ROOT_HEAD = 0
@@ -25,23 +27,34 @@ class StanzaParser:
     """package picks a model set from Stanza's resources.json, e.g. "default",
     "default_accurate" (transformer-based) or "lfg" (trained on another treebank).
     batch_words: how many words the tagger and the parser take at once; None for Stanza's
-    5000, which puts a whole 20,000-character text through a transformer in one batch."""
+    5000, which puts a whole 20,000-character text through a transformer in one batch.
+    mwt: whether the language has fused words to split; Stanza has no mwt model for some
+    (zh-hans) and refuses to load the pipeline if asked for one."""
 
-    def __init__(self, lang: str, package: str, batch_words: int | None = None) -> None:
+    def __init__(
+        self, lang: str, package: str, batch_words: int | None = None, *, mwt: bool = True
+    ) -> None:
         import stanza
 
         self._package = package
+        # The tagger's pos_batch_size counts sentences; its word cap is batch_maximum_tokens.
+        # The parser's depparse_batch_size counts words.
         batches = (
             {}
             if batch_words is None
-            else {"pos_batch_size": batch_words, "depparse_batch_size": batch_words}
+            else {
+                "pos_batch_size": batch_words,
+                "pos_batch_maximum_tokens": batch_words,
+                "depparse_batch_size": batch_words,
+            }
         )
+        processors = ",".join(p for p in PROCESSORS if mwt or p != MWT)
         # Models already in STANZA_RESOURCES_DIR (the image has them) are used as they
         # are: by default Stanza fetches resources.json from GitHub on every start
         self._nlp = stanza.Pipeline(
             lang,
             package=package,
-            processors=PROCESSORS,
+            processors=processors,
             logging_level="WARN",
             download_method=stanza.DownloadMethod.REUSE_RESOURCES,
             **batches,
