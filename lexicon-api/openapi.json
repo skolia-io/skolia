@@ -1626,10 +1626,34 @@
             "items": {
               "$ref": "#/components/schemas/Recording"
             }
+          },
+          "joined": {
+            "description": "For a Chinese form with no pronunciations, of Han characters only and 16 at most, its characters' readings joined, when each character has one",
+            "$ref": "#/components/schemas/JoinedReading"
           }
         },
         "required": ["pronunciations", "recordings"],
         "additionalProperties": false
+      },
+      "JoinedReading": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "enum": ["characters"],
+            "description": "What was joined: characters, each one's own first reading"
+          },
+          "pinyin": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tone-marked pinyin syllables, one for each character"
+          }
+        },
+        "required": ["from", "pinyin"],
+        "additionalProperties": false,
+        "description": "A reading the lexicon doesn't give for the word, joined from its parts' readings: 卡斯蒂利亚 is kǎ sī dì lì yà"
       },
       "Entries": {
         "type": "object",

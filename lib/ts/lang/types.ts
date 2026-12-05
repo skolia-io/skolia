@@ -1,5 +1,5 @@
 // What the reader needs from a language: everything outside lang/ goes through this.
-import type { Pronunciation, Token } from "@skolia/shared/schema";
+import type { Token } from "@skolia/shared/schema";
 import type { Layout, MergeLabels } from "../paradigm.ts";
 
 /** A run of a word's characters, with the reading to show above it, if any. */
@@ -17,6 +17,7 @@ export interface Language {
   /** A label for a token that's only part of a word (the Polish person ending -em), shown
    * instead of its part of speech, without meanings or forms; null for a word. */
   partOfWord(token: Token): string | null;
-  /** The word's characters with their readings above them (Chinese pinyin), or null for none. */
-  ruby?(text: string, said: readonly Pronunciation[]): readonly Ruby[] | null;
+  /** The word's characters with their readings above them, from its readings, each one's
+   * syllables (Chinese pinyin), or null for none. */
+  ruby?(text: string, readings: readonly (readonly string[])[]): readonly Ruby[] | null;
 }

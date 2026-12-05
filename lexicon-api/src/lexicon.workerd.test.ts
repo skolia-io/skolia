@@ -5,7 +5,7 @@ import { body, expectStatus } from "@skolia/util/responses";
 import { compile } from "@skolia/util/query";
 import { sql, type Sql } from "@skolia/util/sql";
 import { LICENSE } from "./licence.ts";
-import { MAX_INCOMING } from "./ports.ts";
+import { MAX_INCOMING, MAX_JOINED_CHARACTERS } from "./ports.ts";
 import { QUERIES } from "./store.ts";
 import { glossed, loadAudio, loadLexicon, type TestEntry } from "./testing/load.ts";
 import { client, env, setup, useLocal } from "./testing/local.ts";
@@ -269,6 +269,52 @@ test("a form without recordings of its own has Commons'", async () => {
   assert.deepEqual(await body("pies", get("pies")), { pronunciations: [], recordings: [] });
 });
 
+test("a Chinese form with no pronunciation has its characters' first readings joined", async () => {
+  const app = setup();
+  await loadLexicon(env, "zh", "lex/1", []);
+  await loadLexicon(env, "pl", "lex/1", []);
+  const said = (...pinyin: string[]) => ({ pronunciations: pinyin.map((syllable) => ({ ipa: `/${syllable}/`, pinyin: [syllable] })) });
+  const characters = [
+    ["卡", "VERB", said("qiǎ")],
+    ["卡", "NOUN", said("kǎ", "qiǎ")],
+    ["斯", "PRON", said("sī")],
+    ["蒂", "NOUN", said("dì")],
+    ["利", "ADJ", said("lì")],
+    ["亚", "ADJ", said("yà")],
+    ["恤", "VERB", said("xù")],
+  ] as const;
+  const xuexi = { pronunciations: [{ ipa: "/ɕy̯ɛ³⁵ ɕi³⁵/", pinyin: ["xué", "xí"] }] };
+  await loadAudio(env, "zh", "lex/1", [...characters, ["学习", "VERB", xuexi]]);
+  await loadAudio(env, "pl", "lex/1", characters);
+  const get = (lang: "zh" | "pl", form: string, upos: "PROPN" | "VERB") =>
+    client(app).lexicons[":lang"].forms[":form"].$get({
+      param: { lang, form: encodeURIComponent(form) },
+      query: { upos, version: "lex/1" },
+    });
+  // A proper noun's characters read as nouns first (卡 kǎ), then as any part of speech
+  assert.deepEqual(await body("卡斯蒂利亚", get("zh", "卡斯蒂利亚", "PROPN")), {
+    pronunciations: [],
+    recordings: [],
+    joined: { from: "characters", pinyin: ["kǎ", "sī", "dì", "lì", "yà"] },
+  });
+  assert.deepEqual(await body("卡利 as a verb", get("zh", "卡利", "VERB")), {
+    pronunciations: [],
+    recordings: [],
+    joined: { from: "characters", pinyin: ["qiǎ", "lì"] },
+  });
+  assert.deepEqual(await body("学习", get("zh", "学习", "VERB")), { ...xuexi, recordings: [] });
+  const nothingJoined = { pronunciations: [], recordings: [] };
+  assert.deepEqual(await body("an unknown character", get("zh", "卡斯龘", "PROPN")), nothingJoined);
+  assert.deepEqual(await body("a Latin letter", get("zh", "T恤", "PROPN")), nothingJoined);
+  assert.deepEqual(await body("digits", get("zh", "3", "PROPN")), nothingJoined);
+  assert.deepEqual(await body("too long", get("zh", "卡".repeat(MAX_JOINED_CHARACTERS + 1), "PROPN")), nothingJoined);
+  assert.equal(
+    (await body("as long as may be", get("zh", "卡".repeat(MAX_JOINED_CHARACTERS), "PROPN"))).joined?.pinyin.length,
+    MAX_JOINED_CHARACTERS,
+  );
+  assert.deepEqual(await body("Polish", get("pl", "卡斯", "PROPN")), nothingJoined);
+});
+
 test("entries by spelling are the lemma's, one per part of speech; 404 for a spelling with none", async () => {
   const app = setup();
   await loadLexicon(env, "pl", "lex/1", [
@@ -344,6 +390,7 @@ test("each lookup seeks an index, and none sorts rows the index doesn't give in 
     candidates: QUERIES.candidates("v", "pies"),
     lowercase: QUERIES.lowercase("v", "pies"),
     formAudio: QUERIES.formAudio("v", ["Psa", "psa"]),
+    formAudioCharacters: QUERIES.formAudio("v", ["卡斯蒂利亚", ..."卡斯蒂利亚"]),
     incoming: QUERIES.incoming("v", "pl:golić:VERB"),
     featureSets: QUERIES.featureSets("v", [1, 2]),
   };

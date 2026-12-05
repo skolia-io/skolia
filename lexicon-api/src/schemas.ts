@@ -3,7 +3,7 @@
 import * as z from "zod";
 import { UPOS } from "@skolia/shared/api";
 import * as schemas from "@skolia/shared/schemas";
-import { MAX_INCOMING } from "./ports.ts";
+import { JOINED_FROM, MAX_INCOMING, MAX_JOINED_CHARACTERS } from "./ports.ts";
 
 export const License = z
   .object({
@@ -92,8 +92,25 @@ export const LemmaParam = z.object({ lang: schemas.Lang, lemma: z.string().min(1
 
 export const FormParam = z.object({ lang: schemas.Lang, form: z.string().min(1).max(100) });
 export const FormQuery = z.object({ upos: z.enum(UPOS), version: Version });
+export const JoinedReading = z
+  .object({
+    from: z.enum(JOINED_FROM).describe("What was joined: characters, each one's own first reading"),
+    pinyin: z.array(z.string()).describe("Tone-marked pinyin syllables, one for each character"),
+  })
+  .meta({
+    id: "JoinedReading",
+    description: "A reading the lexicon doesn't give for the word, joined from its parts' readings: 卡斯蒂利亚 is kǎ sī dì lì yà",
+  });
+
 export const FormAudio = z
-  .object({ pronunciations: z.array(schemas.Pronunciation), recordings: z.array(schemas.Recording) })
+  .object({
+    pronunciations: z.array(schemas.Pronunciation),
+    recordings: z.array(schemas.Recording),
+    joined: JoinedReading.optional().describe(
+      `For a Chinese form with no pronunciations, of Han characters only and ${MAX_JOINED_CHARACTERS} at most, ` +
+        "its characters' readings joined, when each character has one",
+    ),
+  })
   .meta({ id: "FormAudio" });
 
 export const IdParam = z.object({ id: schemas.LemmaId });

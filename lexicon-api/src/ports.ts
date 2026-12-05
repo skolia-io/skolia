@@ -27,14 +27,31 @@ export type Found = {
   readonly featureSets: FeatureSets | null;
 };
 
-export type FormAudio = { readonly pronunciations: Pronunciation[]; readonly recordings: Recording[] };
+/** A spelling's audio as the build files it (form_pronunciation.data). */
+export type StoredAudio = { readonly pronunciations: Pronunciation[]; readonly recordings: Recording[] };
+
+/** Where a joined reading's syllables come from: characters, each one's own first reading. */
+export const JOINED_FROM = ["characters"] as const;
+export type JoinedFrom = (typeof JOINED_FROM)[number];
+
+/** A reading the lexicon doesn't give for the word, made by joining its parts' readings:
+ * 卡斯蒂利亚, missing, is kǎ sī dì lì yà from 卡, 斯, 蒂, 利 and 亚. */
+export type JoinedReading = { readonly from: JoinedFrom; readonly pinyin: string[] };
+
+/** The longest word, in characters, given a reading joined from its characters'. */
+export const MAX_JOINED_CHARACTERS = 16;
+
+/** A form's audio, and when it has no pronunciation but its language reads it character
+ * by character, its characters' readings joined. */
+export type FormAudio = StoredAudio & { readonly joined?: JoinedReading };
 
 /** Each language's lexicon. A version's rows don't change once loaded, so a caller reads
  * the version first (served) and looks up in it: what it caches under a version is what
  * that version has. */
 export interface Lexicon {
-  /** The version the language's lexicon serves, or null before one is loaded. */
+  /** A word form's pronunciations and recordings, in version, as its part of speech has them. */
   formAudio(lang: Lang, version: string, form: string, upos: Upos): Promise<FormAudio>;
+  /** The version the language's lexicon serves, or null before one is loaded. */
   served(lang: Lang): Promise<string | null>;
   /** The entries with these ids, in version. */
   byIds(lang: Lang, version: string, ids: readonly LemmaId[], include: Include): Promise<Found>;

@@ -174,12 +174,14 @@
     const matchesLemma = entry !== undefined && sameWord(entry.lemma, text);
     const audio = matchesLemma ? entry : form;
     const said = mainPronunciations(audio?.pronunciations ?? []);
+    const joined = matchesLemma ? null : (form?.joined ?? null);
     return {
       said,
+      joined,
       lemmaSaid: said.length === 0 && entry && !matchesLemma ? mainPronunciations(entry.pronunciations) : [],
       heard: audio?.recordings?.slice(0, 1) ?? [],
       /** Readings above the headword's characters, which is the token's text */
-      ruby: language.ruby?.(text, said) ?? null,
+      ruby: language.ruby?.(text, joined ? [joined.pinyin] : said.flatMap((p) => (p.pinyin ? [p.pinyin] : []))) ?? null,
     };
   }
 
@@ -487,7 +489,7 @@
         <h2>
           <span lang={langTag(lang)}
             >{#if word.ruby}{#each word.ruby as part, j (j)}{#if part.reading}<ruby
-                    >{part.text}<rt lang="zh-Latn-pinyin">{part.reading}</rt></ruby
+                    >{part.text}<rt lang="zh-Latn-pinyin" class:joined={word.joined !== null}>{part.reading}</rt></ruby
                   >{:else}{part.text}{/if}{/each}{:else}{token.text}{/if}</span
           >
           {@render speakers(word.heard, token.text)}
@@ -552,8 +554,12 @@
           >
         {/each}
       {/snippet}
-      {#if word.said.length > 0 || (word.lemmaSaid.length > 0 && word.entry)}
-        <Pronunciations said={word.said} lemma={word.entry ? { text: word.entry.lemma, lang, said: word.lemmaSaid } : undefined} />
+      {#if word.said.length > 0 || word.joined || (word.lemmaSaid.length > 0 && word.entry)}
+        <Pronunciations
+          said={word.said}
+          joined={word.joined}
+          lemma={word.entry ? { text: word.entry.lemma, lang, said: word.lemmaSaid } : undefined}
+        />
       {/if}
       {#if index === 0}
         <Recordings clips={clips} word={piece.text} lang={lang} playing={clipPlaying} onplay={onplay} />
@@ -999,6 +1005,10 @@
     font-size: 0.5em;
     font-weight: 400;
     color: var(--muted);
+  }
+
+  rt.joined {
+    font-style: italic;
   }
 
   .lemma {

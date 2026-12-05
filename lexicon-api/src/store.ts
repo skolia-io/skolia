@@ -7,12 +7,15 @@ import * as schemas from "@skolia/shared/schemas";
 import {
   MAX_HOMOGRAPHS,
   MAX_INCOMING,
+  MAX_JOINED_CHARACTERS,
   NOTHING_MORE,
   type FormAudio,
   type Found,
   type Include,
   type Incoming,
+  type JoinedReading,
   type Lexicon,
+  type StoredAudio,
 } from "./ports.ts";
 
 const EntryRow = z.object({ data: z.string() });
@@ -54,6 +57,10 @@ const CLOSEST_UPOS: Partial<Record<Upos, readonly Upos[]>> = {
   PART: ["ADV"],
 };
 
+/** The characters a language reads one at a time, each with a reading of its own, so a
+ * word the lexicon lacks can be read by joining its characters' (JoinedReading). */
+const READ_BY_CHARACTER: Record<Lang, RegExp | null> = { en: null, fr: null, pl: null, zh: /^\p{Script=Han}$/u };
+
 const AudioRow = z.object({ form: z.string(), upos: z.string(), data: z.string() });
 
 const Candidate = z.object({ lemma_id: schemas.LemmaId, upos: z.enum(UPOS), sense_count: z.number() });
@@ -83,14 +90,16 @@ export class D1Lexicon implements Lexicon {
     return await this.#find(this.dbs[lang], version, { ids }, include);
   }
 
+  /** The form's audio, its characters' rows sought with its own (charactersOf), so that
+   * a form without a pronunciation can have its characters' joined (joinedOf). */
   async formAudio(lang: Lang, version: string, form: string, upos: Upos): Promise<FormAudio> {
     const spellings = spellingsOf(form);
-    const { results } = await prepare(this.dbs[lang], QUERIES.formAudio(version, spellings)).all();
-    return audioOf(
-      spellings,
-      results.map((row) => AudioRow.parse(row)),
-      upos,
-    );
+    const characters = charactersOf(lang, form);
+    const { results } = await prepare(this.dbs[lang], QUERIES.formAudio(version, [...new Set([...spellings, ...characters])])).all();
+    const rows = results.map((row) => AudioRow.parse(row));
+    const audio = audioOf(spellings, rows, upos);
+    const joined = audio.pronunciations.length === 0 ? joinedOf(characters, rows, upos) : null;
+    return joined === null ? audio : { ...audio, joined };
   }
 
   async resolve(lang: Lang, version: string, id: LemmaId, include: Include): Promise<Found> {
@@ -184,6 +193,25 @@ function spellingsOf(form: string): readonly string[] {
   return [...new Set([form, form.toLowerCase()])];
 }
 
+/** The form's characters, when its language reads them one at a time and every one is
+ * such a character, MAX_JOINED_CHARACTERS at most; none otherwise (T恤, 3D). */
+function charactersOf(lang: Lang, form: string): readonly string[] {
+  const script = READ_BY_CHARACTER[lang];
+  const characters = [...form];
+  if (script === null || characters.length > MAX_JOINED_CHARACTERS) return [];
+  return characters.every((character) => script.test(character)) ? characters : [];
+}
+
+/** The characters' readings joined, each character's the first pronunciation audioOf
+ * picks for it as upos: when each has one of a single syllable, else null. */
+function joinedOf(characters: readonly string[], rows: readonly z.output<typeof AudioRow>[], upos: Upos): JoinedReading | null {
+  const pinyin = characters.flatMap((character) => {
+    const syllables = audioOf([character], rows, upos).pronunciations[0]?.pinyin ?? [];
+    return syllables.length === 1 ? syllables : [];
+  });
+  return characters.length > 0 && pinyin.length === characters.length ? { from: "characters", pinyin } : null;
+}
+
 /** A form's audio from its spellings' rows (QUERIES.formAudio), as the build files them: by
  * part of speech, and Commons' recordings of a spelling under none (upos ""). The
  * pronunciations are those filed under upos or the closest other part of speech (be as
@@ -192,12 +220,12 @@ function spellingsOf(form: string): readonly string[] {
  * since a homograph's would be wrong (the noun lead, /lɛd/, has none; the verb's, /liːd/,
  * would mislead). A form with no pronunciation is matched the same way by its
  * recordings, and one with neither gets Commons'. */
-export function audioOf(spellings: readonly string[], rows: readonly z.output<typeof AudioRow>[], upos: Upos): FormAudio {
+export function audioOf(spellings: readonly string[], rows: readonly z.output<typeof AudioRow>[], upos: Upos): StoredAudio {
   const bySpelling = spellings.map(
-    (spelling) => new Map(rows.filter((row) => row.form === spelling).map((row) => [row.upos, JSON.parse(row.data) as FormAudio])),
+    (spelling) => new Map(rows.filter((row) => row.form === spelling).map((row) => [row.upos, JSON.parse(row.data) as StoredAudio])),
   );
   const closest = [upos, ...(CLOSEST_UPOS[upos] ?? [])];
-  function find(field: keyof FormAudio): FormAudio | undefined {
+  function find(field: keyof StoredAudio): StoredAudio | undefined {
     const filed = bySpelling.flatMap((byPos) => closest.flatMap((pos) => byPos.get(pos) ?? []));
     const any = bySpelling.flatMap((byPos) => [...byPos].flatMap(([pos, audio]) => (pos === "" ? [] : [audio])));
     return [...filed, ...any].find((audio) => audio[field].length > 0);
