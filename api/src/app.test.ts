@@ -52,5 +52,9 @@ test("status parsing ignores malformed blobs", () => {
 });
 
 test("words are counted as runs containing letters", () => {
-  assert.equal(countWords("Idę do psa — 12 razy."), 4);
+  assert.equal(countWords("Idę do psa — 12 razy.", "pl"), 4);
+});
+
+test("Chinese words are counted without spaces between them", () => {
+  assert.equal(countWords("我买了三本书。你去北京吗？", "zh"), 9);
 });
