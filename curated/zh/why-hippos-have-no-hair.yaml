@@ -2,10 +2,10 @@ kind: inline
 title: "为什么河马没有毛发"
 author: "Basilio Gimo, David Ker; translated by Vicky Liu from African Storybook's “Why hippos have no hair”"
 licence: cc-by-3.0
-source: &story https://global-asp.github.io/storybooks-chinese/stories/zh/0111/
+source: &story "https://global-asp.github.io/storybooks-chinese/stories/zh/0111/"
 tags:
-  level: A2
-text: |
+  level: "A2"
+text: |-
   [有一天，兔子在河边散步。]{02}
 
   [河马也在那儿，一边闲逛，一边找些美味的野草来吃。]{03}
@@ -26,27 +26,27 @@ annotations:
     <<: &narration
       kind: audio
       licence: cc-by-3.0
-      author: Zhuo Sun
+      author: "Zhuo Sun"
       source: *story
-    url: https://globalstorybooks.net/media/audio/zh/0111/mp3/02.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0111/mp3/02.mp3"
   "03":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0111/mp3/03.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0111/mp3/03.mp3"
   "04":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0111/mp3/04.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0111/mp3/04.mp3"
   "05":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0111/mp3/05.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0111/mp3/05.mp3"
   "06":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0111/mp3/06.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0111/mp3/06.mp3"
   "07":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0111/mp3/07.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0111/mp3/07.mp3"
   "08":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0111/mp3/08.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0111/mp3/08.mp3"
   "09":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0111/mp3/09.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0111/mp3/09.mp3"

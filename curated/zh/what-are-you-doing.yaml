@@ -2,10 +2,10 @@ kind: inline
 title: "你在做什么？"
 author: "Nina Orange; translated by dohliam from African Storybook's “What are you doing?”"
 licence: cc-by-3.0
-source: &story https://global-asp.github.io/storybooks-chinese/stories/zh/0008/
+source: &story "https://global-asp.github.io/storybooks-chinese/stories/zh/0008/"
 tags:
-  level: A1
-text: |
+  level: "A1"
+text: |-
   [我在唱歌。]{02}
 
   [她在挥手。]{03}
@@ -26,27 +26,27 @@ annotations:
     <<: &narration
       kind: audio
       licence: cc-by-3.0
-      author: Zhuo Sun
+      author: "Zhuo Sun"
       source: *story
-    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/02.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0008/mp3/02.mp3"
   "03":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/03.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0008/mp3/03.mp3"
   "04":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/04.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0008/mp3/04.mp3"
   "05":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/05.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0008/mp3/05.mp3"
   "06":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/06.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0008/mp3/06.mp3"
   "07":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/07.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0008/mp3/07.mp3"
   "08":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/08.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0008/mp3/08.mp3"
   "09":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/09.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0008/mp3/09.mp3"

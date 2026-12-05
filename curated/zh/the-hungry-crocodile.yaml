@@ -2,10 +2,10 @@ kind: inline
 title: "很饿的鳄鱼"
 author: "Christian G.; translated by dohliam from African Storybook's “The hungry crocodile”"
 licence: cc-by-3.0
-source: &story https://global-asp.github.io/storybooks-chinese/stories/zh/0156/
+source: &story "https://global-asp.github.io/storybooks-chinese/stories/zh/0156/"
 tags:
-  level: A1
-text: |
+  level: "A1"
+text: |-
   [从前有一条肚子很饿的鳄鱼。]{02}
 
   [他慢慢地、悄悄地去找东西吃。 然后……]{03}
@@ -20,18 +20,18 @@ annotations:
     <<: &narration
       kind: audio
       licence: cc-by-3.0
-      author: Zhuo Sun
+      author: "Zhuo Sun"
       source: *story
-    url: https://globalstorybooks.net/media/audio/zh/0156/mp3/02.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0156/mp3/02.mp3"
   "03":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0156/mp3/03.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0156/mp3/03.mp3"
   "04":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0156/mp3/04.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0156/mp3/04.mp3"
   "05":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0156/mp3/05.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0156/mp3/05.mp3"
   "06":
     <<: *narration
-    url: https://globalstorybooks.net/media/audio/zh/0156/mp3/06.mp3
+    url: "https://globalstorybooks.net/media/audio/zh/0156/mp3/06.mp3"

@@ -28,10 +28,10 @@ lint project:
         uv run --locked ruff check .
         uv run --locked ruff format --check .
         uv run pyright
-        # The infrastructure scripts' Ruff runs with the analysis's
+        # The infrastructure scripts' and curated/curate.py's Ruff runs with the analysis's
         if [ {{ project }} = analysis ]; then
-          uv run --locked ruff check ../infra/*.py
-          uv run --locked ruff format --check ../infra/*.py
+          uv run --locked ruff check ../infra/*.py ../curated/*.py
+          uv run --locked ruff format --check ../infra/*.py ../curated/*.py
         fi
         ;;
       terraform)
@@ -65,7 +65,7 @@ unit project:
 # Format everything just check checks the format of
 fmt:
     pnpm exec oxfmt --write api e2e ingest lexicon-api oauth-proxy reader lib/ts util infra package.json .oxfmtrc.json .oxlintrc.json
-    uv run --locked ruff format analysis lexicon lib/py infra/*.py
+    uv run --locked ruff format analysis lexicon lib/py infra/*.py curated/*.py
     terraform -chdir=infra fmt -recursive
 
 # Lint a Rust crate or workspace, including tests and examples
