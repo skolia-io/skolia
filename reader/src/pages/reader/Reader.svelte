@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { langTag } from "@skolia/shared/lang";
   import type { DocumentId, DocumentSummary, ReadingNames } from "@skolia/shared/api";
   import { LICENCE_INFO } from "@skolia/shared/api";
   import type { Token } from "@skolia/shared/schema";
@@ -414,7 +415,7 @@
     {#if summary}
       {@const licence = LICENCE_INFO[summary.licence]}
       <div class="title-row">
-        <h1>{summary.title}</h1>
+        <h1 lang={langTag(summary.lang)}>{summary.title}</h1>
         <div class="title-actions">
           {#if signedIn.data}
             <SaveToLists id={id} />
@@ -511,7 +512,7 @@
     {/if}
 
     {#if doc}
-      <article class={["text", { narrated: places.size > 0 }]} lang={reading?.lang} bind:this={article}>
+      <article class={["text", { narrated: places.size > 0 }]} lang={reading && langTag(reading.lang)} bind:this={article}>
         {#each paragraphs as paragraph, group (group)}
           <div class="paragraph" data-paragraph={group}>
             {#each paragraph as { piece: p, index: i } (i)}
@@ -573,20 +574,27 @@
       </article>
       <audio bind:this={audio} bind:paused={paused} onended={() => (clip = null)} preload="none"></audio>
       {#if lexicon.data?.sources.length}
+        {@const credits = [
+          ...lexicon.data.sources.map((source) => ({ title: source.title, url: source.url, note: source.license })),
+          ...(reading?.lang === "pl"
+            ? [
+                {
+                  title: "Wikimedia Commons",
+                  url: "https://commons.wikimedia.org",
+                  note: "recordings credited and licensed on their file pages",
+                },
+              ]
+            : []),
+        ]}
         <footer>
           Dictionary sources
-          {#each lexicon.data.sources as source (source.title)}
-            <a href={source.url}>{source.title}</a>
-            ({source.license})
+          {#each credits as credit, i (credit.title)}
+            {i > 0 ? "; " : ""}<a href={credit.url}>{credit.title}</a> ({credit.note})
           {/each}
-          {#if reading?.lang === "pl"}
-            <a href="https://commons.wikimedia.org">Wikimedia Commons</a>
-            (recordings credited and licensed on their file pages)
-          {/if}
         </footer>
       {/if}
     {:else if plain !== null}
-      <article class="text" lang={summary?.lang} bind:this={article}>{plain}</article>
+      <article class="text" lang={summary && langTag(summary.lang)} bind:this={article}>{plain}</article>
     {/if}
   </main>
 

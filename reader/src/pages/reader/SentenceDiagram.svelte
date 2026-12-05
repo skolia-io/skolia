@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { langTag } from "@skolia/shared/lang";
   // Draws a sentence's diagram (lib/ts/diagram.ts) and lets you pick a word in it. The
   // layout is worked out in shared; this only turns it into SVG and handles selection.
   import { tick } from "svelte";
@@ -129,7 +130,7 @@
         </g>
       {/each}
       {#if diagram.reading.length > 0}
-        <g class="reading-row" lang={lang}>
+        <g class="reading-row" lang={langTag(lang)}>
           {#each diagram.reading as span (span.words[0]?.index)}
             {@const first = span.words[0]}
             <!-- The same as tapping the word's node, which is the keyboard and screen reader's way in -->
@@ -167,7 +168,7 @@
               <tspan
                 class={[CLASS[run.role], { why: run.role === "case" && isSelected && focus.chain.length > 0 }]}
                 font-size={SIZE[run.role]}
-                lang={run.role === "form" ? lang : undefined}>{run.text}</tspan
+                lang={run.role === "form" ? langTag(lang) : undefined}>{run.text}</tspan
               >
             {/each}</text
           >

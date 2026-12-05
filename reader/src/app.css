@@ -66,6 +66,11 @@ a {
   color: var(--accent);
 }
 
+/* Chinese has no italics: slanting a character only distorts it */
+:lang(zh) {
+  font-style: normal;
+}
+
 h1 {
   font-family: var(--reading);
   font-weight: 600;

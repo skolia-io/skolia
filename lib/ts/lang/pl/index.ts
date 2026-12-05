@@ -5,6 +5,7 @@ import { layout, mergeLabels } from "./paradigm.ts";
 const PERSON_ENDING = "aglt";
 
 export const polish: Language = {
+  tag: "pl",
   paradigm: layout,
   mergeLabels,
   cases: true,

@@ -1,7 +1,7 @@
 // A sentence's dependency analysis as a tree of words for the structure view: what each
 // word is, what it hangs from, and why it has its case. No geometry: see diagram.ts.
-import type { CaseRule, Deprel, Token } from "@skolia/shared/schema";
-import { CASE_NAME, UPOS_LABEL } from "./ud.ts";
+import type { CaseRule, Token } from "@skolia/shared/schema";
+import { CASE_NAME, markerOf, posLabel, type Marker } from "./ud.ts";
 
 export interface Word {
   /** The token's index in the sentence, which selections refer to. */
@@ -78,8 +78,8 @@ export function parseSentence(tokens: readonly Token[], options: SentenceOptions
       token,
       form: ending ? `-${token.text}` : token.text,
       ending,
-      pos: partOfWord?.(token) ?? UPOS_LABEL[token.upos],
-      relation: token.head === null ? null : relationName(token.deprel),
+      pos: partOfWord?.(token) ?? posLabel(token, index),
+      relation: token.head === null ? null : relationName(token, index),
       caseName: withCases && value ? CASE_NAME[value] : null,
       root: token.head === null,
       head,
@@ -213,9 +213,11 @@ const RELATION: Partial<Record<string, string>> = {
   obl: "adverbial",
   "obl:arg": "complement",
   "obl:agent": "agent",
+  "obl:patient": "object (把)",
   nmod: "modifier",
   "nmod:arg": "complement",
   "nmod:poss": "possessive",
+  "nmod:tmod": "time",
   amod: "adjective",
   det: "determiner",
   "det:poss": "possessive",
@@ -223,10 +225,11 @@ const RELATION: Partial<Record<string, string>> = {
   "det:nummod": "numeral",
   advmod: "adverb",
   "advmod:neg": "negation",
-  case: "preposition",
   cc: "conjunction",
   conj: "coordinated",
   mark: "links clause",
+  "mark:adv": "adverb marker",
+  "mark:rel": "relative marker",
   aux: "auxiliary",
   cop: "copula",
   expl: "dummy subject",
@@ -238,18 +241,26 @@ const RELATION: Partial<Record<string, string>> = {
   "acl:relcl": "relative clause",
   advcl: "adverbial clause",
   nummod: "number",
+  clf: "measure word",
   flat: "name",
   fixed: "phrase",
   compound: "compound",
+  "compound:ext": "extent marker",
   appos: "apposition",
   parataxis: "side clause",
   vocative: "address",
   discourse: "discourse",
+  "discourse:sp": "sentence particle",
+  dislocated: "set apart",
   dep: "related",
 };
 
-export function relationName(deprel: Deprel | null): string {
+const MARKER: Record<Marker, string> = { preposition: "preposition", postposition: "postposition", particle: "particle" };
+
+export function relationName(token: Token, index: number): string {
+  const { deprel } = token;
   if (deprel === null) return "";
+  if (deprel === "case") return MARKER[markerOf(token, index)];
   return RELATION[deprel] ?? RELATION[deprel.split(":")[0] ?? ""] ?? deprel;
 }
 

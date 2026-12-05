@@ -6,16 +6,18 @@ import { featureWords } from "./ud.ts";
  * EntryParadigm docstring in lexicon/src/skolia_lexicon/schema.py). */
 const CONTEXTUAL: ReadonlySet<string> = new Set(["PronType", "ExtPos"]);
 
-/** The first transcription for each accent: Wiktionary lists the usual one first, then
- * variants (family has seven UK ones). */
-export function mainPronunciations(said: Pronunciation[]): Pronunciation[] {
-  const seen = new Set<string>();
-  return said.filter((p) => {
-    const accents = p.accents?.join(",") ?? "";
-    if (seen.has(accents)) return false;
-    seen.add(accents);
-    return true;
-  });
+/** The first transcription for each accent and reading: Wiktionary lists the usual one
+ * first, then variants (family has seven UK ones). A Chinese word keeps each of its
+ * readings (了 le, liǎo, liào). */
+export function mainPronunciations(said: readonly Pronunciation[]): Pronunciation[] {
+  const key = (p: Pronunciation): string => JSON.stringify([p.accents ?? [], p.pinyin ?? []]);
+  return said.filter((p, i) => said.findIndex((q) => key(q) === key(p)) === i);
+}
+
+/** Tone-marked pinyin syllables as a learner writes the word: xuéxí, and xī'ān with an
+ * apostrophe where a syllable starting with a, o or e would run into the one before. */
+export function pinyinText(syllables: readonly string[]): string {
+  return syllables.map((syllable, i) => (i > 0 && /^[aoe]/iu.test(syllable.normalize("NFD")) ? `'${syllable}` : syllable)).join("");
 }
 
 /** Every feature the token has (bar contextual ones) has the same value in feats. */

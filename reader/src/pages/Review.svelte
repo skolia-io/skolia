@@ -13,7 +13,7 @@
     type Rating,
     type User,
   } from "@skolia/shared/api";
-  import { LANGUAGES } from "@skolia/shared/lang";
+  import { LANGUAGES, langTag } from "@skolia/shared/lang";
   import { formatCaseReason } from "../lib/case-explanations.ts";
   import type { Entry, Sense } from "@skolia/shared/schema";
   import { formTables, lemmaTables, type Table } from "@skolia/shared/paradigm";
@@ -194,7 +194,7 @@
 <svelte:window onkeydown={onkeydown} />
 
 {#snippet lemma(c: DueCard)}
-  <p class="prompt" lang={langOf(c)}>{lemmaOf(c)}</p>
+  <p class="prompt" lang={langTag(langOf(c))}>{lemmaOf(c)}</p>
 {/snippet}
 
 {#snippet prompt(c: DueCard)}
@@ -210,7 +210,7 @@
 <!-- The sentence with the word left blank and its lemma to go on, or filled in -->
 {#snippet sentence(c: DueCard, cloze: Cloze, filled: boolean)}
   {@const parts = blankParts(cloze)}
-  <p class="sentence" lang={langOf(c)}>
+  <p class="sentence" lang={langTag(langOf(c))}>
     {parts.before}{#if filled}
       <mark>{parts.blank}</mark>
     {:else}
@@ -299,7 +299,7 @@
           {@const info = LANGUAGE_INFO[c.lang]}
           <li class={{ done: toReview(c) === 0 }}>
             <a class="whole" href="#/review/{c.lang}">
-              <span class="language" lang={c.lang}><span class="flag" aria-hidden="true">{info.flag}</span> {info.endonym}</span>
+              <span class="language" lang={langTag(c.lang)}><span class="flag" aria-hidden="true">{info.flag}</span> {info.endonym}</span>
               {@render tally(c)}
             </a>
           </li>

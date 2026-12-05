@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { langTag } from "@skolia/shared/lang";
   import type { AnnotationId, Lang } from "@skolia/shared/api";
   import type { AudioAnnotation, Clip } from "../lib/annotations.ts";
 
@@ -32,7 +33,7 @@
       {/if}
     </button>
     {#if words !== word}
-      <span lang={lang}>{words}</span>
+      <span lang={langTag(lang)}>{words}</span>
     {/if}
   </p>
 {/each}

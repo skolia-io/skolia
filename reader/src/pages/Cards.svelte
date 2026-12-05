@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { langTag } from "@skolia/shared/lang";
   import { createQuery } from "@tanstack/svelte-query";
   import {
     LANGS,
@@ -92,7 +93,7 @@
     {#if user && selected}
       <select aria-label="Language" value={selected} onchange={(event) => (location.hash = `#/cards/${event.currentTarget.value}`)}>
         {#each LANGS as code (code)}
-          <option value={code} lang={code}>{LANGUAGE_INFO[code].flag} {LANGUAGE_INFO[code].endonym}</option>
+          <option value={code} lang={langTag(code)}>{LANGUAGE_INFO[code].flag} {LANGUAGE_INFO[code].endonym}</option>
         {/each}
       </select>
     {/if}
@@ -112,7 +113,7 @@
       <ul class="cards" class:stale={list.isPlaceholderData}>
         {#each groups as { lemmaId, page, rows } (lemmaId)}
           <li>
-            <p><strong class="lemma" lang={selected}>{lemmaOf(lemmaId, page)}</strong></p>
+            <p><strong class="lemma" lang={langTag(selected)}>{lemmaOf(lemmaId, page)}</strong></p>
             {#if glossOf(lemmaId, page)}
               <p class="muted">{glossOf(lemmaId, page)}</p>
             {/if}
@@ -123,7 +124,7 @@
                   {#if card.kind === "cloze"}
                     {@const parts = blankParts(card.data)}
                     <p class="front"
-                      ><span class="sentence" lang={selected}>{parts.before}<mark>{parts.blank}</mark>{parts.after}</span>
+                      ><span class="sentence" lang={langTag(selected)}>{parts.before}<mark>{parts.blank}</mark>{parts.after}</span>
                       <a class="muted" href="#/doc/{card.data.documentId}">Source</a></p
                     >
                   {:else}

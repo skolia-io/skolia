@@ -11,3 +11,8 @@ export const LANGUAGES: Record<Lang, Language> = {
   pl: polish,
   zh: chinese,
 };
+
+/** The language's tag for a lang attribute: zh-Hans for Chinese. */
+export function langTag(lang: Lang): string {
+  return LANGUAGES[lang].tag;
+}

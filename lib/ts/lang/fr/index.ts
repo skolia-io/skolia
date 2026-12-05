@@ -2,6 +2,7 @@ import type { Language } from "../types.ts";
 import { layout } from "./paradigm.ts";
 
 export const french: Language = {
+  tag: "fr",
   paradigm: layout,
   cases: false,
   // The analysis gives no case reasons and the lexicon no frames for French

@@ -1,0 +1,747 @@
+{
+ "entries": {
+  "zh:小明:PROPN": {
+   "lemma_id": "zh:小明:PROPN",
+   "lemma": "小明",
+   "upos": "PROPN",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "Xiao Ming, a name often given to a boy in examples and jokes",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/ɕi̯ɑʊ̯²¹⁴⁻²¹ miŋ³⁵/",
+     "pinyin": [
+      "Xiǎo",
+      "Míng"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:在:ADP": {
+   "lemma_id": "zh:在:ADP",
+   "lemma": "在",
+   "upos": "ADP",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "at; in; on",
+     "tags": []
+    },
+    {
+     "gloss": "during; in the course of",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/t͡saɪ̯⁵¹/",
+     "pinyin": [
+      "zài"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:图书馆:NOUN": {
+   "lemma_id": "zh:图书馆:NOUN",
+   "lemma": "图书馆",
+   "upos": "NOUN",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "library",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/tʰu³⁵ ʂu⁵⁵ ku̯än²¹⁴/",
+     "pinyin": [
+      "tú",
+      "shū",
+      "guǎn"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:里:ADP": {
+   "lemma_id": "zh:里:ADP",
+   "lemma": "里",
+   "upos": "ADP",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "inside; in",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/li²¹⁴/",
+     "pinyin": [
+      "lǐ"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:看:VERB": {
+   "lemma_id": "zh:看:VERB",
+   "lemma": "看",
+   "upos": "VERB",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "to look at; to see",
+     "tags": []
+    },
+    {
+     "gloss": "to read",
+     "tags": []
+    },
+    {
+     "gloss": "to visit; to call on",
+     "tags": []
+    },
+    {
+     "gloss": "to look after",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/kʰän⁵¹/",
+     "pinyin": [
+      "kàn"
+     ]
+    },
+    {
+     "ipa": "/kʰän⁵⁵/",
+     "pinyin": [
+      "kān"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:书:NOUN": {
+   "lemma_id": "zh:书:NOUN",
+   "lemma": "书",
+   "upos": "NOUN",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "book",
+     "tags": []
+    },
+    {
+     "gloss": "letter",
+     "tags": []
+    },
+    {
+     "gloss": "document",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/ʂu⁵⁵/",
+     "pinyin": [
+      "shū"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:他:PRON": {
+   "lemma_id": "zh:他:PRON",
+   "lemma": "他",
+   "upos": "PRON",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "he; him",
+     "tags": []
+    },
+    {
+     "gloss": "another; other",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/tʰä⁵⁵/",
+     "pinyin": [
+      "tā"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:买:VERB": {
+   "lemma_id": "zh:买:VERB",
+   "lemma": "买",
+   "upos": "VERB",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "to buy; to purchase",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/maɪ̯²¹⁴/",
+     "pinyin": [
+      "mǎi"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:了:AUX": {
+   "lemma_id": "zh:了:AUX",
+   "lemma": "了",
+   "upos": "AUX",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "marks a completed action",
+     "tags": []
+    },
+    {
+     "gloss": "marks a change of state",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/lə/",
+     "pinyin": [
+      "le"
+     ]
+    },
+    {
+     "ipa": "/li̯ɑʊ̯²¹⁴/",
+     "pinyin": [
+      "liǎo"
+     ]
+    },
+    {
+     "ipa": "/li̯ɑʊ̯⁵¹/",
+     "pinyin": [
+      "liào"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:老师:NOUN": {
+   "lemma_id": "zh:老师:NOUN",
+   "lemma": "老师",
+   "upos": "NOUN",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "teacher",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/lɑʊ̯²¹⁴⁻²¹ ʂʐ̩⁵⁵/",
+     "pinyin": [
+      "lǎo",
+      "shī"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:推荐:VERB": {
+   "lemma_id": "zh:推荐:VERB",
+   "lemma": "推荐",
+   "upos": "VERB",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "to recommend",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/tʰu̯eɪ̯⁵⁵ t͡ɕi̯ɛn⁵¹/",
+     "pinyin": [
+      "tuī",
+      "jiàn"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:的:PART": {
+   "lemma_id": "zh:的:PART",
+   "lemma": "的",
+   "upos": "PART",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "links a description to the noun after it: 我买的书, the book I bought",
+     "tags": []
+    },
+    {
+     "gloss": "of; 's",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/tə/",
+     "pinyin": [
+      "de"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:故事:NOUN": {
+   "lemma_id": "zh:故事:NOUN",
+   "lemma": "故事",
+   "upos": "NOUN",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "story; tale",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/ku⁵¹ ʂʐ̩⁵¹/",
+     "pinyin": [
+      "gù",
+      "shi"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:很:ADV": {
+   "lemma_id": "zh:很:ADV",
+   "lemma": "很",
+   "upos": "ADV",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "very; quite",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/xən²¹⁴/",
+     "pinyin": [
+      "hěn"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:好看:VERB": {
+   "lemma_id": "zh:好看:VERB",
+   "lemma": "好看",
+   "upos": "VERB",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "good-looking; nice to look at",
+     "tags": []
+    },
+    {
+     "gloss": "interesting; good (of a book or film)",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/xɑʊ̯²¹⁴ kʰän⁵¹/",
+     "pinyin": [
+      "hǎo",
+      "kàn"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:喜欢:VERB": {
+   "lemma_id": "zh:喜欢:VERB",
+   "lemma": "喜欢",
+   "upos": "VERB",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "to like; to be fond of",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/ɕi²¹⁴⁻²¹ xu̯än/",
+     "pinyin": [
+      "xǐ",
+      "huan"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:三:NUM": {
+   "lemma_id": "zh:三:NUM",
+   "lemma": "三",
+   "upos": "NUM",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "three",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/sän⁵⁵/",
+     "pinyin": [
+      "sān"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:本:NOUN": {
+   "lemma_id": "zh:本:NOUN",
+   "lemma": "本",
+   "upos": "NOUN",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "measure word for books, notebooks and volumes",
+     "tags": []
+    },
+    {
+     "gloss": "root; origin",
+     "tags": []
+    },
+    {
+     "gloss": "this; one's own",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/pən²¹⁴/",
+     "pinyin": [
+      "běn"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:下午:NOUN": {
+   "lemma_id": "zh:下午:NOUN",
+   "lemma": "下午",
+   "upos": "NOUN",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "afternoon",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/ɕi̯ä⁵¹ u²¹⁴/",
+     "pinyin": [
+      "xià",
+      "wǔ"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:慢慢:ADV": {
+   "lemma_id": "zh:慢慢:ADV",
+   "lemma": "慢慢",
+   "upos": "ADV",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "slowly; gradually",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/män⁵¹ män⁵¹/",
+     "pinyin": [
+      "màn",
+      "màn"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:地:PART": {
+   "lemma_id": "zh:地:PART",
+   "lemma": "地",
+   "upos": "PART",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "turns what comes before it into an adverb: 慢慢地走, to walk slowly",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/tə/",
+     "pinyin": [
+      "de"
+     ]
+    },
+    {
+     "ipa": "/ti⁵¹/",
+     "pinyin": [
+      "dì"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:回:VERB": {
+   "lemma_id": "zh:回:VERB",
+   "lemma": "回",
+   "upos": "VERB",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "to return; to go back",
+     "tags": []
+    },
+    {
+     "gloss": "to reply",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/xu̯eɪ̯³⁵/",
+     "pinyin": [
+      "huí"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:家:NOUN": {
+   "lemma_id": "zh:家:NOUN",
+   "lemma": "家",
+   "upos": "NOUN",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "home",
+     "tags": []
+    },
+    {
+     "gloss": "family",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/t͡ɕi̯ä⁵⁵/",
+     "pinyin": [
+      "jiā"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:你:PRON": {
+   "lemma_id": "zh:你:PRON",
+   "lemma": "你",
+   "upos": "PRON",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "you",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/ni²¹⁴/",
+     "pinyin": [
+      "nǐ"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:明天:NOUN": {
+   "lemma_id": "zh:明天:NOUN",
+   "lemma": "明天",
+   "upos": "NOUN",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "tomorrow",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/miŋ³⁵ tʰi̯ɛn⁵⁵/",
+     "pinyin": [
+      "míng",
+      "tiān"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:也:ADV": {
+   "lemma_id": "zh:也:ADV",
+   "lemma": "也",
+   "upos": "ADV",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "also; too",
+     "tags": []
+    },
+    {
+     "gloss": "either (in negative sentences)",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/i̯ɛ²¹⁴/",
+     "pinyin": [
+      "yě"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:来:VERB": {
+   "lemma_id": "zh:来:VERB",
+   "lemma": "来",
+   "upos": "VERB",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "to come",
+     "tags": []
+    },
+    {
+     "gloss": "to do (in place of a more specific verb)",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/laɪ̯³⁵/",
+     "pinyin": [
+      "lái"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  },
+  "zh:吗:PART": {
+   "lemma_id": "zh:吗:PART",
+   "lemma": "吗",
+   "upos": "PART",
+   "grammar": {},
+   "senses": [
+    {
+     "gloss": "turns a statement into a yes-no question",
+     "tags": []
+    }
+   ],
+   "relations": [],
+   "pronunciations": [
+    {
+     "ipa": "/mä/",
+     "pinyin": [
+      "ma"
+     ]
+    }
+   ],
+   "paradigms": [],
+   "frames": []
+  }
+ }
+}

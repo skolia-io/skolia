@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { langTag } from "@skolia/shared/lang";
   import { createInfiniteQuery, createQuery, keepPreviousData } from "@tanstack/svelte-query";
   import type { DocumentKey, DocumentSummary, Lang, User } from "@skolia/shared/api";
   import type { Cursor } from "@skolia/shared/page";
@@ -90,7 +91,7 @@
         <select class={{ active: lang !== "all" }} bind:value={lang} aria-label="Language">
           <option value="all">All languages</option>
           {#each LANGS as code (code)}
-            <option value={code} lang={code}>{LANGUAGE_INFO[code].flag} {LANGUAGE_INFO[code].endonym}</option>
+            <option value={code} lang={langTag(code)}>{LANGUAGE_INFO[code].flag} {LANGUAGE_INFO[code].endonym}</option>
           {/each}
         </select>
         <select class={{ active: importer !== "all" }} bind:value={importer} aria-label="Imported by">
