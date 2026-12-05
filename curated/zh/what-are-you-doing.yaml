@@ -1,0 +1,52 @@
+kind: inline
+title: "你在做什么？"
+author: "Nina Orange; translated by dohliam from African Storybook's “What are you doing?”"
+licence: cc-by-3.0
+source: &story https://global-asp.github.io/storybooks-chinese/stories/zh/0008/
+tags:
+  level: A1
+text: |
+  [我在唱歌。]{02}
+
+  [她在挥手。]{03}
+
+  [我在拍手。]{04}
+
+  [她在伸手。]{05}
+
+  [他在叫喊。]{06}
+
+  [我在回答。]{07}
+
+  [她在聆听。]{08}
+
+  [你在做什么？]{09}
+annotations:
+  "02":
+    <<: &narration
+      kind: audio
+      licence: cc-by-3.0
+      author: Zhuo Sun
+      source: *story
+    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/02.mp3
+  "03":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/03.mp3
+  "04":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/04.mp3
+  "05":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/05.mp3
+  "06":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/06.mp3
+  "07":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/07.mp3
+  "08":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/08.mp3
+  "09":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0008/mp3/09.mp3

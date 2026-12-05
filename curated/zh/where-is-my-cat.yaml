@@ -1,0 +1,52 @@
+kind: inline
+title: "我的小猫猫在哪儿？"
+author: "Clare Verbeek, Thembani Dladla, Zanele Buthelezi; translated by dohliam from African Storybook's “Where is my cat?”"
+licence: cc-by-nc-3.0
+source: &story https://global-asp.github.io/storybooks-chinese/stories/zh/0009/
+tags:
+  level: A1
+text: |
+  [我的小猫猫在哪儿？]{02}
+
+  [是不是在床底下？]{03}
+
+  [是不是在碗柜上面？]{04}
+
+  [是不是在沙发后面？]{05}
+
+  [是不是在垃圾桶旁边？]{06}
+
+  [是不是在篮子里面？]{07}
+
+  [是不是在房子外面？]{08}
+
+  [原来在这里！]{09}
+annotations:
+  "02":
+    <<: &narration
+      kind: audio
+      licence: cc-by-nc-3.0
+      author: Zhuo Sun
+      source: *story
+    url: https://globalstorybooks.net/media/audio/zh/0009/mp3/02.mp3
+  "03":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0009/mp3/03.mp3
+  "04":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0009/mp3/04.mp3
+  "05":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0009/mp3/05.mp3
+  "06":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0009/mp3/06.mp3
+  "07":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0009/mp3/07.mp3
+  "08":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0009/mp3/08.mp3
+  "09":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0009/mp3/09.mp3
