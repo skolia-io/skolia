@@ -5,7 +5,7 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Each has its own lexicon database, LEXICON_{LANG} in lexicon-api/wrangler.template.jsonc (lib/ts/api.ts LANGS)
-langs := "en fr pl"
+langs := "en fr pl zh"
 
 _default:
     @just --list
@@ -201,6 +201,8 @@ load-lexicon env *flags:
       out=$(nix eval --raw "$build.outPath")
       state=$(infra/load-lexicon.py state {{ env }} --lang "$lang" --built-from "$out" $sample {{ flags }})
       if [ "$state" = current ]; then echo "{{ env }}: $lang already has $out"; continue; fi
+      # Nothing else built it when only the lexicon changed, not the language's image
+      analysis/scripts/fetch_inputs.sh "$lang"
       out=$(nix build --no-link --print-out-paths "$build")
       infra/cache-push.sh "$out"
       if [ {{ env }} != local ]; then infra/plan.py deploying {{ env }} lexicon; fi

@@ -214,6 +214,9 @@ class VerbSource:
     grammar_tags = ()
     version = ""
 
+    def entries(self, entry: KaikkiEntry) -> Iterable[KaikkiEntry]:
+        return (entry,)
+
     def convert(self, entry: KaikkiEntry) -> Converted | None:
         if entry.get("word") != "golić":
             return None

@@ -100,6 +100,7 @@ test("anyone sees what analysis is doing, without the texts they can't see", asy
           ["waiting", { id: shared, title: "Shared" }],
         ],
       },
+      { lang: "zh", jobs: null },
     ],
   );
   assert.deepEqual(

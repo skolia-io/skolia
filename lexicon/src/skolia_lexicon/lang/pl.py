@@ -7,7 +7,7 @@ and converted with the same code the analyser uses.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from importlib.metadata import version
 from typing import TYPE_CHECKING
 
@@ -145,6 +145,9 @@ class Source:
     def hand_entries(self) -> Iterator[Converted]:
         for (lemma, upos), glosses in HAND_SENSES.items():
             yield Converted(lemma, (upos,), [{"gloss": g, "tags": []} for g in glosses])
+
+    def entries(self, entry: KaikkiEntry) -> Iterable[KaikkiEntry]:
+        return (entry,)
 
     def convert(self, entry: KaikkiEntry) -> Converted | None:
         word, pos = entry.get("word", ""), entry.get("pos", "")

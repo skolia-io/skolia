@@ -9,7 +9,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$root/data/inputs"
 
-[ $# -gt 0 ] || set -- en fr pl
+[ $# -gt 0 ] || set -- en fr pl zh
 for lang in "$@"; do
   built=("$root/analysis#lexicon-$lang")
   case $lang in
@@ -19,6 +19,7 @@ for lang in "$@"; do
       names=" kaikki.org-dictionary-Polish.jsonl walenty_20180630-text.zip commons-recordings-pl.txt "
       built+=("$root/analysis#walenty")
       ;;
+    zh) names=" kaikki.org-dictionary-Chinese.jsonl cedict_ts.u8 " ;;
     *) echo "fetch_inputs.sh: unknown language $lang" >&2; exit 2 ;;
   esac
   # --max-jobs 0: fetch, but never build

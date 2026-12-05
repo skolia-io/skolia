@@ -98,7 +98,8 @@ jobs:
         run: .github/uninterruptible.sh just deploy-infra ${{ inputs.env }}
 
   # Each language's lexicon database, made whole from a build with Nix from the lexicon and
-  # venv build-ingest-image put in the Nix cache (just load-lexicon), so after it when it runs
+  # venv build-ingest-image put in the Nix cache (just load-lexicon), so after it when it runs;
+  # a lexicon whose image didn't change is built here, from its inputs in R2
   load-lexicon:
     needs: [deploy-infra, build-ingest-image]
     if: ${{ !cancelled() && !failure() && fromJSON(inputs.plan).lexicon }}

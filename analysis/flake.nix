@@ -162,10 +162,26 @@
             "sha256-Fo8HSG6OTLS/IZyDshh1UMdlUh6aO5YjLlNV7u0B8VA="
           )
         ];
+        # The Chinese ELECTRA Stanza's Simplified Chinese models are built on
+        zh = [
+          (hfModel "chinese-electra-180g-large" "hfl/chinese-electra-180g-large-discriminator"
+            "d017e219578df8e4885484edbc8969dbdea9cbe0"
+            [
+              "added_tokens.json"
+              "config.json"
+              "pytorch_model.bin"
+              "special_tokens_map.json"
+              "tokenizer.json"
+              "tokenizer_config.json"
+              "vocab.txt"
+            ]
+            "sha256-DTBUNoFYRKCr7Yu8C+3wLfWFm9YYUVcaB6+dx3yQEC0="
+          )
+        ];
       };
       # Stanza's default_accurate models for stanza 1.15.0 (uv.lock), which it finds
-      # through resources.json. French's revision is stanza-fr's v1.15.0 tag, where
-      # Stanza 1.15.0 downloads from.
+      # through resources.json. French's and Chinese's revisions are their repos' v1.15.0
+      # tags, where Stanza 1.15.0 downloads from.
       stanzaModels = {
         en = fetched "stanza-en" "sha256-CF2X1eOj/xrBEmj1g7yvokAgvpNVCgcighkYFdIib0U=" ''
           python ${./scripts/fetch_stanza.py} $out en 4003b0a5a175588fd8f6cb17fde741350f5fd725 \
@@ -179,12 +195,20 @@
             pos/combined_camembert-large.pt depparse/combined_camembert-large.pt \
             pretrain/conll17.pt forward_charlm/newswiki.pt backward_charlm/newswiki.pt
         '';
+        zh = fetched "stanza-zh" "sha256-593iTdxh7bY+nW/WeT6hT4Xg+uVHkn8qE9Xo80Cq8kY=" ''
+          python ${./scripts/fetch_stanza.py} $out zh-hans 1a7af107ab8949af00b17882356159e7ac4f78f8 \
+            tokenize/gsdsimp_charlm.pt lemma/gsdsimp_charlm.pt \
+            pos/gsdsimp_electra-large.pt depparse/gsdsimp_electra-large.pt \
+            pretrain/fasttext157.pt forward_charlm/gigaword.pt backward_charlm/gigaword.pt
+        '';
       };
+      # Stanza's name for a language, where it differs (the plugin's STANZA_LANG)
+      stanzaLang = lang: { zh = "zh-hans"; }.${lang} or lang;
       stanzaResources =
         lang:
         pkgs.runCommand "stanza-resources" { } ''
           mkdir $out
-          ln -s ${stanzaModels.${lang}}/${lang} $out/${lang}
+          ln -s ${stanzaModels.${lang}}/${stanzaLang lang} $out/${stanzaLang lang}
           ln -s ${
             pkgs.fetchurl {
               # A commit, as main's copy changes (it did on 2026-11-09)
@@ -247,6 +271,12 @@
           mkdir $out
           skolia-build-lexicon pl ${input."kaikki.org-dictionary-Polish.jsonl"} ${migrations} \
             $out/pl.sqlite --commons ${input."commons-recordings-pl.txt"} --data ${walenty}
+        '';
+        zh = pkgs.runCommand "skolia-lexicon-zh" { nativeBuildInputs = [ lexiconEnv ]; } ''
+          mkdir $out data
+          ln -s ${input."cedict_ts.u8"} data/cedict_ts.u8
+          skolia-build-lexicon zh ${input."kaikki.org-dictionary-Chinese.jsonl"} ${migrations} \
+            $out/zh.sqlite --data data
         '';
       };
 
@@ -342,6 +372,7 @@
             "pl"
             "en"
             "fr"
+            "zh"
           ]
         );
       packages =
@@ -377,6 +408,6 @@
     in
     {
       packages = lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ] packages;
-      checks.${system} = lib.genAttrs [ "pl" "en" "fr" ] check;
+      checks.${system} = lib.genAttrs [ "pl" "en" "fr" "zh" ] check;
     };
 }

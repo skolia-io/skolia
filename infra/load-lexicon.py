@@ -58,7 +58,7 @@ log = logging.getLogger("load-lexicon")
 TEMPLATE = LEXICON / "wrangler.template.jsonc"
 # Where just dev-api's wrangler dev keeps its local state, every Worker's
 DEV_STATE = ROOT / "api" / ".wrangler" / "state"
-LANGS = ("en", "fr", "pl")
+LANGS = ("en", "fr", "pl", "zh")
 # infra/variables.tf's location
 LOCATION = "oc"
 # D1's longest statement is 100 KB; the longest row is 35 KB (English)

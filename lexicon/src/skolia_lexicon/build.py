@@ -118,6 +118,8 @@ class Extract:
 
     read: int
     """Kaikki entries read."""
+    skipped: int
+    """Kaikki entries none of whose spellings the analyser looks up."""
     converted: list[Converted]
     """The entries the analyser looks up, in the extract's order."""
     pronunciations: Pronunciations
@@ -131,15 +133,19 @@ def read(source: LexiconSource, path: Path) -> Extract:
     pronunciations: Pronunciations = {}
     recordings: Recordings = {}
     derivatives: list[VerbDerivative] = []
-    count = 0
-    for entry in kaikki.read(path):
+    count = skipped = 0
+    for kaikki_entry in kaikki.read(path):
         count += 1
-        derivatives.extend(_verb_derivatives(entry))
-        if (said := source.pronounce(entry)) is not None:
-            _add_said(said, pronunciations, recordings)
-        if (result := source.convert(entry)) is not None:
-            converted.append(result)
-    return Extract(count, converted, pronunciations, recordings, derivatives)
+        found = len(converted)
+        for entry in source.entries(kaikki_entry):
+            derivatives.extend(_verb_derivatives(entry))
+            if (said := source.pronounce(entry)) is not None:
+                _add_said(said, pronunciations, recordings)
+            if (result := source.convert(entry)) is not None:
+                converted.append(result)
+        if len(converted) == found:
+            skipped += 1
+    return Extract(count, skipped, converted, pronunciations, recordings, derivatives)
 
 
 def _add_said(said: Pronounced, pronunciations: Pronunciations, recordings: Recordings) -> None:
@@ -324,7 +330,7 @@ def build(
     )
     stats = Stats(
         entries=extract.read,
-        skipped=extract.read - len(extract.converted),
+        skipped=extract.skipped,
         pronounced=len(extract.pronunciations),
         recorded=len(extract.recordings),
         commons=len(by_word),

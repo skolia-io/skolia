@@ -83,6 +83,9 @@ class Source:
     grammar_tags: frozenset[str] = frozenset()
     version = ""
 
+    def entries(self, entry: KaikkiEntry) -> Iterable[KaikkiEntry]:
+        return (entry,)
+
     def convert(self, entry: KaikkiEntry) -> Converted | None:
         headword = _headword(entry)
         if headword is None:

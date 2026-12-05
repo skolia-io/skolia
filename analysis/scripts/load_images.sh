@@ -10,7 +10,7 @@ cd "$root"
 
 langs=("$@")
 # The languages in ingest/wrangler.jsonc
-[ ${#langs[@]} -gt 0 ] || langs=(pl en fr)
+[ ${#langs[@]} -gt 0 ] || langs=(pl en fr zh)
 for lang in "${langs[@]}"; do
   name=skolia-ingest-$lang
   tag=$(nix eval --raw "./analysis#ingest-$lang.imageTag")

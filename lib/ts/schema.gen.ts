@@ -454,6 +454,7 @@ export type Accent = "UK" | "US";
 export interface Pronunciation {
   ipa: string;
   accents?: Accent[];
+  pinyin?: string[];
 }
 
 export interface Recording {

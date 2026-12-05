@@ -47,20 +47,29 @@ def dump(path: Path) -> str:
 
 
 @pytest.mark.parametrize(
-    ("language", "commons", "expected"),
+    ("language", "commons", "data", "expected"),
     [
-        ("en", None, (10, build.Stats(entries=12, skipped=2, pronounced=5, recorded=2))),
-        ("fr", None, (9, build.Stats(entries=13, skipped=2, pronounced=6, recorded=1))),
+        ("en", None, None, (10, build.Stats(entries=12, skipped=2, pronounced=5, recorded=2))),
+        ("fr", None, None, (9, build.Stats(entries=13, skipped=2, pronounced=6, recorded=1))),
         (
             "pl",
             FIXTURES / "pl.commons.txt",
+            None,
             (12, build.Stats(entries=13, skipped=2, pronounced=9, recorded=2, commons=2)),
+        ),
+        # Each character is filed under every UPOS a character may have (zh.CHARACTER_UPOS)
+        (
+            "zh",
+            None,
+            FIXTURES / "zh",
+            (41, build.Stats(entries=13, skipped=6, pronounced=41, recorded=26)),
         ),
     ],
 )
 def test_build_matches_snapshot(
     language: lang.Lang,
     commons: Path | None,
+    data: Path | None,
     expected: tuple[int, build.Stats],
     tmp_path: Path,
 ) -> None:
@@ -68,7 +77,7 @@ def test_build_matches_snapshot(
         pytest.importorskip("morfeusz2")
     contents, stats = build.build(
         language,
-        lang.source(language),
+        lang.source(language, data),
         build.Inputs(FIXTURES / f"{language}.kaikki.jsonl", commons),
         lang.frames(language, None),
     )

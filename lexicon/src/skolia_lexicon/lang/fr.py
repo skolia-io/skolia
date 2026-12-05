@@ -81,6 +81,9 @@ class Source:
     grammar_tags = GRAMMAR_TAGS
     version = ""
 
+    def entries(self, entry: KaikkiEntry) -> Iterable[KaikkiEntry]:
+        return (entry,)
+
     def convert(self, entry: KaikkiEntry) -> Converted | None:
         word, pos = entry.get("word", ""), entry.get("pos", "")
         upos = kaikki.POS.get(pos)

@@ -1,0 +1,91 @@
+## entry (lemma_id, version, lemma, upos, data, lemma_lower, sense_count)
+zh:中国:PROPN	$VERSION	中国	PROPN	{"lemma_id":"zh:中国:PROPN","lemma":"中国","upos":"PROPN","grammar":{},"senses":[{"gloss":"China","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	中国	1
+zh:后:ADJ	$VERSION	后	ADJ	{"lemma_id":"zh:后:ADJ","lemma":"后","upos":"ADJ","grammar":{},"senses":[{"gloss":"queen; empress","tags":[]},{"gloss":"behind; back","tags":[]},{"gloss":"later; after","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	后	3
+zh:后:ADP	$VERSION	后	ADP	{"lemma_id":"zh:后:ADP","lemma":"后","upos":"ADP","grammar":{},"senses":[{"gloss":"queen; empress","tags":[]},{"gloss":"behind; back","tags":[]},{"gloss":"later; after","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	后	3
+zh:后:ADV	$VERSION	后	ADV	{"lemma_id":"zh:后:ADV","lemma":"后","upos":"ADV","grammar":{},"senses":[{"gloss":"queen; empress","tags":[]},{"gloss":"behind; back","tags":[]},{"gloss":"later; after","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	后	3
+zh:后:AUX	$VERSION	后	AUX	{"lemma_id":"zh:后:AUX","lemma":"后","upos":"AUX","grammar":{},"senses":[{"gloss":"queen; empress","tags":[]},{"gloss":"behind; back","tags":[]},{"gloss":"later; after","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	后	3
+zh:后:CCONJ	$VERSION	后	CCONJ	{"lemma_id":"zh:后:CCONJ","lemma":"后","upos":"CCONJ","grammar":{},"senses":[{"gloss":"queen; empress","tags":[]},{"gloss":"behind; back","tags":[]},{"gloss":"later; after","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	后	3
+zh:后:DET	$VERSION	后	DET	{"lemma_id":"zh:后:DET","lemma":"后","upos":"DET","grammar":{},"senses":[{"gloss":"queen; empress","tags":[]},{"gloss":"behind; back","tags":[]},{"gloss":"later; after","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	后	3
+zh:后:NOUN	$VERSION	后	NOUN	{"lemma_id":"zh:后:NOUN","lemma":"后","upos":"NOUN","grammar":{},"senses":[{"gloss":"queen; empress","tags":[]},{"gloss":"behind; back","tags":[]},{"gloss":"later; after","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	后	3
+zh:后:NUM	$VERSION	后	NUM	{"lemma_id":"zh:后:NUM","lemma":"后","upos":"NUM","grammar":{},"senses":[{"gloss":"queen; empress","tags":[]},{"gloss":"behind; back","tags":[]},{"gloss":"later; after","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	后	3
+zh:后:PART	$VERSION	后	PART	{"lemma_id":"zh:后:PART","lemma":"后","upos":"PART","grammar":{},"senses":[{"gloss":"queen; empress","tags":[]},{"gloss":"behind; back","tags":[]},{"gloss":"later; after","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	后	3
+zh:后:PRON	$VERSION	后	PRON	{"lemma_id":"zh:后:PRON","lemma":"后","upos":"PRON","grammar":{},"senses":[{"gloss":"queen; empress","tags":[]},{"gloss":"behind; back","tags":[]},{"gloss":"later; after","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	后	3
+zh:后:SCONJ	$VERSION	后	SCONJ	{"lemma_id":"zh:后:SCONJ","lemma":"后","upos":"SCONJ","grammar":{},"senses":[{"gloss":"queen; empress","tags":[]},{"gloss":"behind; back","tags":[]},{"gloss":"later; after","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	后	3
+zh:后:VERB	$VERSION	后	VERB	{"lemma_id":"zh:后:VERB","lemma":"后","upos":"VERB","grammar":{},"senses":[{"gloss":"queen; empress","tags":[]},{"gloss":"behind; back","tags":[]},{"gloss":"later; after","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	后	3
+zh:学:ADJ	$VERSION	学	ADJ	{"lemma_id":"zh:学:ADJ","lemma":"学","upos":"ADJ","grammar":{},"senses":[{"gloss":"to learn; to study","tags":["transitive"]},{"gloss":"school","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	学	2
+zh:学:ADP	$VERSION	学	ADP	{"lemma_id":"zh:学:ADP","lemma":"学","upos":"ADP","grammar":{},"senses":[{"gloss":"to learn; to study","tags":["transitive"]},{"gloss":"school","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	学	2
+zh:学:ADV	$VERSION	学	ADV	{"lemma_id":"zh:学:ADV","lemma":"学","upos":"ADV","grammar":{},"senses":[{"gloss":"to learn; to study","tags":["transitive"]},{"gloss":"school","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	学	2
+zh:学:AUX	$VERSION	学	AUX	{"lemma_id":"zh:学:AUX","lemma":"学","upos":"AUX","grammar":{},"senses":[{"gloss":"to learn; to study","tags":["transitive"]},{"gloss":"school","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	学	2
+zh:学:CCONJ	$VERSION	学	CCONJ	{"lemma_id":"zh:学:CCONJ","lemma":"学","upos":"CCONJ","grammar":{},"senses":[{"gloss":"to learn; to study","tags":["transitive"]},{"gloss":"school","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	学	2
+zh:学:DET	$VERSION	学	DET	{"lemma_id":"zh:学:DET","lemma":"学","upos":"DET","grammar":{},"senses":[{"gloss":"to learn; to study","tags":["transitive"]},{"gloss":"school","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	学	2
+zh:学:NOUN	$VERSION	学	NOUN	{"lemma_id":"zh:学:NOUN","lemma":"学","upos":"NOUN","grammar":{},"senses":[{"gloss":"to learn; to study","tags":["transitive"]},{"gloss":"school","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	学	2
+zh:学:NUM	$VERSION	学	NUM	{"lemma_id":"zh:学:NUM","lemma":"学","upos":"NUM","grammar":{},"senses":[{"gloss":"to learn; to study","tags":["transitive"]},{"gloss":"school","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	学	2
+zh:学:PART	$VERSION	学	PART	{"lemma_id":"zh:学:PART","lemma":"学","upos":"PART","grammar":{},"senses":[{"gloss":"to learn; to study","tags":["transitive"]},{"gloss":"school","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	学	2
+zh:学:PRON	$VERSION	学	PRON	{"lemma_id":"zh:学:PRON","lemma":"学","upos":"PRON","grammar":{},"senses":[{"gloss":"to learn; to study","tags":["transitive"]},{"gloss":"school","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	学	2
+zh:学:SCONJ	$VERSION	学	SCONJ	{"lemma_id":"zh:学:SCONJ","lemma":"学","upos":"SCONJ","grammar":{},"senses":[{"gloss":"to learn; to study","tags":["transitive"]},{"gloss":"school","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	学	2
+zh:学:VERB	$VERSION	学	VERB	{"lemma_id":"zh:学:VERB","lemma":"学","upos":"VERB","grammar":{},"senses":[{"gloss":"to learn; to study","tags":["transitive"]},{"gloss":"school","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	学	2
+zh:学习:AUX	$VERSION	学习	AUX	{"lemma_id":"zh:学习:AUX","lemma":"学习","upos":"AUX","grammar":{},"senses":[{"gloss":"to study; to learn","tags":[],"examples":[{"text":"刻苦学习","translation":"to study hard"}]}],"relations":[],"paradigms":[],"frames":[]}	学习	1
+zh:学习:VERB	$VERSION	学习	VERB	{"lemma_id":"zh:学习:VERB","lemma":"学习","upos":"VERB","grammar":{},"senses":[{"gloss":"to study; to learn","tags":[],"examples":[{"text":"刻苦学习","translation":"to study hard"}]}],"relations":[],"paradigms":[],"frames":[]}	学习	1
+zh:漂亮:ADJ	$VERSION	漂亮	ADJ	{"lemma_id":"zh:漂亮:ADJ","lemma":"漂亮","upos":"ADJ","grammar":{},"senses":[{"gloss":"pretty; beautiful","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	漂亮	1
+zh:漂亮:VERB	$VERSION	漂亮	VERB	{"lemma_id":"zh:漂亮:VERB","lemma":"漂亮","upos":"VERB","grammar":{},"senses":[{"gloss":"pretty; beautiful","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	漂亮	1
+zh:还:ADJ	$VERSION	还	ADJ	{"lemma_id":"zh:还:ADJ","lemma":"还","upos":"ADJ","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
+zh:还:ADP	$VERSION	还	ADP	{"lemma_id":"zh:还:ADP","lemma":"还","upos":"ADP","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
+zh:还:ADV	$VERSION	还	ADV	{"lemma_id":"zh:还:ADV","lemma":"还","upos":"ADV","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
+zh:还:AUX	$VERSION	还	AUX	{"lemma_id":"zh:还:AUX","lemma":"还","upos":"AUX","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
+zh:还:CCONJ	$VERSION	还	CCONJ	{"lemma_id":"zh:还:CCONJ","lemma":"还","upos":"CCONJ","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
+zh:还:DET	$VERSION	还	DET	{"lemma_id":"zh:还:DET","lemma":"还","upos":"DET","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
+zh:还:NOUN	$VERSION	还	NOUN	{"lemma_id":"zh:还:NOUN","lemma":"还","upos":"NOUN","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
+zh:还:NUM	$VERSION	还	NUM	{"lemma_id":"zh:还:NUM","lemma":"还","upos":"NUM","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
+zh:还:PART	$VERSION	还	PART	{"lemma_id":"zh:还:PART","lemma":"还","upos":"PART","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
+zh:还:PRON	$VERSION	还	PRON	{"lemma_id":"zh:还:PRON","lemma":"还","upos":"PRON","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
+zh:还:SCONJ	$VERSION	还	SCONJ	{"lemma_id":"zh:还:SCONJ","lemma":"还","upos":"SCONJ","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
+zh:还:VERB	$VERSION	还	VERB	{"lemma_id":"zh:还:VERB","lemma":"还","upos":"VERB","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
+## featureset (version, id, feature, value)
+## form_pronunciation (form, upos, version, data)
+中国	PROPN	$VERSION	{"pronunciations":[{"ipa":"/ʈ͡ʂʊŋ⁵⁵ ku̯ɔ³⁵/","pinyin":["Zhōng","guó"]}],"recordings":[]}
+后	ADJ	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	ADP	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	ADV	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	AUX	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	CCONJ	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	DET	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	NOUN	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	NUM	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	PART	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	PRON	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	SCONJ	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	VERB	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	ADJ	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	ADP	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	ADV	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	AUX	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	CCONJ	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	DET	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	NOUN	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	NUM	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	PART	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	PRON	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	SCONJ	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	VERB	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学习	AUX	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵ ɕi³⁵/","pinyin":["xué","xí"]}],"recordings":[{"audio":"zh-xuéxí.ogg","mp3_url":"https://example.org/zh-xuéxí.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学习	VERB	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵ ɕi³⁵/","pinyin":["xué","xí"]}],"recordings":[{"audio":"zh-xuéxí.ogg","mp3_url":"https://example.org/zh-xuéxí.ogg.mp3","tags":["Mandarin","Standard"]}]}
+漂亮	ADJ	$VERSION	{"pronunciations":[{"ipa":"/pʰi̯ɑʊ̯⁵¹ li̯ɑŋ¹/","pinyin":["piào","liang"]}],"recordings":[]}
+漂亮	VERB	$VERSION	{"pronunciations":[{"ipa":"/pʰi̯ɑʊ̯⁵¹ li̯ɑŋ¹/","pinyin":["piào","liang"]}],"recordings":[]}
+还	ADJ	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	ADP	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	ADV	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	AUX	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	CCONJ	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	DET	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	NOUN	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	NUM	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	PART	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	PRON	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	SCONJ	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	VERB	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+## loaded (id, version, built_from)
+## meta (key, value)
+attribution	Meanings and pronunciations from Wiktionary (https://en.wiktionary.org) via kaikki.org, CC BY-SA 4.0; simplified and traditional spellings from CC-CEDICT (https://cc-cedict.org), CC BY-SA 4.0
+lang	zh
+version	11+kaikki-79dbcfc21b30+cedict-6ca4ef0231df
+## relation (source_id, version, ord, target_lemma, target_id, kind, data)

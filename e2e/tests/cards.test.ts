@@ -5,7 +5,7 @@ import { allPages, type Cursor } from "@skolia/shared/page";
 import { e2eUserKey } from "@skolia/api/e2e-keys";
 import { body, expectStatus } from "@skolia/util/responses";
 import { client } from "./client.ts";
-import { WORDS } from "./words.ts";
+import { UNINFLECTED, WORDS } from "./words.ts";
 
 /** The start of today in UTC: when today's new cards count from. */
 function dayStart(): string {
@@ -56,7 +56,7 @@ async function cards(key: string, lang: Lang): Promise<void> {
       `${lang}: a card without its lexicon entry`,
     );
   }
-  assert.ok(Object.keys(added.featureSets).length > 0, `${lang}: due cards without feature sets`);
+  if (!UNINFLECTED.has(lang)) assert.ok(Object.keys(added.featureSets).length > 0, `${lang}: due cards without feature sets`);
 
   const [card, other] = added.cards;
   if (!card || !other) throw new Error(`${lang}: ${added.cards.length} cards, expected 2`);

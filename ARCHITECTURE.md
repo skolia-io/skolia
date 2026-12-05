@@ -39,6 +39,7 @@ flowchart LR
       CPL["ingest-pl: COMBO, Morfeusz, pl.sqlite"]
       CEN["ingest-en: Stanza, en.sqlite"]
       CFR["ingest-fr: Stanza, fr.sqlite"]
+      CZH["ingest-zh: Stanza, zh.sqlite"]
     end
   end
 
@@ -248,6 +249,8 @@ Chinese (Simplified only): the same, with Stanza's `zh-hans` `default_accurate` 
 Built offline (`lexicon/src/skolia_lexicon/`) into one SQLite file per language in the lexicon Worker's D1 schema (`lexicon-api/migrations`), keyed by the analyser's `lemma_id`, which `infra/load-lexicon.py` copies into D1. The lexicon follows the analyser's conventions: each Kaikki (Wiktionary) headword is looked up in Morfeusz and converted with the analyser's own code, so `który` is filed as DET just as the analyser tags it.
 
 English and French have no Morfeusz: headwords are filed under Kaikki's part of speech mapped to UPOS, and Wiktionary's inflection table gives the paradigm.
+
+Chinese is filed under simplified spellings, which the analyser's lemmas are. Wiktionary keeps a word's meanings and readings on its traditional page; the simplified page is a soft redirect, often to the wrong page (还 to 塢 and 浮). So redirects aren't followed: a traditional entry is filed under the simplified spellings CC-CEDICT pairs it with (and its own forms name), and an entry under its own word too when that's also simplified (后, queen, also has 後's behind). A character has no part of speech in Wiktionary, so it's filed under every UPOS the analyser gives a character. Only Mandarin senses, their examples in simplified characters, and mainland Standard Chinese readings (pinyin with Sinological IPA) are kept; there are no paradigms.
 
 ```
 entry(lemma_id, version, lemma, upos, data, lemma_lower, sense_count)  data: the Entry as JSON but its audio;
