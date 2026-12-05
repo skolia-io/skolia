@@ -1,0 +1,244 @@
+from pathlib import Path
+
+import pytest
+
+from skolia_lexicon import build
+from skolia_lexicon.kaikki import KaikkiEntry, KaikkiSound
+from skolia_lexicon.lang import zh as lexicon_zh
+
+CEDICT = Path(__file__).resolve().parents[1] / "fixtures" / "zh" / lexicon_zh.CEDICT_FILE
+
+
+@pytest.fixture(scope="module")
+def source() -> lexicon_zh.Source:
+    return lexicon_zh.Source(CEDICT)
+
+
+def pinyin(text: str, *tags: str, raw: list[str] | None = None) -> KaikkiSound:
+    sound: KaikkiSound = {
+        "zh_pron": text,
+        "tags": ["Mandarin", "Standard-Chinese", *tags, "Pinyin"],
+    }
+    if raw is not None:
+        sound["raw_tags"] = raw
+    return sound
+
+
+def ipa(text: str, *tags: str, raw: list[str] | None = None) -> KaikkiSound:
+    sound: KaikkiSound = {
+        "ipa": text,
+        "tags": ["Mandarin", "Standard-Chinese", *tags, "Sinological-IPA"],
+    }
+    if raw is not None:
+        sound["raw_tags"] = raw
+    return sound
+
+
+def redirect(word: str, *targets: str) -> KaikkiEntry:
+    entry: KaikkiEntry = {"word": word, "pos": "soft-redirect", "senses": [{"tags": ["no-gloss"]}]}
+    return entry | {"redirects": list(targets)}  # pyright: ignore[reportReturnType]
+
+
+def character(word: str, *glosses: str, sounds: list[KaikkiSound] | None = None) -> KaikkiEntry:
+    return {
+        "word": word,
+        "pos": "character",
+        "senses": [{"glosses": [gloss]} for gloss in glosses],
+        "sounds": sounds or [],
+    }
+
+
+XUE = character("學", "to learn; to study", sounds=[pinyin("xué"), ipa("/ɕy̯ɛ³⁵/")])
+BEI = character("孛", "comet", sounds=[pinyin("bèi"), ipa("/peɪ̯⁵¹/")])
+HAI = character("還", "still; yet", "to return", sounds=[pinyin("hái"), ipa("/xaɪ̯³⁵/")])
+WU = character("塢", "low-lying area", sounds=[pinyin("wù"), ipa("/u⁵¹/")])
+FU = character("浮", "to float", sounds=[pinyin("fú"), ipa("/fu³⁵/")])
+HOU_QUEEN = character("后", "queen; empress", sounds=[pinyin("hòu"), ipa("/xoʊ̯⁵¹/")])
+HOU_BEHIND = character("後", "behind; back", sounds=[pinyin("hòu"), ipa("/xoʊ̯⁵¹/")])
+
+
+def lexicon(source: lexicon_zh.Source, *entries: KaikkiEntry) -> dict[str, list[str]]:
+    """Each simplified word's glosses as its NOUN entry has them, from the entries in
+    the extract's order."""
+    converted = [
+        found
+        for entry in entries
+        for spelled in source.entries(entry)
+        if (found := source.convert(spelled)) is not None
+    ]
+    merged = build.merge(converted)
+    return {
+        lemma: [s["gloss"] for s in m.senses]
+        for (lemma, upos), m in merged.items()
+        if upos == "NOUN"
+    }
+
+
+def test_a_soft_redirect_gives_way_to_the_traditional_entry(source: lexicon_zh.Source) -> None:
+    xuexi: KaikkiEntry = {
+        "word": "學習",
+        "pos": "verb",
+        "forms": [
+            {"form": "学习", "tags": ["Simplified-Chinese"]},
+            {"form": "斈習", "tags": ["alternative", "Simplified-Chinese"]},
+        ],
+        "senses": [
+            {
+                "glosses": ["to study; to learn"],
+                "examples": [
+                    {
+                        "text": "刻苦學習",
+                        "english": "to study hard",
+                        "tags": ["Traditional-Chinese"],
+                    },
+                    {
+                        "text": "刻苦学习",
+                        "english": "to study hard",
+                        "tags": ["Simplified-Chinese"],
+                    },
+                ],
+            }
+        ],
+    }
+    assert source.entries(redirect("学习", "學習")) == []
+    assert [e.get("word") for e in source.entries(xuexi)] == ["学习"]
+    converted = source.convert(source.entries(xuexi)[0])
+    assert converted is not None
+    assert (converted.lemma, converted.upos) == ("学习", ("VERB", "AUX"))
+    assert converted.senses[0].get("examples") == [
+        {"text": "刻苦学习", "translation": "to study hard"}
+    ]
+
+
+def test_a_wrong_redirect_is_not_followed(source: lexicon_zh.Source) -> None:
+    """还 redirects to 塢 and 浮; CC-CEDICT pairs it with 還."""
+    found = lexicon(source, redirect("还", "塢", "浮"), WU, FU, HAI)
+    assert found["还"] == ["still; yet", "to return"]
+    assert found["坞"] == ["low-lying area"]
+    assert found["浮"] == ["to float"]
+
+
+def test_a_word_has_its_own_senses_and_its_traditional_spellings(
+    source: lexicon_zh.Source,
+) -> None:
+    """后 is a word (queen) and the simplified spelling of 後 (behind)."""
+    found = lexicon(source, HOU_QUEEN, redirect("后", "後"), HOU_BEHIND)
+    assert found == {"后": ["queen; empress", "behind; back"]}
+
+
+def test_of_several_redirects_only_the_paired_one_counts(source: lexicon_zh.Source) -> None:
+    """学 redirects to 學 and 孛; only 學 is its traditional spelling."""
+    found = lexicon(source, redirect("学", "學", "孛"), XUE, BEI)
+    assert found == {"学": ["to learn; to study"], "孛": ["comet"]}
+
+
+def test_a_traditional_word_cedict_lacks_is_not_filed_under_itself(
+    source: lexicon_zh.Source,
+) -> None:
+    unknown = character("學學", "made up")
+    assert source.spellings(unknown) == []
+    assert source.spellings(character("咖", "coffee")) == ["咖"]
+
+
+def test_a_character_is_filed_under_every_upos_it_may_have(source: lexicon_zh.Source) -> None:
+    converted = source.convert(source.entries(XUE)[0])
+    assert converted is not None
+    assert converted.upos == lexicon_zh.CHARACTER_UPOS
+
+
+def test_only_mandarin_senses_are_kept(source: lexicon_zh.Source) -> None:
+    ma: KaikkiEntry = {
+        "word": "嗎",
+        "pos": "character",
+        "senses": [
+            {"glosses": ["Final interrogative particle"]},
+            {"glosses": ["Final interrogative particle"], "tags": ["Cantonese"]},
+            {"glosses": ["what"], "tags": ["Mandarin", "colloquial"]},
+            {"glosses": ["to scold"], "tags": ["Mandarin", "Sichuanese"]},
+            {"glosses": ["sunken"], "tags": ["Hainanese", "Leizhou-Min"]},
+        ],
+    }
+    converted = source.convert(ma)
+    assert converted is not None
+    assert [(s["gloss"], s["tags"]) for s in converted.senses] == [
+        ("Final interrogative particle", []),
+        ("what", ["colloquial"]),
+    ]
+    cantonese = character("冇", "not have")
+    cantonese["senses"] = [{"glosses": ["not have"], "tags": ["Cantonese"]}]
+    assert source.convert(cantonese) is None
+
+
+def test_standard_mainland_readings_with_their_ipa() -> None:
+    sounds: list[KaikkiSound] = [
+        {"zh_pron": "xué", "tags": ["Mandarin", "Standard", "Pinyin"]},
+        {"zh_pron": "xuo²", "tags": ["Mandarin", "Chengdu", "Sichuanese", "Pinyin"]},
+        pinyin("xué", "literary", "Mainland-China", "standard", "Taiwan"),
+        {"zh_pron": "ㄒㄩㄝˊ", "tags": ["Mandarin", "Standard-Chinese", "Bopomofo"]},
+        ipa("/ɕy̯ɛ³⁵/", "literary", "Mainland-China", "standard", "Taiwan"),
+        pinyin("xiáo", "colloquial", raw=["rare or dialectal variant"]),
+        ipa("/ɕi̯ɑʊ̯³⁵/", "colloquial", raw=["rare or dialectal variant"]),
+        pinyin("xuér", "Erhua"),
+        ipa("/ɕɥɛɻ³⁵/", "Erhua"),
+        pinyin("xuè", "Taiwan"),
+        ipa("/ɕy̯ɛ⁵¹/", "Taiwan"),
+        pinyin("xiào"),
+        ipa("/ɕi̯ɑʊ̯⁵¹/"),
+        pinyin("xué"),
+        ipa("/ɕy̯ɛ³⁵/"),
+        {"ipa": "/ɕyo²¹/", "tags": ["Mandarin", "Chengdu", "Sinological-IPA"]},
+    ]
+    assert lexicon_zh.pronunciations(sounds) == [
+        {"ipa": "/ɕy̯ɛ³⁵/", "pinyin": "xué"},
+        {"ipa": "/ɕi̯ɑʊ̯⁵¹/", "pinyin": "xiào"},
+    ]
+
+
+def test_taiwans_variant_is_the_mainlands_standard() -> None:
+    sounds = [
+        pinyin("piàoliang", "Mainland-China", "standard", "Taiwan", "variant"),
+        ipa("/pʰi̯ɑʊ̯⁵¹ li̯ɑŋ¹/", "Mainland-China", "standard", "Taiwan", "variant"),
+        pinyin("piàoliàng", "Taiwan", "standard"),
+        ipa("/pʰi̯ɑʊ̯⁵¹⁻⁵³ li̯ɑŋ⁵¹/", "Taiwan", "standard"),
+        pinyin("piāoliang", "Mainland-China", "variant"),
+        ipa("/pʰi̯ɑʊ̯⁵⁵ li̯ɑŋ¹/", "Mainland-China", "variant"),
+    ]
+    assert lexicon_zh.pronunciations(sounds) == [{"ipa": "/pʰi̯ɑʊ̯⁵¹ li̯ɑŋ¹/", "pinyin": "piàoliang"}]
+
+
+def test_a_reading_without_its_ipa_is_left_out() -> None:
+    assert lexicon_zh.pronunciations([pinyin("le"), pinyin("liǎo"), ipa("/li̯ɑʊ̯²¹⁴/")]) == [
+        {"ipa": "/li̯ɑʊ̯²¹⁴/", "pinyin": "liǎo"}
+    ]
+
+
+def test_a_word_with_several_readings_keeps_each(source: lexicon_zh.Source) -> None:
+    xing = character(
+        "行",
+        "to walk",
+        "row; line",
+        sounds=[pinyin("xíng"), ipa("/ɕiŋ³⁵/"), pinyin("háng"), ipa("/xɑŋ³⁵/")],
+    )
+    said = source.pronounce(xing)
+    assert said is not None
+    assert [p.get("pinyin") for p in said.pronunciations] == ["xíng", "háng"]
+
+
+def test_a_recording_of_another_word_is_left_out(source: lexicon_zh.Source) -> None:
+    def recording(audio: str, *tags: str) -> KaikkiSound:
+        return {"audio": audio, "mp3_url": f"https://example.org/{audio}.mp3", "tags": list(tags)}
+
+    xuexi: KaikkiEntry = {
+        "word": "学习",
+        "pos": "verb",
+        "sounds": [
+            pinyin("xuéxí"),
+            ipa("/ɕy̯ɛ³⁵ ɕi³⁵/"),
+            recording("zh-xué.ogg", "Mandarin", "Standard"),
+            recording("zh-xuéxí.ogg", "Mandarin", "Standard"),
+            recording("LL-Q9186-x-學習.wav", "Cantonese", "Guangzhou"),
+        ],
+    }
+    said = source.pronounce(xuexi)
+    assert said is not None
+    assert [r["audio"] for r in said.recordings] == ["zh-xuéxí.ogg"]

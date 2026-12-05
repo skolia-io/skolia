@@ -26,11 +26,14 @@ def pronunciations(sounds: Iterable[KaikkiSound], accents: Accents) -> list[Pron
 
 
 def merge(ours: list[Pronunciation], theirs: list[Pronunciation]) -> list[Pronunciation]:
-    """One pronunciation per transcription, for the union of the accents; for every
-    accent if either is."""
+    """One pronunciation per transcription (and pinyin), for the union of the accents; for
+    every accent if either is."""
     merged = [p.copy() for p in ours]
     for new in theirs:
-        same = next((p for p in merged if p["ipa"] == new["ipa"]), None)
+        same = next(
+            (p for p in merged if p["ipa"] == new["ipa"] and p.get("pinyin") == new.get("pinyin")),
+            None,
+        )
         if same is None:
             merged.append(new.copy())
             continue

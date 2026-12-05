@@ -64,14 +64,19 @@ def build_main() -> None:
     parser.add_argument(
         "--data",
         type=Path,
-        help="the language's data directory, for its valency frames (Polish: pl-valency.json)",
+        help="the language's data directory: Polish's valency frames (pl-valency.json), "
+        "Chinese's CC-CEDICT (cedict_ts.u8, needed)",
     )
     args = parser.parse_args()
     configure_logging()
     language = cast(lang.Lang, args.lang)
+    try:
+        source = lang.source(language, args.data)
+    except lang.MissingData as error:
+        parser.error(str(error))
     contents, stats = build.build(
         language,
-        lang.source(language),
+        source,
         build.Inputs(args.kaikki, args.commons),
         lang.frames(language, args.data),
     )

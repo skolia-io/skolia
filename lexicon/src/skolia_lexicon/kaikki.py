@@ -85,6 +85,8 @@ class KaikkiExample(TypedDict, total=False):
     text: str
     english: str
     translation: str
+    tags: list[str]
+    """Chinese's say which script the text is in: Traditional-Chinese, Simplified-Chinese."""
 
 
 class KaikkiSense(TypedDict, total=False):
@@ -117,6 +119,10 @@ class KaikkiSound(TypedDict, total=False):
     """Wikimedia Commons file name of a recording: De-frei.ogg. Never on a sound with ipa."""
     mp3_url: str
     """Commons' mp3 of the recording, which every browser plays."""
+    zh_pron: str
+    """A Chinese reading in the romanisation its tags name: xuéxí (Mandarin, Pinyin)."""
+    raw_tags: list[str]
+    """Labels Kaikki couldn't map to tags: "literary variant", "common misreading"."""
 
 
 class KaikkiEntry(TypedDict, total=False):

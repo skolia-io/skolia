@@ -1489,6 +1489,9 @@
             "items": {
               "$ref": "#/components/schemas/Accent"
             }
+          },
+          "pinyin": {
+            "type": "string"
           }
         },
         "required": ["ipa"],

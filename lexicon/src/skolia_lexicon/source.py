@@ -51,6 +51,12 @@ class LexiconSource(Protocol):
         "morfeusz-1.99.15"; empty if none."""
         ...
 
+    def entries(self, entry: KaikkiEntry) -> Iterable[KaikkiEntry]:
+        """The entry under each spelling the analyser gives its word, for convert and
+        pronounce: the entry itself, for a language with one spelling; none for an entry
+        that only points at others (Chinese soft redirects)."""
+        ...
+
     def convert(self, entry: KaikkiEntry) -> Converted | None:
         """None for entries the analyser never looks up: affixes, phrases, inflected forms."""
         ...

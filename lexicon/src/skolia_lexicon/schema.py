@@ -99,9 +99,13 @@ type Accent = Literal["UK", "US"]
 
 class Pronunciation(TypedDict):
     ipa: str
-    """In the International Phonetic Alphabet, phonemic: /ˈpjɛs/."""
+    """In the International Phonetic Alphabet, phonemic: /ˈpjɛs/. Chinese's is Sinological
+    IPA, with tone letters as numbers: /ɕy̯ɛ³⁵ ɕi³⁵/."""
     accents: NotRequired[list[Accent]]
     """Absent when Wiktionary gives it for every accent (all of Polish's)."""
+    pinyin: NotRequired[str]
+    """Chinese only: the reading in Hanyu Pinyin with tone marks, as Wiktionary gives it:
+    xuéxí."""
 
 
 class Recording(TypedDict):

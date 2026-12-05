@@ -8,13 +8,19 @@ from skolia.pl.valency import VALENCY_FILE, Valency
 
 from ..entry import Frames, no_frames
 from ..source import LexiconSource
-from . import en, fr, pl
+from . import en, fr, pl, zh
 
-type Lang = Literal["en", "fr", "pl"]
-LANGS: tuple[Lang, ...] = ("en", "fr", "pl")
+type Lang = Literal["en", "fr", "pl", "zh"]
+LANGS: tuple[Lang, ...] = ("en", "fr", "pl", "zh")
 
 
-def source(lang: Lang) -> LexiconSource:
+class MissingData(Exception):
+    """A language's source needs a file from its data directory, and there's none."""
+
+
+def source(lang: Lang, data: Path | None = None) -> LexiconSource:
+    """data: the language's data directory. Chinese needs it, for CC-CEDICT
+    (zh.CEDICT_FILE)."""
     match lang:
         case "en":
             return en.Source()
@@ -22,15 +28,19 @@ def source(lang: Lang) -> LexiconSource:
             return fr.Source()
         case "pl":
             return pl.Source()
+        case "zh":
+            if data is None:
+                raise MissingData(f"zh needs a data directory with {zh.CEDICT_FILE}")
+            return zh.Source(data / zh.CEDICT_FILE)
         case _:
             assert_never(lang)
 
 
 def frames(lang: Lang, data: Path | None) -> Frames:
     """With data, the language's data directory, its valency lexicon's frames (Polish:
-    Walenty's, VALENCY_FILE); English and French have none."""
+    Walenty's, VALENCY_FILE); the other languages have none."""
     match lang:
-        case "en" | "fr":
+        case "en" | "fr" | "zh":
             return no_frames
         case "pl":
             return Valency.load(data / VALENCY_FILE).frames if data is not None else no_frames

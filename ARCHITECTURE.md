@@ -249,6 +249,8 @@ Built offline (`lexicon/src/skolia_lexicon/`) into one SQLite file per language 
 
 English and French have no Morfeusz: headwords are filed under Kaikki's part of speech mapped to UPOS, and Wiktionary's inflection table gives the paradigm.
 
+Chinese is filed under simplified spellings, which the analyser's lemmas are. Wiktionary keeps a word's meanings and readings on its traditional page; the simplified page is a soft redirect, often to the wrong page (还 to 塢 and 浮). So redirects aren't followed: a traditional entry is filed under the simplified spellings CC-CEDICT pairs it with (and its own forms name), and an entry under its own word too when that's also simplified (后, queen, also has 後's behind). A character has no part of speech in Wiktionary, so it's filed under every UPOS the analyser gives a character. Only Mandarin senses, their examples in simplified characters, and mainland Standard Chinese readings (pinyin with Sinological IPA) are kept; there are no paradigms.
+
 ```
 entry(lemma_id, version, lemma, upos, data, lemma_lower, sense_count)  data: the Entry as JSON but its audio;
   relations, feature sets and each spelling's pronunciations and recordings in tables of their own,
