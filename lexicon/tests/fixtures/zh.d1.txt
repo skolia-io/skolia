@@ -42,47 +42,47 @@ zh:还:SCONJ	$VERSION	还	SCONJ	{"lemma_id":"zh:还:SCONJ","lemma":"还","upos":
 zh:还:VERB	$VERSION	还	VERB	{"lemma_id":"zh:还:VERB","lemma":"还","upos":"VERB","grammar":{},"senses":[{"gloss":"still; yet","tags":[]},{"gloss":"to return; to give back","tags":[]}],"relations":[],"paradigms":[],"frames":[]}	还	2
 ## featureset (version, id, feature, value)
 ## form_pronunciation (form, upos, version, data)
-中国	PROPN	$VERSION	{"pronunciations":[{"ipa":"/ʈ͡ʂʊŋ⁵⁵ ku̯ɔ³⁵/","pinyin":"Zhōngguó"}],"recordings":[]}
-后	ADJ	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":"hòu"}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
-后	ADP	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":"hòu"}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
-后	ADV	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":"hòu"}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
-后	AUX	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":"hòu"}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
-后	CCONJ	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":"hòu"}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
-后	DET	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":"hòu"}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
-后	NOUN	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":"hòu"}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
-后	NUM	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":"hòu"}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
-后	PART	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":"hòu"}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
-后	PRON	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":"hòu"}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
-后	SCONJ	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":"hòu"}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
-后	VERB	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":"hòu"}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学	ADJ	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":"xué"}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学	ADP	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":"xué"}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学	ADV	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":"xué"}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学	AUX	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":"xué"}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学	CCONJ	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":"xué"}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学	DET	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":"xué"}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学	NOUN	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":"xué"}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学	NUM	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":"xué"}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学	PART	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":"xué"}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学	PRON	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":"xué"}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学	SCONJ	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":"xué"}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学	VERB	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":"xué"}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学习	AUX	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵ ɕi³⁵/","pinyin":"xuéxí"}],"recordings":[{"audio":"zh-xuéxí.ogg","mp3_url":"https://example.org/zh-xuéxí.ogg.mp3","tags":["Mandarin","Standard"]}]}
-学习	VERB	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵ ɕi³⁵/","pinyin":"xuéxí"}],"recordings":[{"audio":"zh-xuéxí.ogg","mp3_url":"https://example.org/zh-xuéxí.ogg.mp3","tags":["Mandarin","Standard"]}]}
-漂亮	ADJ	$VERSION	{"pronunciations":[{"ipa":"/pʰi̯ɑʊ̯⁵¹ li̯ɑŋ¹/","pinyin":"piàoliang"}],"recordings":[]}
-漂亮	VERB	$VERSION	{"pronunciations":[{"ipa":"/pʰi̯ɑʊ̯⁵¹ li̯ɑŋ¹/","pinyin":"piàoliang"}],"recordings":[]}
-还	ADJ	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":"hái"},{"ipa":"/xu̯än³⁵/","pinyin":"huán"}],"recordings":[]}
-还	ADP	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":"hái"},{"ipa":"/xu̯än³⁵/","pinyin":"huán"}],"recordings":[]}
-还	ADV	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":"hái"},{"ipa":"/xu̯än³⁵/","pinyin":"huán"}],"recordings":[]}
-还	AUX	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":"hái"},{"ipa":"/xu̯än³⁵/","pinyin":"huán"}],"recordings":[]}
-还	CCONJ	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":"hái"},{"ipa":"/xu̯än³⁵/","pinyin":"huán"}],"recordings":[]}
-还	DET	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":"hái"},{"ipa":"/xu̯än³⁵/","pinyin":"huán"}],"recordings":[]}
-还	NOUN	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":"hái"},{"ipa":"/xu̯än³⁵/","pinyin":"huán"}],"recordings":[]}
-还	NUM	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":"hái"},{"ipa":"/xu̯än³⁵/","pinyin":"huán"}],"recordings":[]}
-还	PART	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":"hái"},{"ipa":"/xu̯än³⁵/","pinyin":"huán"}],"recordings":[]}
-还	PRON	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":"hái"},{"ipa":"/xu̯än³⁵/","pinyin":"huán"}],"recordings":[]}
-还	SCONJ	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":"hái"},{"ipa":"/xu̯än³⁵/","pinyin":"huán"}],"recordings":[]}
-还	VERB	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":"hái"},{"ipa":"/xu̯än³⁵/","pinyin":"huán"}],"recordings":[]}
+中国	PROPN	$VERSION	{"pronunciations":[{"ipa":"/ʈ͡ʂʊŋ⁵⁵ ku̯ɔ³⁵/","pinyin":["Zhōng","guó"]}],"recordings":[]}
+后	ADJ	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	ADP	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	ADV	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	AUX	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	CCONJ	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	DET	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	NOUN	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	NUM	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	PART	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	PRON	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	SCONJ	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+后	VERB	$VERSION	{"pronunciations":[{"ipa":"/xoʊ̯⁵¹/","pinyin":["hòu"]}],"recordings":[{"audio":"zh-hòu.ogg","mp3_url":"https://example.org/zh-hòu.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	ADJ	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	ADP	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	ADV	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	AUX	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	CCONJ	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	DET	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	NOUN	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	NUM	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	PART	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	PRON	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	SCONJ	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学	VERB	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵/","pinyin":["xué"]}],"recordings":[{"audio":"zh-xué.ogg","mp3_url":"https://example.org/zh-xué.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学习	AUX	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵ ɕi³⁵/","pinyin":["xué","xí"]}],"recordings":[{"audio":"zh-xuéxí.ogg","mp3_url":"https://example.org/zh-xuéxí.ogg.mp3","tags":["Mandarin","Standard"]}]}
+学习	VERB	$VERSION	{"pronunciations":[{"ipa":"/ɕy̯ɛ³⁵ ɕi³⁵/","pinyin":["xué","xí"]}],"recordings":[{"audio":"zh-xuéxí.ogg","mp3_url":"https://example.org/zh-xuéxí.ogg.mp3","tags":["Mandarin","Standard"]}]}
+漂亮	ADJ	$VERSION	{"pronunciations":[{"ipa":"/pʰi̯ɑʊ̯⁵¹ li̯ɑŋ¹/","pinyin":["piào","liang"]}],"recordings":[]}
+漂亮	VERB	$VERSION	{"pronunciations":[{"ipa":"/pʰi̯ɑʊ̯⁵¹ li̯ɑŋ¹/","pinyin":["piào","liang"]}],"recordings":[]}
+还	ADJ	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	ADP	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	ADV	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	AUX	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	CCONJ	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	DET	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	NOUN	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	NUM	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	PART	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	PRON	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	SCONJ	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
+还	VERB	$VERSION	{"pronunciations":[{"ipa":"/xaɪ̯³⁵/","pinyin":["hái"]},{"ipa":"/xu̯än³⁵/","pinyin":["huán"]}],"recordings":[]}
 ## loaded (id, version, built_from)
 ## meta (key, value)
 attribution	Meanings and pronunciations from Wiktionary (https://en.wiktionary.org) via kaikki.org, CC BY-SA 4.0; simplified and traditional spellings from CC-CEDICT (https://cc-cedict.org), CC BY-SA 4.0

@@ -458,7 +458,7 @@ export const Accent: z.ZodType<types.Accent> = /* @__PURE__ */ (() => z.enum(["U
 export const Pronunciation: z.ZodType<types.Pronunciation> = /* @__PURE__ */ (() => z.object({
   ipa: z.string(),
   accents: z.array(Accent).exactOptional(),
-  pinyin: z.string().exactOptional(),
+  pinyin: z.array(z.string()).exactOptional(),
 }).meta({ id: "Pronunciation" }))();
 
 export const Recording: z.ZodType<types.Recording> = /* @__PURE__ */ (() => z.object({

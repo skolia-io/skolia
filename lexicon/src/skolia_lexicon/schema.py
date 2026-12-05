@@ -103,9 +103,10 @@ class Pronunciation(TypedDict):
     IPA, with tone letters as numbers: /ɕy̯ɛ³⁵ ɕi³⁵/."""
     accents: NotRequired[list[Accent]]
     """Absent when Wiktionary gives it for every accent (all of Polish's)."""
-    pinyin: NotRequired[str]
-    """Chinese only: the reading in Hanyu Pinyin with tone marks, as Wiktionary gives it:
-    xuéxí."""
+    pinyin: NotRequired[list[str]]
+    """Chinese only: the reading's syllables in order, in Hanyu Pinyin with tone marks as
+    Wiktionary writes them: ["xué", "xí"], ["Zhōng", "guó"], ["yī", "diǎnr"] (erhua's -r
+    on the syllable before, so there can be fewer syllables than characters)."""
 
 
 class Recording(TypedDict):

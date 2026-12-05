@@ -26,7 +26,7 @@ def pronunciations(sounds: Iterable[KaikkiSound], accents: Accents) -> list[Pron
 
 
 def merge(ours: list[Pronunciation], theirs: list[Pronunciation]) -> list[Pronunciation]:
-    """One pronunciation per transcription (and pinyin), for the union of the accents; for
+    """One pronunciation per transcription (and pinyin syllables), for the union of the accents; for
     every accent if either is."""
     merged = [p.copy() for p in ours]
     for new in theirs:

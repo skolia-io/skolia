@@ -188,9 +188,9 @@ def test_standard_mainland_readings_with_their_ipa() -> None:
         ipa("/ɕy̯ɛ³⁵/"),
         {"ipa": "/ɕyo²¹/", "tags": ["Mandarin", "Chengdu", "Sinological-IPA"]},
     ]
-    assert lexicon_zh.pronunciations(sounds) == [
-        {"ipa": "/ɕy̯ɛ³⁵/", "pinyin": "xué"},
-        {"ipa": "/ɕi̯ɑʊ̯⁵¹/", "pinyin": "xiào"},
+    assert lexicon_zh.pronunciations(sounds, "學") == [
+        {"ipa": "/ɕy̯ɛ³⁵/", "pinyin": ["xué"]},
+        {"ipa": "/ɕi̯ɑʊ̯⁵¹/", "pinyin": ["xiào"]},
     ]
 
 
@@ -203,12 +203,33 @@ def test_taiwans_variant_is_the_mainlands_standard() -> None:
         pinyin("piāoliang", "Mainland-China", "variant"),
         ipa("/pʰi̯ɑʊ̯⁵⁵ li̯ɑŋ¹/", "Mainland-China", "variant"),
     ]
-    assert lexicon_zh.pronunciations(sounds) == [{"ipa": "/pʰi̯ɑʊ̯⁵¹ li̯ɑŋ¹/", "pinyin": "piàoliang"}]
+    assert lexicon_zh.pronunciations(sounds, "漂亮") == [
+        {"ipa": "/pʰi̯ɑʊ̯⁵¹ li̯ɑŋ¹/", "pinyin": ["piào", "liang"]}
+    ]
 
 
 def test_a_reading_without_its_ipa_is_left_out() -> None:
-    assert lexicon_zh.pronunciations([pinyin("le"), pinyin("liǎo"), ipa("/li̯ɑʊ̯²¹⁴/")]) == [
-        {"ipa": "/li̯ɑʊ̯²¹⁴/", "pinyin": "liǎo"}
+    assert lexicon_zh.pronunciations([pinyin("le"), pinyin("liǎo"), ipa("/li̯ɑʊ̯²¹⁴/")], "了") == [
+        {"ipa": "/li̯ɑʊ̯²¹⁴/", "pinyin": ["liǎo"]}
+    ]
+
+
+def test_a_reading_whose_pinyin_isnt_syllables_is_left_out() -> None:
+    sounds = [
+        pinyin("kǎlā-OK"),
+        ipa("/kʰä²¹⁴⁻²¹ lä⁵⁵ ˀoʊ̯⁵⁵ kʰeɪ̯⁵¹/"),
+        pinyin("kǎlā'ōukēi"),
+        ipa("/kʰä²¹⁴⁻²¹ lä⁵⁵ ˀoʊ̯⁵⁵ kʰeɪ̯⁵⁵/"),
+    ]
+    assert lexicon_zh.pronunciations(sounds, "卡拉OK") == [
+        {"ipa": "/kʰä²¹⁴⁻²¹ lä⁵⁵ ˀoʊ̯⁵⁵ kʰeɪ̯⁵⁵/", "pinyin": ["kǎ", "lā", "ōu", "kēi"]}
+    ]
+
+
+def test_a_readings_phonetic_note_is_left_off() -> None:
+    sounds = [pinyin("èrbǎiwǔ [Phonetic: èrbáiwǔ"), ipa("/ˀɤɻ⁵¹ paɪ̯²¹⁴⁻³⁵ u²¹⁴⁻²¹⁽⁴⁾/")]
+    assert lexicon_zh.pronunciations(sounds, "二百五") == [
+        {"ipa": "/ˀɤɻ⁵¹ paɪ̯²¹⁴⁻³⁵ u²¹⁴⁻²¹⁽⁴⁾/", "pinyin": ["èr", "bǎi", "wǔ"]}
     ]
 
 
@@ -221,7 +242,7 @@ def test_a_word_with_several_readings_keeps_each(source: lexicon_zh.Source) -> N
     )
     said = source.pronounce(xing)
     assert said is not None
-    assert [p.get("pinyin") for p in said.pronunciations] == ["xíng", "háng"]
+    assert [p.get("pinyin") for p in said.pronunciations] == [["xíng"], ["háng"]]
 
 
 def test_a_recording_of_another_word_is_left_out(source: lexicon_zh.Source) -> None:

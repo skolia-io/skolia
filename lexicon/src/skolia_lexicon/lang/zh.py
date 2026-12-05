@@ -20,6 +20,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+import structlog
+
 from skolia.ud import Upos
 
 from .. import kaikki
@@ -28,6 +30,9 @@ from ..kaikki import KaikkiEntry, KaikkiSense, KaikkiSound
 from ..pronunciation import merge, merge_recordings
 from ..schema import Paradigm, Pronunciation, Recording, Sense
 from ..source import Converted, Pronounced
+from . import pinyin as syllables
+
+log = structlog.get_logger(module=__name__)
 
 ATTRIBUTION = (
     "Meanings and pronunciations from Wiktionary (https://en.wiktionary.org) via "
@@ -332,7 +337,7 @@ class Source:
             return None
         word, upos = found
         sounds = entry.get("sounds", [])
-        said = pronunciations(sounds)
+        said = pronunciations(sounds, word)
         heard = recordings(sounds, said)
         return Pronounced(word, upos, said, heard) if said or heard else None
 
@@ -376,10 +381,11 @@ def _sense(kaikki_sense: KaikkiSense) -> Sense | None:
     return sense
 
 
-def pronunciations(sounds: Iterable[KaikkiSound]) -> list[Pronunciation]:
-    """Each standard mainland reading once: its pinyin, and the Sinological IPA Wiktionary
-    gives after it, past the other romanisations, with the same tags. A reading without
-    IPA is left out."""
+def pronunciations(sounds: Iterable[KaikkiSound], word: str) -> list[Pronunciation]:
+    """Each standard mainland reading once: its pinyin's syllables, and the Sinological IPA
+    Wiktionary gives after it, past the other romanisations, with the same tags. A reading
+    without IPA is left out, and one whose pinyin isn't syllables (3D, B-chāo)."""
+    characters = syllables.han_characters(word)
     found: list[Pronunciation] = []
     reading: tuple[str, KaikkiSound] | None = None
     for sound in sounds:
@@ -390,7 +396,12 @@ def pronunciations(sounds: Iterable[KaikkiSound]) -> list[Pronunciation]:
         elif IPA in tags and reading is not None:
             text, pinyin = reading
             if (transcription := sound.get("ipa")) and _same_reading(pinyin, sound):
-                found = merge(found, [{"ipa": transcription, "pinyin": text}])
+                ipa_syllables = len(transcription.strip("/").split())
+                split = syllables.split(text, ipa_syllables, characters)
+                if split is None:
+                    log.info("dropped unsplittable pinyin", word=word, pinyin=text)
+                else:
+                    found = merge(found, [{"ipa": transcription, "pinyin": split.syllables}])
             reading = None
     return found
 
@@ -406,7 +417,7 @@ def _pinyin(sound: KaikkiSound) -> str | None:
     tags = set(sound.get("tags", []))
     if tags >= STANDARD_ON_MAINLAND:
         tags.discard(VARIANT)
-    text = sound.get("zh_pron", "").split(" (")[0].strip()
+    text = sound.get("zh_pron", "").split(" (")[0].split(" [")[0].strip()
     if not text or PINYIN not in tags or not tags >= STANDARD or tags & NOT_STANDARD_READING:
         return None
     if TAIWAN in tags and MAINLAND not in tags:
@@ -421,7 +432,7 @@ def recordings(sounds: Iterable[KaikkiSound], said: Sequence[Pronunciation]) -> 
     """Mandarin recordings that aren't a dialect's or another variety's. One of
     Wiktionary's own (zh-xué.ogg) only if it's one of the readings: a page sometimes
     carries a character's (學習 has zh-xué.ogg)."""
-    readings = {p["pinyin"].lower().translate(PINYIN_SEPARATORS) for p in said if "pinyin" in p}
+    readings = {"".join(p["pinyin"]).lower() for p in said if "pinyin" in p}
     found: list[Recording] = []
     for sound in sounds:
         audio, mp3_url = sound.get("audio"), sound.get("mp3_url")
