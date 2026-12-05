@@ -23,10 +23,14 @@ STANZA_LANG = "zh-hans"
 # Parser models, by name. Each loads on first use. Stanza's Simplified Chinese models are
 # trained on UD Chinese GSDSimp. Scores: EVALUATION.md.
 MODELS: dict[str, Callable[[], Parser]] = {
-    # ELECTRA-large transformer: most accurate, about 7 times slower
-    "stanza-accurate": lambda: StanzaParser(STANZA_LANG, "default_accurate"),
+    # ELECTRA-large transformer: most accurate, about 5 times slower. A 20,000-character
+    # text is about 11,850 words: in batches of 500 it peaks at 3.5 GiB instead of 9.9,
+    # with the same output (EVALUATION.md)
+    "stanza-accurate": lambda: StanzaParser(
+        STANZA_LANG, "default_accurate", batch_words=500, mwt=False
+    ),
     # character language model: fastest
-    "stanza": lambda: StanzaParser(STANZA_LANG, "default"),
+    "stanza": lambda: StanzaParser(STANZA_LANG, "default", batch_words=1000, mwt=False),
 }
 DEFAULT_MODEL = "stanza-accurate"
 DEFAULT_SNAP: str | None = None
