@@ -313,6 +313,12 @@ def read_unihan(lines: Iterable[str]) -> dict[str, str]:
     return customary
 
 
+# A stopgap until skolia-io/tracking#103 chooses a reading by part of speech: particles
+# whose spoken reading, the one in running text, is neutral-tone, where kMandarin gives the
+# citation form (啊 ā). 得 is mostly the complement particle (跑得快); its verb dé loses.
+SPOKEN_FIRST: dict[str, str] = {"得": "de", "啊": "a", "啦": "la"}
+
+
 def customary_first(said: Sequence[Pronunciation], customary: str | None) -> list[Pronunciation]:
     """The readings with the customary one first and the rest in their order: the one whose
     only syllable is customary, both in NFC. Case counts, so a proper noun's capitalised
@@ -384,7 +390,7 @@ class Source:
         return Pronounced(word, upos, said, heard) if said or heard else None
 
     def ordered(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
-        return customary_first(said, self._customary.get(word))
+        return customary_first(said, SPOKEN_FIRST.get(word, self._customary.get(word)))
 
     def paradigms(self, lemma: str, upos: Upos) -> list[Paradigm]:
         return []

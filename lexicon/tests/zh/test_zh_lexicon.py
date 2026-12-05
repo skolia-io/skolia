@@ -309,6 +309,17 @@ def test_a_characters_most_customary_reading_comes_first(
     }
 
 
+def test_a_particles_spoken_reading_comes_first(source: lexicon_zh.Source, tmp_path: Path) -> None:
+    """SPOKEN_FIRST's neutral-tone particles go first whatever Unihan says."""
+    de = character(
+        "得", "to obtain", "complement particle", sounds=said(("dé", "/tɤ³⁵/"), ("de", "/tə¹/"))
+    )
+    a = character(
+        "啊", "interjection", "sentence particle", sounds=said(("ā", "/ä⁵⁵/"), ("a", "/ä¹/"))
+    )
+    assert readings(source, tmp_path, de, a) == {"得": ["de", "dé"], "啊": ["a", "ā"]}
+
+
 def test_the_customary_reading_comes_first_from_another_entry(
     source: lexicon_zh.Source, tmp_path: Path
 ) -> None:

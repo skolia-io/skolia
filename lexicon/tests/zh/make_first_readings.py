@@ -17,6 +17,10 @@ log = structlog.get_logger(module=__name__)
 
 KHANYUPINLU = "kHanyuPinlu"
 COUNTED = re.compile(r"(?P<reading>[^()]+)\((?P<count>\d+)\)")
+# Where kHanyuPinlu's most counted reading is wrong for the character as a word of its own:
+# Simplified writes the particle zhe as 着, not 著; the -zi suffix and 似的's shì sit inside
+# words the analyser keeps whole (孩子, 似的).
+CORRECTED: dict[str, str] = {"著": "zhù", "子": "zǐ", "似": "sì"}
 
 
 @dataclass(frozen=True)
@@ -48,7 +52,7 @@ def read_pinlu(lines: Iterable[str]) -> list[Counted]:
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Write the most frequent ambiguous characters' expected first readings: "
-        "kHanyuPinlu's most counted reading, if the lexicon has it."
+        "kHanyuPinlu's most counted reading (or CORRECTED's), if the lexicon has it."
     )
     parser.add_argument("unihan", type=Path, help="Unihan.zip")
     parser.add_argument("lexicon", type=Path, help="a built zh.sqlite")
@@ -70,7 +74,7 @@ def main() -> None:
         known = {r for said in zh_readings.readings(db, at, c.character).values() for r in said}
         if len(known) < 2:
             continue
-        top = max(c.counts, key=lambda r: c.counts[r])
+        top = CORRECTED.get(c.character) or max(c.counts, key=lambda r: c.counts[r])
         if (top,) not in known:
             missing += 1
             log.info("top reading not in lexicon", character=c.character, reading=top)
