@@ -7,16 +7,15 @@ import * as schemas from "@skolia/shared/schemas";
 import {
   MAX_HOMOGRAPHS,
   MAX_INCOMING,
-  MAX_JOINED_CHARACTERS,
   NOTHING_MORE,
   type FormAudio,
   type Found,
   type Include,
   type Incoming,
-  type JoinedReading,
   type Lexicon,
   type StoredAudio,
 } from "./ports.ts";
+import { characterReadings, charactersOf, wordReadings } from "./readings.ts";
 
 const EntryRow = z.object({ data: z.string() });
 
@@ -57,18 +56,6 @@ const CLOSEST_UPOS: Partial<Record<Upos, readonly Upos[]>> = {
   PART: ["ADV"],
 };
 
-/** How a language reads a word one character at a time: the characters with a reading of
- * their own, so a word the lexicon lacks can be read by joining theirs (JoinedReading), and
- * the marks that may stand between them unread (the · of 列夫·托尔斯泰). */
-type ReadByCharacter = { readonly character: RegExp; readonly between: RegExp };
-
-const READ_BY_CHARACTER: Record<Lang, ReadByCharacter | null> = {
-  en: null,
-  fr: null,
-  pl: null,
-  zh: { character: /^\p{Script=Han}$/u, between: /^[·‧・]$/u },
-};
-
 const AudioRow = z.object({ form: z.string(), upos: z.string(), data: z.string() });
 
 const Candidate = z.object({ lemma_id: schemas.LemmaId, upos: z.enum(UPOS), sense_count: z.number() });
@@ -98,16 +85,19 @@ export class D1Lexicon implements Lexicon {
     return await this.#find(this.dbs[lang], version, { ids }, include);
   }
 
-  /** The form's audio, its characters' rows sought with its own (charactersOf), so that
-   * a form without a pronunciation can have its characters' joined (joinedOf). */
+  /** The form's audio and readings: its characters' rows are sought with its own
+   * (charactersOf), so that a form without a pronunciation can have its characters'. */
   async formAudio(lang: Lang, version: string, form: string, upos: Upos): Promise<FormAudio> {
     const spellings = spellingsOf(form);
     const characters = charactersOf(lang, form);
     const { results } = await prepare(this.dbs[lang], QUERIES.formAudio(version, [...new Set([...spellings, ...characters])])).all();
     const rows = results.map((row) => AudioRow.parse(row));
     const audio = audioOf(spellings, rows, upos);
-    const joined = audio.pronunciations.length === 0 ? joinedOf(characters, rows, upos) : null;
-    return joined === null ? audio : { ...audio, joined };
+    const readings =
+      audio.pronunciations.length > 0
+        ? wordReadings(lang, form, audio.pronunciations)
+        : characterReadings(lang, form, (character) => audioOf([character], rows, upos).pronunciations[0]?.pinyin);
+    return readings === null ? audio : { ...audio, readings };
   }
 
   async resolve(lang: Lang, version: string, id: LemmaId, include: Include): Promise<Found> {
@@ -199,31 +189,6 @@ async function featureSets(db: D1DatabaseSession, version: string, ids: Readonly
 /** A form's spellings to look up: as written, then lowercased (a sentence's first word). */
 function spellingsOf(form: string): readonly string[] {
   return [...new Set([form, form.toLowerCase()])];
-}
-
-/** The form's characters that have readings, when its language reads them one at a time,
- * the form is MAX_JOINED_CHARACTERS at most, starts and ends with one, and has only marks
- * between them besides (列夫·托尔斯泰); none otherwise (T恤, 3D). */
-function charactersOf(lang: Lang, form: string): readonly string[] {
-  const reading = READ_BY_CHARACTER[lang];
-  const characters = [...form];
-  if (reading === null || characters.length > MAX_JOINED_CHARACTERS) return [];
-  const read = characters.filter((character) => reading.character.test(character));
-  const fits =
-    reading.character.test(characters[0] ?? "") &&
-    reading.character.test(characters.at(-1) ?? "") &&
-    characters.every((character) => reading.character.test(character) || reading.between.test(character));
-  return fits ? read : [];
-}
-
-/** The characters' readings joined, each character's the first pronunciation audioOf
- * picks for it as upos: when each has one of a single syllable, else null. */
-function joinedOf(characters: readonly string[], rows: readonly z.output<typeof AudioRow>[], upos: Upos): JoinedReading | null {
-  const pinyin = characters.flatMap((character) => {
-    const syllables = audioOf([character], rows, upos).pronunciations[0]?.pinyin ?? [];
-    return syllables.length === 1 ? syllables : [];
-  });
-  return characters.length > 0 && pinyin.length === characters.length ? { from: "characters", pinyin } : null;
 }
 
 /** A form's audio from its spellings' rows (QUERIES.formAudio), as the build files them: by

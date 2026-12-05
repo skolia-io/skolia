@@ -2,6 +2,7 @@
 // reader and the API can import the app's types (AppType) and the RPC's.
 import type { FeatureSets, Lang, LemmaId } from "@skolia/shared/api";
 import type { Entry, Pronunciation, Recording, Relation, Upos } from "@skolia/shared/schema";
+import type { ReadingPart } from "@skolia/shared/lang/zh/ruby";
 
 /** Entries that share a spelling, at most: one per part of speech, so a handful. */
 export const MAX_HOMOGRAPHS = 20;
@@ -30,20 +31,21 @@ export type Found = {
 /** A spelling's audio as the build files it (form_pronunciation.data). */
 export type StoredAudio = { readonly pronunciations: Pronunciation[]; readonly recordings: Recording[] };
 
-/** Where a joined reading's syllables come from: characters, each one's own first reading. */
-export const JOINED_FROM = ["characters"] as const;
-export type JoinedFrom = (typeof JOINED_FROM)[number];
+/** Where a word's readings come from: word, the dictionary's reading of the word (its
+ * first); characters, each character's own first reading, as the word has none. */
+export const READING_SOURCES = ["word", "characters"] as const;
+export type ReadingSource = (typeof READING_SOURCES)[number];
 
-/** A reading the lexicon doesn't give for the word, made by joining its parts' readings:
- * 卡斯蒂利亚, missing, is kǎ sī dì lì yà from 卡, 斯, 蒂, 利 and 亚. */
-export type JoinedReading = { readonly from: JoinedFrom; readonly pinyin: string[] };
+/** A word's reading split over its text, in a language that reads a word one character at
+ * a time: 卡斯蒂利亚, which the lexicon lacks, is 卡 kǎ, 斯 sī, 蒂 dì, 利 lì and 亚 yà from
+ * its characters. */
+export type Readings = { readonly source: ReadingSource; readonly parts: ReadingPart[] };
 
-/** The longest word, in characters, given a reading joined from its characters'. */
-export const MAX_JOINED_CHARACTERS = 16;
+/** The longest word, in characters, given its characters' readings. */
+export const MAX_CHARACTERS_READ = 16;
 
-/** A form's audio, and when it has no pronunciation but its language reads it character
- * by character, its characters' readings joined. */
-export type FormAudio = StoredAudio & { readonly joined?: JoinedReading };
+/** A form's audio, and its readings where its language reads by character. */
+export type FormAudio = StoredAudio & { readonly readings?: Readings };
 
 /** Each language's lexicon. A version's rows don't change once loaded, so a caller reads
  * the version first (served) and looks up in it: what it caches under a version is what

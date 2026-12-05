@@ -370,7 +370,7 @@ test("word sheet, Chinese, a word the lexicon lacks", async ({ page }) => {
   const sheet = page.getByRole("complementary", { name: "Word details" });
   await expect(sheet.locator("h2 rt")).toHaveText(["xiǎo", "míng"]);
   await expect(sheet.getByText("xiǎo míng", { exact: true })).toBeVisible();
-  await expect(page).toHaveScreenshot("word-sheet-chinese-joined.png");
+  await expect(page).toHaveScreenshot("word-sheet-chinese-characters.png");
 });
 
 // 本: one reading, so pinyin above it, and a measure word hanging from its number

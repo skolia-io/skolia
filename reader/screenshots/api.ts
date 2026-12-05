@@ -28,6 +28,7 @@ import {
   type UserId as UserIdType,
 } from "@skolia/shared/api";
 import { caseReasonFor } from "../src/lib/case-explanations.ts";
+import { readingParts } from "@skolia/shared/lang/zh/ruby";
 import { analysisKey, statusKey, textKey } from "@skolia/shared/keys";
 import { MAX_TEXT_LENGTH, type Blob, type Entry, type Feats, type Pronunciation, type Recording, type Status } from "@skolia/shared/schema";
 import { AnnotationId, CardId, DocumentId, LemmaId, ReadingListId, Timestamp, UserId } from "@skolia/shared/schemas";
@@ -240,7 +241,7 @@ function entry(lemmaId: LemmaIdType): Entry | null {
 const featureSets = Object.fromEntries(dictionary.feats.map((feats, id) => [String(id), feats]));
 
 /** The first readings of the Chinese characters of 小明, a name the Chinese fixture's lexicon
- * lacks, so its word sheet shows them joined (lexicon-api/src/store.ts joinedOf). */
+ * lacks, so its word sheet shows its characters' readings (lexicon-api/src/readings.ts). */
 const CHARACTER_PINYIN: Readonly<Record<string, string>> = { 小: "xiǎo", 明: "míng" };
 
 /** The lexicon Worker's (lexicon-api/src/app.ts), on the fixtures' Polish and Chinese entries. */
@@ -251,11 +252,11 @@ const lexicon: Lexicon = {
   formAudio: async (_lang, _version, form, upos) => {
     const pronunciations = dictionary.pronunciations[`${form}:${upos}`] ?? [];
     const pinyin = [...form].flatMap((character) => CHARACTER_PINYIN[character] ?? []);
-    const joined = pronunciations.length === 0 && pinyin.length === [...form].length;
+    const parts = pronunciations.length === 0 && pinyin.length === [...form].length ? readingParts(form, pinyin) : null;
     return {
       pronunciations,
       recordings: dictionary.recordings[`${form}:${upos}`] ?? [],
-      ...(joined ? { joined: { from: "characters", pinyin } } : {}),
+      ...(parts === null ? {} : { readings: { source: "characters", parts } }),
     };
   },
   byLemma: async (_lang, _version, lemma) =>

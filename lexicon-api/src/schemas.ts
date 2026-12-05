@@ -3,7 +3,7 @@
 import * as z from "zod";
 import { UPOS } from "@skolia/shared/api";
 import * as schemas from "@skolia/shared/schemas";
-import { JOINED_FROM, MAX_INCOMING, MAX_JOINED_CHARACTERS } from "./ports.ts";
+import { MAX_CHARACTERS_READ, MAX_INCOMING, READING_SOURCES } from "./ports.ts";
 
 export const License = z
   .object({
@@ -24,6 +24,26 @@ export const Attribution = z
   })
   .meta({ id: "Attribution", description: "A source to credit: its title, author, URL and licence" });
 
+const Readings = z
+  .object({
+    source: z
+      .enum(READING_SOURCES)
+      .describe("word: the dictionary's reading of the word, its first; characters: each character's usual reading, as the word has none"),
+    parts: z
+      .array(
+        z.object({
+          text: z.string().describe("A character of the word"),
+          pinyin: z.string().nullable().describe("Its tone-marked pinyin syllable; null for one without (the T of T恤, a middle dot)"),
+        }),
+      )
+      .describe("The word's text in order, a character each"),
+  })
+  .describe(
+    "Where the language reads a word by character (Chinese): its reading split over its characters, for ruby. " +
+      `Characters' readings only for a word of ${MAX_CHARACTERS_READ} characters at most, when each Han character has one.`,
+  )
+  .meta({ id: "Readings" });
+
 const Incoming = z
   .array(schemas.Relation)
   .describe(
@@ -38,6 +58,7 @@ export const Entry = z
       sourceUrl: z.url().describe("The entry's page on English Wiktionary"),
       license: License,
       attribution: z.array(Attribution),
+      readings: Readings.optional(),
       incoming: Incoming.optional(),
       incomingTruncated: z.boolean().optional().describe(`With include=incoming, whether more than ${MAX_INCOMING} point at it`),
     }),
@@ -92,24 +113,11 @@ export const LemmaParam = z.object({ lang: schemas.Lang, lemma: z.string().min(1
 
 export const FormParam = z.object({ lang: schemas.Lang, form: z.string().min(1).max(100) });
 export const FormQuery = z.object({ upos: z.enum(UPOS), version: Version });
-export const JoinedReading = z
-  .object({
-    from: z.enum(JOINED_FROM).describe("What was joined: characters, each one's own first reading"),
-    pinyin: z.array(z.string()).describe("Tone-marked pinyin syllables, one for each Han character"),
-  })
-  .meta({
-    id: "JoinedReading",
-    description: "A reading the lexicon doesn't give for the word, joined from its parts' readings: 卡斯蒂利亚 is kǎ sī dì lì yà",
-  });
-
 export const FormAudio = z
   .object({
     pronunciations: z.array(schemas.Pronunciation),
     recordings: z.array(schemas.Recording),
-    joined: JoinedReading.optional().describe(
-      `For a Chinese form with no pronunciations, of Han characters (with · between a name's parts) and ${MAX_JOINED_CHARACTERS} at most, ` +
-        "its characters' readings joined, when each character has one",
-    ),
+    readings: Readings.optional(),
   })
   .meta({ id: "FormAudio" });
 

@@ -10,6 +10,7 @@ import { badRequest, describe, json, responses, scalarPage, validator } from "@s
 import { log } from "@skolia/util/log";
 import { LICENSE, LICENSE_LINK, attribution, sources, wiktionaryUrl } from "./licence.ts";
 import type { Found, Incoming, Lexicon } from "./ports.ts";
+import { wordReadings } from "./readings.ts";
 import * as api from "./schemas.ts";
 import spec from "../openapi.json" with { type: "json" };
 
@@ -48,7 +49,7 @@ const NOT_MODIFIED = { description: "The representation matches If-None-Match" }
 export type AppType = ReturnType<typeof createApp>;
 
 export type { EntriesBody, EntryBody } from "./schemas.ts";
-export type { FormAudio, Found, JoinedFrom, JoinedReading, Lexicon } from "./ports.ts";
+export type { FormAudio, Found, Lexicon, ReadingSource, Readings } from "./ports.ts";
 
 export function createApp(deps: Deps) {
   const responds = (specs: Parameters<typeof responses>[0]) => responses(specs, deps.checkResponses ?? false);
@@ -171,8 +172,10 @@ function entries(lang: Lang, found: Found): api.EntriesBody {
 }
 
 function credited(lang: Lang, entry: Entry, incoming: Incoming | undefined): api.EntryBody {
+  const readings = wordReadings(lang, entry.lemma, entry.pronunciations);
   return {
     ...entry,
+    ...(readings === null ? {} : { readings }),
     sourceUrl: wiktionaryUrl(lang, entry.lemma),
     license: LICENSE,
     attribution: [...attribution(lang, entry.lemma)],
