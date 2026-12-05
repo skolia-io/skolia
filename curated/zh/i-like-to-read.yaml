@@ -1,10 +1,10 @@
 kind: inline
-title: "我喜欢看书"
-author: "Letta Machoga; translated by dohliam from African Storybook's “I like to read”"
+title: 我喜欢看书
+author: Letta Machoga; translated by dohliam from African Storybook's “I like to read”
 licence: cc-by-3.0
-source: &story "https://global-asp.github.io/storybooks-chinese/stories/zh/0087/"
+source: &story https://global-asp.github.io/storybooks-chinese/stories/zh/0087/
 tags:
-  level: "A1"
+  level: A1
 text: |-
   [我喜欢看书。]{02}
 
@@ -22,31 +22,31 @@ text: |-
 
   [我可以念给谁听呢？我可以念给自己听！]{09}
 annotations:
-  "02":
+  '02':
     <<: &narration
       kind: audio
       licence: cc-by-3.0
-      author: "Zhuo Sun"
+      author: Zhuo Sun
       source: *story
-    url: "https://globalstorybooks.net/media/audio/zh/0087/mp3/02.mp3"
-  "03":
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/02.mp3
+  '03':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0087/mp3/03.mp3"
-  "04":
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/03.mp3
+  '04':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0087/mp3/04.mp3"
-  "05":
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/04.mp3
+  '05':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0087/mp3/05.mp3"
-  "06":
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/05.mp3
+  '06':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0087/mp3/06.mp3"
-  "07":
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/06.mp3
+  '07':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0087/mp3/07.mp3"
-  "08":
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/07.mp3
+  '08':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0087/mp3/08.mp3"
-  "09":
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/08.mp3
+  '09':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0087/mp3/09.mp3"
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/09.mp3

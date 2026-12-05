@@ -1,10 +1,10 @@
 kind: inline
-title: "一个很高的人"
-author: "Cornelius Gulere; translated by dohliam from African Storybook's “A very tall man”"
+title: 一个很高的人
+author: Cornelius Gulere; translated by dohliam from African Storybook's “A very tall man”
 licence: cc-by-3.0
-source: &story "https://global-asp.github.io/storybooks-chinese/stories/zh/0001/"
+source: &story https://global-asp.github.io/storybooks-chinese/stories/zh/0001/
 tags:
-  level: "A2"
+  level: A2
 text: |-
   [他的锄头太短了。]{02}
 
@@ -28,40 +28,40 @@ text: |-
 
   [他离开他的房子住进一个很大的森林里。他在那里住了很多年。]{12}
 annotations:
-  "02":
+  '02':
     <<: &narration
       kind: audio
       licence: cc-by-3.0
-      author: "Zhuo Sun"
+      author: Zhuo Sun
       source: *story
-    url: "https://globalstorybooks.net/media/audio/zh/0001/mp3/02.mp3"
-  "03":
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/02.mp3
+  '03':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0001/mp3/03.mp3"
-  "04":
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/03.mp3
+  '04':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0001/mp3/04.mp3"
-  "05":
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/04.mp3
+  '05':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0001/mp3/05.mp3"
-  "06":
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/05.mp3
+  '06':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0001/mp3/06.mp3"
-  "07":
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/06.mp3
+  '07':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0001/mp3/07.mp3"
-  "08":
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/07.mp3
+  '08':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0001/mp3/08.mp3"
-  "09":
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/08.mp3
+  '09':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0001/mp3/09.mp3"
-  "10":
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/09.mp3
+  '10':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0001/mp3/10.mp3"
-  "11":
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/10.mp3
+  '11':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0001/mp3/11.mp3"
-  "12":
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/11.mp3
+  '12':
     <<: *narration
-    url: "https://globalstorybooks.net/media/audio/zh/0001/mp3/12.mp3"
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/12.mp3

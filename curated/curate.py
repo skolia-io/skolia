@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = []
+# dependencies = ["ruamel.yaml==0.19.1", "beautifulsoup4==4.14.3"]
 # ///
 """Copies a text into curated/ as an inline curated file (api/src/curated-kinds.ts), so the
 sync needs no network but the API's. One subcommand per source:
@@ -12,14 +12,13 @@ sync needs no network but the API's. One subcommand per source:
   curate.py globalstorybooks <story URL> <curated/<lang>/name.yaml> [--tag kind:value]...
     A Global Storybooks story, https://global-asp.github.io/storybooks-<site>/stories/<lang>/<id>/:
     its title, credits, licence and pages, each page a span with its narration as an audio
-    annotation. Every language's site has the same markup, so the credits are read by their
+    annotation. Every language's site has the same markup, so the credits are found by their
     icons, not their localised headings.
 
 The licence and tags are only checked for shape here; api/src/curated.test.ts checks every
 file in curated/ against the licences and kinds the API knows."""
 
 import argparse
-import html
 import json
 import logging
 import re
@@ -29,6 +28,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict
+from urllib.parse import urlparse
+
+from bs4 import BeautifulSoup, Tag
+from ruamel.yaml import YAML
+from ruamel.yaml.comments import CommentedMap
+from ruamel.yaml.mergevalue import MergeValue
+from ruamel.yaml.scalarstring import LiteralScalarString, PlainScalarString
 
 log = logging.getLogger("curate")
 
@@ -41,15 +47,15 @@ def fetch(url: str) -> str:
         return response.read().decode("utf-8")
 
 
-def escape_spans(text: str) -> str:
-    """text with the characters an inline text's span markup uses escaped, so it reads as itself."""
-    return re.sub(r"([\[\]\\])", r"\\\1", text)
-
-
-def creative_commons_licence(text: str) -> str | None:
-    """The licence of the first Creative Commons licence URL in text: cc-by-nc-3.0."""
-    match = re.search(r"creativecommons\.org/licenses/([a-z-]+)/(\d\.\d)/", text)
-    return None if match is None else f"cc-{match[1]}-{match[2]}"
+def creative_commons_licence(url: str) -> str | None:
+    """The licence a Creative Commons licence URL names, as the API spells it:
+    https://creativecommons.org/licenses/by-nc/3.0/deed.zh is cc-by-nc-3.0."""
+    parsed = urlparse(url)
+    match parsed.netloc, [part for part in parsed.path.split("/") if part]:
+        case "creativecommons.org", ["licenses", kind, version, *_]:
+            return f"cc-{kind}-{version}"
+        case _:
+            return None
 
 
 def parse_tags(options: Sequence[str]) -> dict[str, str]:
@@ -66,8 +72,15 @@ def parse_tags(options: Sequence[str]) -> dict[str, str]:
 
 
 @dataclass(frozen=True)
+class Paragraph:
+    text: str
+    # The label of the span the paragraph is, for its annotations; None for no span
+    label: str | None = None
+
+
+@dataclass(frozen=True)
 class Audio:
-    """A span's audio annotation: its label in the text and the recording."""
+    """A span's audio annotation: its label and the recording."""
 
     label: str
     url: str
@@ -88,64 +101,77 @@ class Inline:
     licence: str
     source: str
     tags: dict[str, str]
-    # The text with its span markup: plain text passed through escape_spans
-    text: str
+    paragraphs: tuple[Paragraph, ...]
     narration: Narration | None = None
     audio: tuple[Audio, ...] = ()
 
 
-def scalar(value: str) -> str:
-    """A YAML scalar: a JSON string is one, quoted as JSON quotes it."""
-    return json.dumps(value, ensure_ascii=False)
+def escape_spans(text: str) -> str:
+    """text with the characters span markup uses escaped (api/src/curated-spans.ts)."""
+    return re.sub(r"([\[\]\\])", r"\\\1", text)
 
 
-def block(text: str, indent: str) -> list[str]:
-    """A literal block's lines, blank lines left empty."""
-    return [f"{indent}{line}" if line else "" for line in text.split("\n")]
+def span_markup(paragraphs: Sequence[Paragraph]) -> str:
+    """An inline text's markup: paragraphs a blank line apart, a labelled one as
+    [text]{label}, as api/src/curated-spans.ts reads it."""
+    return "\n\n".join(
+        escape_spans(p.text) if p.label is None else f"[{escape_spans(p.text)}]{{{p.label}}}"
+        for p in paragraphs
+    )
 
 
-def inline_yaml(file: Inline) -> str:
-    """The inline curated file's YAML. Its audio annotations share the narration's credits
-    through a merge key, and point at the text's source with an alias."""
-    if file.audio and file.narration is None:
-        raise ValueError("audio without its narration's credits")
-    lines: list[str] = [
-        "kind: inline",
-        f"title: {scalar(file.title)}",
-        *([] if file.author is None else [f"author: {scalar(file.author)}"]),
-        f"licence: {file.licence}",
-        f"source: {'&story ' if file.audio else ''}{scalar(file.source)}",
-        *(
-            ["tags:", *(f"  {kind}: {scalar(value)}" for kind, value in file.tags.items())]
-            if file.tags
-            else []
-        ),
-        "text: |-",
-        *block(file.text.strip("\n"), "  "),
-    ]
-    if file.narration is not None and file.audio:
-        lines.append("annotations:")
-        for i, audio in enumerate(file.audio):
-            lines += [f"  {scalar(audio.label)}:", f"    <<: {'&' if i == 0 else '*'}narration"]
-            if i == 0:
-                lines += [
-                    "      kind: audio",
-                    f"      licence: {file.narration.licence}",
-                    f"      author: {scalar(file.narration.author)}",
-                    "      source: *story",
-                ]
-            lines.append(f"    url: {scalar(audio.url)}")
-    return "\n".join(lines) + "\n"
+def inline_document(file: Inline) -> CommentedMap:
+    """The inline curated file as YAML data. Its audio annotations share the narration's
+    credits through a merge key, and those point at the text's source with an alias."""
+    source = PlainScalarString(file.source, anchor="story" if file.audio else None)
+    document = CommentedMap(
+        kind="inline",
+        title=file.title,
+        **({} if file.author is None else {"author": file.author}),
+        licence=file.licence,
+        source=source,
+        **({"tags": CommentedMap(file.tags)} if file.tags else {}),
+        text=LiteralScalarString(span_markup(file.paragraphs)),
+    )
+    if file.audio:
+        if file.narration is None:
+            raise ValueError("audio without its narration's credits")
+        narration = CommentedMap(
+            kind="audio",
+            licence=file.narration.licence,
+            author=file.narration.author,
+            source=source,
+        )
+        narration.yaml_set_anchor("narration", always_dump=True)
+        document["annotations"] = CommentedMap(
+            (audio.label, merged(narration, url=audio.url)) for audio in file.audio
+        )
+    return document
+
+
+def merged(base: CommentedMap, **fields: str) -> CommentedMap:
+    """A mapping of fields that merges base's in with a merge key (<<)."""
+    mapping = CommentedMap(fields)
+    merge = MergeValue()
+    merge.append(base)
+    merge.merge_pos = 0
+    mapping.add_yaml_merge(merge)
+    return mapping
 
 
 def write(path: Path, file: Inline) -> None:
-    path.write_text(inline_yaml(file), encoding="utf-8")
+    yaml = YAML()
+    yaml.width = 4096
+    yaml.indent(mapping=2, sequence=4, offset=2)
+    with path.open("w", encoding="utf-8") as out:
+        yaml.dump(inline_document(file), out)
 
 
 WOLNE_LEKTURY_API = "https://wolnelektury.pl/api/books/"
 FOOTER = "\n-----\n"
 # An ISBN line, which ends a header with any number of blank lines after it
 ISBN_LINE = re.compile(r"^ISBN [0-9X-]+\n", re.MULTILINE)
+CREATIVE_COMMONS_URL = re.compile(r"https://creativecommons\.org/licenses/\S+")
 
 
 class Author(TypedDict):
@@ -184,7 +210,8 @@ def work_licence(raw: str) -> str:
     footer = parts[1]
     if "Ten utwór jest w domenie publicznej." in footer:
         return "public-domain"
-    licence = creative_commons_licence(footer)
+    url = CREATIVE_COMMONS_URL.search(footer)
+    licence = None if url is None else creative_commons_licence(url[0])
     if licence is None:
         raise ValueError("the footer names no licence")
     return licence
@@ -202,7 +229,7 @@ def wolne_lektury(slug: str, tags: dict[str, str], title: str | None) -> Inline:
         licence=work_licence(raw),
         source=book["url"],
         tags=tags,
-        text=escape_spans(work_text(raw)),
+        paragraphs=(Paragraph(work_text(raw)),),
     )
 
 
@@ -231,46 +258,56 @@ class Story:
     pages: tuple[Page, ...]
 
 
-def plain(fragment: str) -> str:
-    """An HTML fragment's text: tags dropped, entities decoded, whitespace runs one space."""
-    return " ".join(html.unescape(re.sub(r"<[^>]*>", " ", fragment)).split())
+def text_of(element: Tag) -> str:
+    """An element's text, whitespace runs one space."""
+    return " ".join(element.get_text(" ").split())
 
 
-def credit(page: str, icon: str) -> str | None:
+def credit(soup: BeautifulSoup, icon: str) -> str | None:
     """The cover's credit beside an icon: pencil, written by; global, translated by;
     megaphone, read by."""
-    match = re.search(rf'css/{icon}\.svg"[^>]*></span>([^<]*)</h3>', page)
-    name = "" if match is None else plain(match[1])
+    image = soup.select_one(f'h3 img[src$="/css/{icon}.svg"]')
+    heading = None if image is None else image.find_parent("h3")
+    name = "" if heading is None else text_of(heading)
     return name or None
 
 
+def page_of(column: Tag) -> Page | None:
+    """A story page from its column (div#textNN), or None for one with no text (the cover)."""
+    text = column.select_one("div.def h3")
+    if text is None:
+        return None
+    label = str(column["id"]).removeprefix("text")
+    audio = column.select_one(f"audio#audio{label}")
+    src = None if audio is None else str(audio.get("src", ""))
+    return Page(label, text_of(text), src if src and src.endswith(".mp3") else None)
+
+
 def parse_story(page: str) -> Story:
-    title = re.search(r"<title>(.*) - [^<]*</title>", page)
-    written_by = credit(page, "pencil")
-    if title is None or written_by is None:
+    soup = BeautifulSoup(page, "html.parser")
+    title = None if soup.title is None else soup.title.get_text().rsplit(" - ", 1)[0]
+    written_by = credit(soup, "pencil")
+    if not title or written_by is None:
         raise ValueError("no title or author")
-    link = re.search(r'rel="license" href="([^"]*)"', page)
-    licence = creative_commons_licence("" if link is None else link[1])
+    link = soup.select_one('a[rel="license"]')
+    href = "" if link is None else str(link.get("href", ""))
+    licence = creative_commons_licence(href)
     if licence is None:
-        raise ValueError(f"no Creative Commons licence: {link}")
-    original = re.search(r'africanstorybook\.org/reader\.php\?id=\d+"[^>]*>([^<]*)</a>', page)
-    narration = dict(re.findall(r'<audio id="audio(\d+)"[^>]*src="([^"]+\.mp3)"', page))
+        raise ValueError(f"no Creative Commons licence: {href!r}")
+    original = soup.select_one('a[href*="africanstorybook.org/reader.php"]')
     pages = tuple(
-        Page(label, plain(text), narration.get(label))
-        for label, text in re.findall(
-            r'<div id="text(\d+)" class="columns">.*?level\d-txt def"><h3>(.*?)</h3>',
-            page,
-            re.DOTALL,
-        )
+        found
+        for column in soup.select('div.columns[id^="text"]')
+        if (found := page_of(column)) is not None
     )
     if not pages or not all(p.text for p in pages):
         raise ValueError("no pages, or an empty one")
     return Story(
-        title=plain(title[1]),
+        title=" ".join(title.split()),
         written_by=written_by,
-        translated_by=credit(page, "global"),
-        read_by=credit(page, "megaphone"),
-        original=None if original is None else plain(original[1]),
+        translated_by=credit(soup, "global"),
+        read_by=credit(soup, "megaphone"),
+        original=None if original is None else text_of(original),
         licence=licence,
         pages=pages,
     )
@@ -297,11 +334,8 @@ def story_inline(story: Story, source: str, tags: dict[str, str]) -> Inline:
         licence=story.licence,
         source=source,
         tags=tags,
-        text="\n\n".join(
-            f"[{escape_spans(p.text)}]{{{p.label}}}"
-            if p.label in narrated
-            else escape_spans(p.text)
-            for p in story.pages
+        paragraphs=tuple(
+            Paragraph(p.text, p.label if p.label in narrated else None) for p in story.pages
         ),
         narration=None if story.read_by is None else Narration(story.licence, story.read_by),
         audio=tuple(Audio(label, url) for label, url in narrated.items()),
