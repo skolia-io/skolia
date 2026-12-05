@@ -57,9 +57,17 @@ const CLOSEST_UPOS: Partial<Record<Upos, readonly Upos[]>> = {
   PART: ["ADV"],
 };
 
-/** The characters a language reads one at a time, each with a reading of its own, so a
- * word the lexicon lacks can be read by joining its characters' (JoinedReading). */
-const READ_BY_CHARACTER: Record<Lang, RegExp | null> = { en: null, fr: null, pl: null, zh: /^\p{Script=Han}$/u };
+/** How a language reads a word one character at a time: the characters with a reading of
+ * their own, so a word the lexicon lacks can be read by joining theirs (JoinedReading), and
+ * the marks that may stand between them unread (the · of 列夫·托尔斯泰). */
+type ReadByCharacter = { readonly character: RegExp; readonly between: RegExp };
+
+const READ_BY_CHARACTER: Record<Lang, ReadByCharacter | null> = {
+  en: null,
+  fr: null,
+  pl: null,
+  zh: { character: /^\p{Script=Han}$/u, between: /^[·‧・]$/u },
+};
 
 const AudioRow = z.object({ form: z.string(), upos: z.string(), data: z.string() });
 
@@ -193,13 +201,19 @@ function spellingsOf(form: string): readonly string[] {
   return [...new Set([form, form.toLowerCase()])];
 }
 
-/** The form's characters, when its language reads them one at a time and every one is
- * such a character, MAX_JOINED_CHARACTERS at most; none otherwise (T恤, 3D). */
+/** The form's characters that have readings, when its language reads them one at a time,
+ * the form is MAX_JOINED_CHARACTERS at most, starts and ends with one, and has only marks
+ * between them besides (列夫·托尔斯泰); none otherwise (T恤, 3D). */
 function charactersOf(lang: Lang, form: string): readonly string[] {
-  const script = READ_BY_CHARACTER[lang];
+  const reading = READ_BY_CHARACTER[lang];
   const characters = [...form];
-  if (script === null || characters.length > MAX_JOINED_CHARACTERS) return [];
-  return characters.every((character) => script.test(character)) ? characters : [];
+  if (reading === null || characters.length > MAX_JOINED_CHARACTERS) return [];
+  const read = characters.filter((character) => reading.character.test(character));
+  const fits =
+    reading.character.test(characters[0] ?? "") &&
+    reading.character.test(characters.at(-1) ?? "") &&
+    characters.every((character) => reading.character.test(character) || reading.between.test(character));
+  return fits ? read : [];
 }
 
 /** The characters' readings joined, each character's the first pronunciation audioOf

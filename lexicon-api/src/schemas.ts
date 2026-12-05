@@ -95,7 +95,7 @@ export const FormQuery = z.object({ upos: z.enum(UPOS), version: Version });
 export const JoinedReading = z
   .object({
     from: z.enum(JOINED_FROM).describe("What was joined: characters, each one's own first reading"),
-    pinyin: z.array(z.string()).describe("Tone-marked pinyin syllables, one for each character"),
+    pinyin: z.array(z.string()).describe("Tone-marked pinyin syllables, one for each Han character"),
   })
   .meta({
     id: "JoinedReading",
@@ -107,7 +107,7 @@ export const FormAudio = z
     pronunciations: z.array(schemas.Pronunciation),
     recordings: z.array(schemas.Recording),
     joined: JoinedReading.optional().describe(
-      `For a Chinese form with no pronunciations, of Han characters only and ${MAX_JOINED_CHARACTERS} at most, ` +
+      `For a Chinese form with no pronunciations, of Han characters (with · between a name's parts) and ${MAX_JOINED_CHARACTERS} at most, ` +
         "its characters' readings joined, when each character has one",
     ),
   })

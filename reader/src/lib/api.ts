@@ -320,7 +320,10 @@ export async function getEntry(id: LemmaId, version: string | null): Promise<Ent
     { param: { id: lemmaParam(id) }, query: version === null ? {} : { version } },
     { init: { credentials: "omit" } },
   );
-  if (response.status === 404) return null;
+  if (response.status === 404) {
+    await response.body?.cancel();
+    return null;
+  }
   if (response.status === 409) throw new LexiconVersionChanged("The lexicon changed during lookup");
   if (!response.ok) throw await failure(response);
   return (await response.json()) as EntriesBody;

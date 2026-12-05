@@ -1628,7 +1628,7 @@
             }
           },
           "joined": {
-            "description": "For a Chinese form with no pronunciations, of Han characters only and 16 at most, its characters' readings joined, when each character has one",
+            "description": "For a Chinese form with no pronunciations, of Han characters (with · between a name's parts) and 16 at most, its characters' readings joined, when each character has one",
             "$ref": "#/components/schemas/JoinedReading"
           }
         },
@@ -1648,7 +1648,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Tone-marked pinyin syllables, one for each character"
+            "description": "Tone-marked pinyin syllables, one for each Han character"
           }
         },
         "required": ["from", "pinyin"],

@@ -303,7 +303,12 @@ test("a Chinese form with no pronunciation has its characters' first readings jo
     joined: { from: "characters", pinyin: ["qiǎ", "lì"] },
   });
   assert.deepEqual(await body("学习", get("zh", "学习", "VERB")), { ...xuexi, recordings: [] });
+  assert.deepEqual((await body("a name with a middle dot", get("zh", "卡斯·蒂利亚", "PROPN"))).joined, {
+    from: "characters",
+    pinyin: ["kǎ", "sī", "dì", "lì", "yà"],
+  });
   const nothingJoined = { pronunciations: [], recordings: [] };
+  assert.deepEqual(await body("a dot at the end", get("zh", "卡斯·", "PROPN")), nothingJoined);
   assert.deepEqual(await body("an unknown character", get("zh", "卡斯龘", "PROPN")), nothingJoined);
   assert.deepEqual(await body("a Latin letter", get("zh", "T恤", "PROPN")), nothingJoined);
   assert.deepEqual(await body("digits", get("zh", "3", "PROPN")), nothingJoined);

@@ -29,3 +29,10 @@ test("no ruby for several readings, a count that differs, or none", () => {
   assert.equal(ruby("主儿", [["zhǔr"]]), null);
   assert.equal(ruby("书", []), null);
 });
+
+test("a name's middle dot gets no reading", () => {
+  assert.deepEqual(
+    ruby("列夫·托", [["liè", "fū", "tuō"]])?.map((r) => r.reading),
+    ["liè", "fū", null, "tuō"],
+  );
+});

@@ -239,15 +239,25 @@ function entry(lemmaId: LemmaIdType): Entry | null {
 
 const featureSets = Object.fromEntries(dictionary.feats.map((feats, id) => [String(id), feats]));
 
+/** The first readings of the Chinese characters of 小明, a name the Chinese fixture's lexicon
+ * lacks, so its word sheet shows them joined (lexicon-api/src/store.ts joinedOf). */
+const CHARACTER_PINYIN: Readonly<Record<string, string>> = { 小: "xiǎo", 明: "míng" };
+
 /** The lexicon Worker's (lexicon-api/src/app.ts), on the fixtures' Polish and Chinese entries. */
 const lexicon: Lexicon = {
   served: async () => "lex/1",
   byIds: async (_lang, _version, ids) => found(ids.flatMap((id) => entry(id) ?? [])),
   resolve: async (_lang, _version, id) => found([entry(id)].flatMap((value) => value ?? [])),
-  formAudio: async (_lang, _version, form, upos) => ({
-    pronunciations: dictionary.pronunciations[`${form}:${upos}`] ?? [],
-    recordings: dictionary.recordings[`${form}:${upos}`] ?? [],
-  }),
+  formAudio: async (_lang, _version, form, upos) => {
+    const pronunciations = dictionary.pronunciations[`${form}:${upos}`] ?? [];
+    const pinyin = [...form].flatMap((character) => CHARACTER_PINYIN[character] ?? []);
+    const joined = pronunciations.length === 0 && pinyin.length === [...form].length;
+    return {
+      pronunciations,
+      recordings: dictionary.recordings[`${form}:${upos}`] ?? [],
+      ...(joined ? { joined: { from: "characters", pinyin } } : {}),
+    };
+  },
   byLemma: async (_lang, _version, lemma) =>
     found(Object.keys(lexiconEntries).flatMap((id) => (lexiconEntries[id]?.lemma === lemma ? (entry(LemmaId.parse(id)) ?? []) : []))),
 };
