@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Annotation } from "@skolia/shared/api";
-import { LALKA, serve, shortAudio } from "./api.ts";
+import { LALKA, XIAOMING, serve, shortAudio } from "./api.ts";
 
 /** Opens the page at hash and checks none of the API requests it made failed. */
 async function open(
@@ -354,4 +354,21 @@ test("sentence, tree", async ({ page }) => {
   await open(page, `${WORD}&view=sentence&draw=tree&whole=1`);
   await expect(page.getByRole("group", { name: "Sentence structure" })).toBeVisible();
   await expect(page).toHaveScreenshot("sentence-tree.png");
+});
+
+test("reader, Chinese", async ({ page }) => {
+  await open(page, `#/doc/${XIAOMING}`);
+  const text = page.locator("article");
+  await expect(text).toHaveAttribute("lang", "zh-Hans");
+  await expect(text.locator(".w").first()).toHaveText("小明");
+  await expect(page).toHaveScreenshot("reader-chinese.png", { fullPage: true });
+});
+
+// 本: one reading, so pinyin above it, and a measure word hanging from its number
+test("word sheet, Chinese", async ({ page }) => {
+  await open(page, `#/doc/${XIAOMING}?w=1.7`);
+  const sheet = page.getByRole("complementary", { name: "Word details" });
+  await expect(sheet.locator("h2 rt")).toHaveText(["běn"]);
+  await expect(sheet.getByText("measure word with")).toBeVisible();
+  await expect(page).toHaveScreenshot("word-sheet-chinese.png");
 });

@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { langTag } from "@skolia/shared/lang";
   import type { Lang } from "@skolia/shared/api";
   import type { Pronunciation } from "@skolia/shared/schema";
+  import { pinyinText } from "@skolia/shared/lexicon";
 
-  /** A word's IPA, each under its accents. lemma: the dictionary form's, when the word has none of its own. */
+  /** A word's IPA, each under its accents, after its pinyin if it has some. lemma: the dictionary form's, when the word has none of its own. */
   let {
     said,
     lemma,
@@ -12,23 +14,26 @@
   } = $props();
 </script>
 
-{#snippet ipa(p: Pronunciation)}
-  <span class="ipa"
+{#snippet reading(p: Pronunciation)}
+  <span class="said"
     >{#if p.accents}
       <span class="accent">{p.accents.join(", ")}</span>
-    {/if}{p.ipa}</span
+    {/if}{#if p.pinyin}
+      <span lang="zh-Latn-pinyin">{pinyinText(p.pinyin)}</span>
+      <span class="ipa">{p.ipa}</span>
+    {:else}{p.ipa}{/if}</span
   >
 {/snippet}
 
 <p>
-  {#each said as p (p.ipa)}
-    {@render ipa(p)}
+  {#each said as p, i (i)}
+    {@render reading(p)}
   {/each}
   {#if lemma && lemma.said.length > 0}
     <span class="lemma"
-      ><span lang={lemma.lang}>{lemma.text}</span>
-      {#each lemma.said as p (p.ipa)}
-        {@render ipa(p)}
+      ><span lang={langTag(lemma.lang)}>{lemma.text}</span>
+      {#each lemma.said as p, i (i)}
+        {@render reading(p)}
       {/each}</span
     >
   {/if}
@@ -42,8 +47,14 @@
     column-gap: 0.75rem;
   }
 
-  .ipa {
+  .said {
     white-space: nowrap;
+  }
+
+  /* After pinyin, which is what a learner reads */
+  .ipa {
+    color: var(--muted);
+    font-size: 0.85em;
   }
 
   .accent {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { langTag } from "@skolia/shared/lang";
   import type { Lang } from "@skolia/shared/api";
   import type { Table } from "@skolia/shared/paradigm";
 
@@ -18,14 +19,14 @@
 
 {#snippet body()}
   {#if isList}
-    <p lang={lang} class="form-list">
+    <p lang={langTag(lang)} class="form-list">
       {#each table.rows[0]?.cells[0] ?? [] as form, i (i)}
         {i > 0 ? ", " : ""}<span class={{ current: form.current }}>{form.text}</span>
       {/each}
     </p>
   {:else}
     <div class="scroll">
-      <table lang={lang}>
+      <table lang={langTag(lang)}>
         <thead>
           <tr>
             <th></th>

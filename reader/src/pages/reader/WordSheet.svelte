@@ -5,7 +5,7 @@
   import type { AnnotationId, DocumentId, Lang } from "@skolia/shared/api";
   import type { Entry, Recording, Token } from "@skolia/shared/schema";
   import { polishUses } from "../../lib/valency.ts";
-  import { LANGUAGES } from "@skolia/shared/lang";
+  import { LANGUAGES, langTag } from "@skolia/shared/lang";
   import type { Piece } from "@skolia/shared/doc";
   import type { LemmaId } from "@skolia/shared/api";
   import { mainPronunciations, rankSenses, relationLabel } from "@skolia/shared/lexicon";
@@ -18,7 +18,7 @@
   import { caseReasonFor, explainCase } from "../../lib/case-explanations.ts";
   import type { ReaderMode } from "../../lib/mode.ts";
   import { formTables } from "@skolia/shared/paradigm";
-  import { CASE_NAME, featureWords, roleLabel, UPOS_LABEL } from "@skolia/shared/ud";
+  import { CASE_NAME, featureWords, posLabel, roleLabel } from "@skolia/shared/ud";
   import Button from "../../components/Button.svelte";
   import ParadigmTable from "../../components/ParadigmTable.svelte";
   import Pronunciations from "../../components/Pronunciations.svelte";
@@ -178,6 +178,8 @@
       said,
       lemmaSaid: said.length === 0 && entry && !matchesLemma ? mainPronunciations(entry.pronunciations) : [],
       heard: audio?.recordings?.slice(0, 1) ?? [],
+      /** Readings above the headword's characters, which is the token's text */
+      ruby: language.ruby?.(text, said) ?? null,
     };
   }
 
@@ -186,7 +188,7 @@
       const lookup = entries[ids.findIndex((id) => id === tokenLemma(w.token))];
       const entry = lookup?.data?.entries[0];
       const partOfWord = language.partOfWord(w.token);
-      const role = roleLabel(w.token.deprel);
+      const role = roleLabel(w.token, w.index);
       const head = w.token.head === null ? null : headText(w.sentence, w.token.head);
       const tokens = sentenceTokens(w.sentence);
       const wholeWordEntry = partOfWord === null ? entry : undefined;
@@ -483,10 +485,14 @@
     <section class="word">
       <div class="head">
         <h2>
-          <span lang={lang}>{token.text}</span>
+          <span lang={langTag(lang)}
+            >{#if word.ruby}{#each word.ruby as part, j (j)}{#if part.reading}<ruby
+                    >{part.text}<rt lang="zh-Latn-pinyin">{part.reading}</rt></ruby
+                  >{:else}{part.text}{/if}{/each}{:else}{token.text}{/if}</span
+          >
           {@render speakers(word.heard, token.text)}
           {#if token.lemma && !sameWord(token.lemma, token.text)}
-            <span class="lemma">(<span lang={lang}>{word.entry?.lemma ?? token.lemma}</span>)</span>
+            <span class="lemma">(<span lang={langTag(lang)}>{word.entry?.lemma ?? token.lemma}</span>)</span>
           {/if}
         </h2>
         {#if known.data && learnable(word)}
@@ -553,7 +559,7 @@
         <Recordings clips={clips} word={piece.text} lang={lang} playing={clipPlaying} onplay={onplay} />
       {/if}
       <p class="grammar">
-        {[word.partOfWord ?? UPOS_LABEL[token.upos], ...featureWords(token.feats)].join(" · ")}
+        {[word.partOfWord ?? posLabel(token, word.ref.index), ...featureWords(token.feats)].join(" · ")}
       </p>
       {#if word.role && token.head !== null}
         {@const head = token.head}
@@ -561,7 +567,7 @@
           {word.role.role}
           <button
             type="button"
-            lang={lang}
+            lang={langTag(lang)}
             class="word-link mark-head"
             title="Show {word.role.head}"
             onclick={() => onselectToken(word.ref.sentence, head)}>{word.role.head}</button
@@ -573,7 +579,7 @@
         {@const trigger = explanation.trigger}
         <p class="why">
           <span class="why-label">Why {CASE_NAME[word.caseReason.case]}?</span>
-          <span lang={lang}
+          <span lang={langTag(lang)}
             >{#each explanation.parts as part, j (j)}
               {#if part.trigger && trigger !== null}
                 <button
@@ -601,7 +607,7 @@
                 {/if}
                 {#each sense.examples ?? [] as example, j (j)}
                   <div class="example">
-                    <span lang={lang}>{example.text}</span>
+                    <span lang={langTag(lang)}>{example.text}</span>
                     {#if example.translation}
                       <span class="muted"> — {example.translation}</span>
                     {/if}
@@ -628,7 +634,7 @@
             {#each word.entry.relations as relation (relation.kind + relation.lemma)}
               <li>
                 {relationLabel(relation)}
-                <span lang={lang}>{relation.lemma}</span>
+                <span lang={langTag(lang)}>{relation.lemma}</span>
               </li>
             {/each}
           </ul>
@@ -637,7 +643,7 @@
         {#if word.uses.length > 0}
           <div class="frames">
             <h3>Used with</h3>
-            <ul lang={lang}>
+            <ul lang={langTag(lang)}>
               {#each allUses ? word.uses : word.uses.slice(0, SHOWN_USES) as frame, i (i)}
                 <li class={{ here: frame.here }}>
                   {#if frame.here}
@@ -668,7 +674,7 @@
         {#if word.idioms.length > 0}
           <details class="frames">
             <summary>Idioms ({word.idioms.length})</summary>
-            <ul lang={lang}>
+            <ul lang={langTag(lang)}>
               {#each word.idioms as frame, i (i)}
                 <li class={{ here: frame.here }}>
                   {#if frame.here}
@@ -986,6 +992,13 @@
     font-size: 1.4rem;
     font-weight: 600;
     margin: 0.25rem 0;
+  }
+
+  rt {
+    font-family: var(--ui);
+    font-size: 0.5em;
+    font-weight: 400;
+    color: var(--muted);
   }
 
   .lemma {

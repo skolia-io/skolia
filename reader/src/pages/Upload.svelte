@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { langTag } from "@skolia/shared/lang";
   import type { Lang, Licence, Tags, User } from "@skolia/shared/api";
   import { LANGS, LANGUAGE_INFO, MAX_TEXT_LENGTH, isShareable } from "@skolia/shared/api";
   import { importDocument, signIn } from "../lib/api.ts";
@@ -65,7 +66,7 @@
             <select id="upload-lang" bind:value={lang} required>
               <option value="" disabled>Choose a language</option>
               {#each LANGS as code (code)}
-                <option value={code} lang={code}>{LANGUAGE_INFO[code].flag} {LANGUAGE_INFO[code].endonym}</option>
+                <option value={code} lang={langTag(code)}>{LANGUAGE_INFO[code].flag} {LANGUAGE_INFO[code].endonym}</option>
               {/each}
             </select>
           </Field>
@@ -77,7 +78,7 @@
           <textarea
             id="upload-text"
             bind:value={text}
-            lang={lang || undefined}
+            lang={lang ? langTag(lang) : undefined}
             placeholder={lang === "" ? "Paste the text here" : `Paste ${LANGUAGE_INFO[lang].name} text here`}
             rows="14"
             maxlength={MAX_TEXT_LENGTH}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { langTag } from "@skolia/shared/lang";
   import { tick } from "svelte";
   import { LANGS, LANGUAGE_INFO, type ReadingListId, type User } from "@skolia/shared/api";
   import { ReadingListIdParam } from "@skolia/shared/schemas";
@@ -77,7 +78,7 @@
   >
     <option value="all">All languages</option>
     {#each LANGS as code (code)}
-      <option value={code} lang={code}>{LANGUAGE_INFO[code].flag} {LANGUAGE_INFO[code].endonym}</option>
+      <option value={code} lang={langTag(code)}>{LANGUAGE_INFO[code].flag} {LANGUAGE_INFO[code].endonym}</option>
     {/each}
   </select>
 {/snippet}

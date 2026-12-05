@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { langTag } from "@skolia/shared/lang";
   import type { Snippet } from "svelte";
   import type { DocumentSummary } from "@skolia/shared/api";
   import { LANGUAGE_INFO, LICENCE_INFO } from "@skolia/shared/api";
@@ -67,7 +68,7 @@
         <li class={{ "with-aside": aside !== undefined, "compact-aside": aside !== undefined && compactAside }}>
           <a class="entry" href={`#/doc/${doc.id}`}>
             <span class="entry-head">
-              <span class="entry-title" lang={doc.lang}>{doc.title}</span>
+              <span class="entry-title" lang={langTag(doc.lang)}>{doc.title}</span>
               {#if doc.visibility === "private"}
                 <span class="badge">private</span>
               {/if}

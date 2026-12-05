@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Deprel } from "@skolia/shared/schema";
 import { SENTENCE, token } from "./tree.fixtures.ts";
 import { caseChain, clauseOf, focusOn, parseSentence, relationName, spokenLabel } from "./tree.ts";
 
@@ -131,10 +132,45 @@ test("a clause is drawn from its own top", () => {
 });
 
 test("relation names fall back to the base relation, then the raw label", () => {
-  assert.equal(relationName("nsubj:pass"), "subject");
-  assert.equal(relationName("obl:arg"), "complement");
-  assert.equal(relationName("goeswith"), "goeswith");
-  assert.equal(relationName("expl"), "dummy subject");
-  assert.equal(relationName("expl:pv"), "reflexive");
-  assert.equal(relationName(null), "");
+  const name = (deprel: Deprel): string => relationName(token("x", "NOUN", 0, deprel), 1);
+  assert.equal(name("nsubj:pass"), "subject");
+  assert.equal(name("obl:arg"), "complement");
+  assert.equal(name("goeswith"), "goeswith");
+  assert.equal(name("expl"), "dummy subject");
+  assert.equal(name("expl:pv"), "reflexive");
+  assert.equal(relationName({ ...token("x", "NOUN", null, "root"), deprel: null }, 0), "");
+});
+
+// 我 在 桌子 上 看 了 三 本 书 吗 ？: 在 before its noun, 上 after it, 本 with its number
+const CHINESE = [
+  token("我", "PRON", 4, "nsubj"),
+  token("在", "ADP", 2, "case"),
+  token("桌子", "NOUN", 4, "obl"),
+  token("上", "ADP", 2, "case"),
+  token("看", "VERB", null, "root"),
+  token("了", "AUX", 4, "aux", { Aspect: "Perf" }),
+  token("三", "NUM", 8, "nummod"),
+  token("本", "NOUN", 6, "clf"),
+  token("书", "NOUN", 4, "obj"),
+  token("吗", "PART", 4, "discourse:sp"),
+  token("？", "PUNCT", 4, "punct"),
+];
+
+test("an adposition is named by where it stands, and Chinese relations have names", () => {
+  const sentence = parseSentence(CHINESE, { cases: false });
+  assert.deepEqual(
+    sentence.words.map((w) => [w.form, w.pos, w.relation]),
+    [
+      ["我", "pronoun", "subject"],
+      ["在", "preposition", "preposition"],
+      ["桌子", "noun", "adverbial"],
+      ["上", "postposition", "postposition"],
+      ["看", "verb", null],
+      ["了", "auxiliary", "auxiliary"],
+      ["三", "numeral", "number"],
+      ["本", "noun", "measure word"],
+      ["书", "noun", "object"],
+      ["吗", "particle", "sentence particle"],
+    ],
+  );
 });

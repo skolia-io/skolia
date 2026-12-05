@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { langTag } from "@skolia/shared/lang";
   import { describeIngestFailure } from "../lib/ingest-failures.ts";
   import { createQuery } from "@tanstack/svelte-query";
   import { LANGUAGE_INFO, type IngestedDocument, type StageTime, type User } from "@skolia/shared/api";
@@ -53,7 +54,7 @@
             {@const busy = container !== null && container.jobs.length > 0}
             <li class="language">
               <div class="row">
-                <span lang={lang}>{LANGUAGE_INFO[lang].flag} {LANGUAGE_INFO[lang].endonym}</span>
+                <span lang={langTag(lang)}>{LANGUAGE_INFO[lang].flag} {LANGUAGE_INFO[lang].endonym}</span>
                 <span class={["state", { active: container !== null }]}>
                   {#if container === null}
                     Idle

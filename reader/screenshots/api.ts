@@ -3,7 +3,8 @@
 // screenshots need no Worker, database or ingest, and a change to a port or a route's
 // response fails tsc -p screenshots. The text is the start of Prus's Lalka (public
 // domain), its analysis as ingest stored it, with a recording of each
-// paragraph: silence, served from AUDIO.
+// paragraph: silence, served from AUDIO. A short Chinese text has an analysis made by hand
+// as UD Chinese GSDSimp annotates, and lexicon entries for its words.
 import { readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { brotliCompressSync, brotliDecompressSync } from "node:zlib";
@@ -47,6 +48,8 @@ const dictionary = JSON.parse(fixture("lalka.lexicon.json").toString("utf8")) as
   pronunciations: Record<string, Pronunciation[]>;
   recordings: Record<string, Recording[]>;
 };
+const chineseDictionary = JSON.parse(fixture("xiaoming.lexicon.json").toString("utf8")) as { entries: Record<string, Entry> };
+const lexiconEntries: Readonly<Record<string, Entry>> = { ...dictionary.entries, ...chineseDictionary.entries };
 const analysis = JSON.parse(fixture("lalka.analysis.json").toString("utf8")) as Blob;
 const text = fixture("lalka.txt").toString("utf8");
 
@@ -161,6 +164,17 @@ const PETER_RABBIT = stored(3, {
   words: 951,
   tags: { level: "A2" },
 });
+const XIAOMING_DOCUMENT = stored(4, {
+  title: "小明的一天",
+  lang: "zh",
+  licence: "cc0",
+  author: null,
+  source: null,
+  words: 37,
+  tags: { level: "A1" },
+});
+export const XIAOMING = XIAOMING_DOCUMENT.id;
+const XIAOMING_ANALYSIS = analysisKey(XIAOMING, "s2-zh1");
 
 /** The levels migration 0008 makes. */
 const LEVELS = (
@@ -177,7 +191,7 @@ const LEVELS = (
 ).map(([value, description]) => ({ kind: "level", value, description }));
 
 /** Explore's list: one of each badge and licence the listing shows. */
-const documents: readonly StoredDocument[] = [lalka, PETIT_PRINCE, NOTATKI, PETER_RABBIT];
+const documents: readonly StoredDocument[] = [lalka, PETIT_PRINCE, NOTATKI, PETER_RABBIT, XIAOMING_DOCUMENT];
 
 const statuses: readonly (readonly [DocumentIdType, Status])[] = [
   [
@@ -201,6 +215,7 @@ const statuses: readonly (readonly [DocumentIdType, Status])[] = [
   ],
   [NOTATKI.id, { state: "queued", updated: "2026-11-09T09:55:00.000Z" }],
   [PETER_RABBIT.id, { state: "failed", updated: "2026-11-08T10:00:00.000Z", error: { kind: "analysis-failed" } }],
+  [XIAOMING, { state: "ready", updated: "2026-11-07T10:00:00.000Z", artifacts: { analyzer: "zh/1", analysis: XIAOMING_ANALYSIS } }],
 ];
 
 const JSON_TYPE = "application/json";
@@ -209,6 +224,8 @@ const JSON_TYPE = "application/json";
 const blobs: ReadonlyMap<string, StoredBlob> = new Map([
   [textKey(LALKA), { body: new Uint8Array(fixture("lalka.txt")), contentType: "text/plain; charset=utf-8" }],
   [ANALYSIS, { body: new Uint8Array(brotliCompressSync(fixture("lalka.analysis.json"))), contentType: JSON_TYPE }],
+  [textKey(XIAOMING), { body: new Uint8Array(fixture("xiaoming.txt")), contentType: "text/plain; charset=utf-8" }],
+  [XIAOMING_ANALYSIS, { body: new Uint8Array(brotliCompressSync(fixture("xiaoming.analysis.json"))), contentType: JSON_TYPE }],
   ...statuses.map(
     ([id, status]) => [statusKey(id), { body: new TextEncoder().encode(JSON.stringify(status)), contentType: JSON_TYPE }] as const,
   ),
@@ -216,13 +233,13 @@ const blobs: ReadonlyMap<string, StoredBlob> = new Map([
 
 /** The lexicon fixture's entries. */
 function entry(lemmaId: LemmaIdType): Entry | null {
-  const found = dictionary.entries[dictionary.lookup[lemmaId] ?? lemmaId];
+  const found = lexiconEntries[dictionary.lookup[lemmaId] ?? lemmaId];
   return found === undefined ? null : { ...found, recordings: dictionary.recordings[`${found.lemma}:${found.upos}`] ?? [] };
 }
 
 const featureSets = Object.fromEntries(dictionary.feats.map((feats, id) => [String(id), feats]));
 
-/** The lexicon Worker's (lexicon-api/src/app.ts), on the fixture's Polish entries. */
+/** The lexicon Worker's (lexicon-api/src/app.ts), on the fixtures' Polish and Chinese entries. */
 const lexicon: Lexicon = {
   served: async () => "lex/1",
   byIds: async (_lang, _version, ids) => found(ids.flatMap((id) => entry(id) ?? [])),
@@ -232,9 +249,7 @@ const lexicon: Lexicon = {
     recordings: dictionary.recordings[`${form}:${upos}`] ?? [],
   }),
   byLemma: async (_lang, _version, lemma) =>
-    found(
-      Object.keys(dictionary.entries).flatMap((id) => (dictionary.entries[id]?.lemma === lemma ? (entry(LemmaId.parse(id)) ?? []) : [])),
-    ),
+    found(Object.keys(lexiconEntries).flatMap((id) => (lexiconEntries[id]?.lemma === lemma ? (entry(LemmaId.parse(id)) ?? []) : []))),
 };
 
 function found(entries: readonly Entry[]): Found {
