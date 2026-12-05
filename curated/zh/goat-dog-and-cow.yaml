@@ -1,11 +1,11 @@
 kind: inline
-title: "山羊、野狗、和水牛"
-author: "Fabian Wakholi; translated by dohliam from African Storybook's “Goat, Dog and Cow”"
+title: 山羊、野狗、和水牛
+author: Fabian Wakholi; translated by dohliam from African Storybook's “Goat, Dog and Cow”
 licence: cc-by-3.0
 source: &story https://global-asp.github.io/storybooks-chinese/stories/zh/0004/
 tags:
   level: A2
-text: |
+text: |-
   [山羊、野狗、和水牛是很要好的朋友。有一天，他们一起坐出租车。]{02}
 
   [当他们到了目的地的时候，司机叫他们交车费。水牛把她自己的那份交了。]{03}
@@ -22,31 +22,31 @@ text: |
 
   [可是水牛听到车来一点儿都不急。她不慌不忙地过马路，因为她知道她已经把她自己那份交了。]{09}
 annotations:
-  "02":
+  '02':
     <<: &narration
       kind: audio
       licence: cc-by-3.0
       author: Zhuo Sun
       source: *story
     url: https://globalstorybooks.net/media/audio/zh/0004/mp3/02.mp3
-  "03":
+  '03':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0004/mp3/03.mp3
-  "04":
+  '04':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0004/mp3/04.mp3
-  "05":
+  '05':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0004/mp3/05.mp3
-  "06":
+  '06':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0004/mp3/06.mp3
-  "07":
+  '07':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0004/mp3/07.mp3
-  "08":
+  '08':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0004/mp3/08.mp3
-  "09":
+  '09':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0004/mp3/09.mp3

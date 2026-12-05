@@ -226,7 +226,7 @@ CHECK_RECIPE = (
 # What a project's tests read outside it, besides its workspace dependencies: the reader's
 # build, which the API's bundle serves (api/wrangler.jsonc assets), the curated texts
 # (api/src/curated.test.ts) and the TypeScript the analysis generates (tests/test_ts_types.py).
-# The analysis check also runs Ruff on the infrastructure scripts.
+# The analysis check also runs Ruff on the infrastructure scripts and curated/curate.py.
 UV_WORKSPACE = ("pyproject.toml", "uv.lock", ".python-version", "typings")
 CHECK_READS: dict[str, tuple[str, ...]] = {
     "api": ("reader", "curated"),
@@ -244,6 +244,7 @@ CHECK_READS: dict[str, tuple[str, ...]] = {
         "lib/ts/schema.gen.ts",
         "lib/ts/schema.zod.gen.ts",
         *(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "infra").glob("*.py"))),
+        *(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "curated").glob("*.py"))),
     ),
     "terraform": ("infra", "infra/shared", "infra/tokens", "infra/skolia-ci"),
 }

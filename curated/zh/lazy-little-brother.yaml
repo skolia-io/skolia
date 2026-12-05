@@ -1,11 +1,11 @@
 kind: inline
-title: "贪玩的弟弟"
-author: "Clare Verbeek, Thembani Dladla, Zanele Buthelezi; translated by dohliam from African Storybook's “Lazy little brother”"
+title: 贪玩的弟弟
+author: Clare Verbeek, Thembani Dladla, Zanele Buthelezi; translated by dohliam from African Storybook's “Lazy little brother”
 licence: cc-by-nc-3.0
 source: &story https://global-asp.github.io/storybooks-chinese/stories/zh/0129/
 tags:
   level: A1
-text: |
+text: |-
   [我起床生火。]{02}
 
   [我烧开水。]{03}
@@ -20,28 +20,28 @@ text: |
 
   [我怎么这么辛苦……而弟弟就只知道贪玩呢？]{08}
 annotations:
-  "02":
+  '02':
     <<: &narration
       kind: audio
       licence: cc-by-nc-3.0
       author: Zhuo Sun
       source: *story
     url: https://globalstorybooks.net/media/audio/zh/0129/mp3/02.mp3
-  "03":
+  '03':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0129/mp3/03.mp3
-  "04":
+  '04':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0129/mp3/04.mp3
-  "05":
+  '05':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0129/mp3/05.mp3
-  "06":
+  '06':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0129/mp3/06.mp3
-  "07":
+  '07':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0129/mp3/07.mp3
-  "08":
+  '08':
     <<: *narration
     url: https://globalstorybooks.net/media/audio/zh/0129/mp3/08.mp3
