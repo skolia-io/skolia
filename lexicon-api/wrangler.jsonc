@@ -30,7 +30,8 @@
       "d1_databases": [
         { "binding": "LEXICON_EN", "database_name": "skolia-lexicon-en-local", "migrations_dir": "migrations" },
         { "binding": "LEXICON_FR", "database_name": "skolia-lexicon-fr-local", "migrations_dir": "migrations" },
-        { "binding": "LEXICON_PL", "database_name": "skolia-lexicon-pl-local", "migrations_dir": "migrations" }
+        { "binding": "LEXICON_PL", "database_name": "skolia-lexicon-pl-local", "migrations_dir": "migrations" },
+        { "binding": "LEXICON_ZH", "database_name": "skolia-lexicon-zh-local", "migrations_dir": "migrations" }
       ]
     }
   }

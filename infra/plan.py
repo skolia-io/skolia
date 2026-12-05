@@ -47,7 +47,7 @@ from pathlib import Path
 from typing import Literal, cast
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGS = ("pl", "en", "fr")
+LANGS = ("pl", "en", "fr", "zh")
 DATABASE = "skolia-ci"
 ENV = re.compile(r"staging|production|pr-[0-9]+")
 API = "https://api.cloudflare.com/client/v4"

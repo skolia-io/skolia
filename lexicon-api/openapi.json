@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "skolia lexicon",
-    "description": "Dictionary entries for the languages skolia reads (English, French, Polish): senses, relations between words, pronunciations and inflected forms, mostly from Wiktionary. No sign-in. The content is CC BY-SA 4.0: each entry says whom to credit (attribution) and links its Wiktionary page (sourceUrl). A lexicon's version changes when a new build is loaded. Pass that version as a lookup query parameter to enable edge caching. An entry's id is {lang}:{lemma}:{upos}, a lemma with a / percent-encoded in a path (pl:i%2Flub:CCONJ).",
+    "description": "Dictionary entries for the languages skolia reads (English, French, Polish, Chinese): senses, relations between words, pronunciations and inflected forms, mostly from Wiktionary. No sign-in. The content is CC BY-SA 4.0: each entry says whom to credit (attribution) and links its Wiktionary page (sourceUrl). A lexicon's version changes when a new build is loaded. Pass that version as a lookup query parameter to enable edge caching. An entry's id is {lang}:{lemma}:{upos}, a lemma with a / percent-encoded in a path (pl:i%2Flub:CCONJ).",
     "version": "v1",
     "license": {
       "name": "CC BY-SA 4.0",
@@ -26,7 +26,7 @@
     "schemas": {
       "LemmaId": {
         "type": "string",
-        "pattern": "^(en|fr|pl):[\\s\\S]{1,100}:(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$",
+        "pattern": "^(en|fr|pl|zh):[\\s\\S]{1,100}:(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$",
         "description": "{lang}:{lemma}:{upos}, pl:pies:NOUN"
       },
       "ResolvedEntry": {
@@ -1583,7 +1583,7 @@
       },
       "Lang": {
         "type": "string",
-        "enum": ["en", "fr", "pl"]
+        "enum": ["en", "fr", "pl", "zh"]
       },
       "About": {
         "type": "object",

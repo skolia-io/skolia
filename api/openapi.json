@@ -190,7 +190,8 @@
         "enum": [
           "en",
           "fr",
-          "pl"
+          "pl",
+          "zh"
         ]
       },
       "Due": {
@@ -2363,7 +2364,7 @@
       },
       "LemmaId": {
         "type": "string",
-        "pattern": "^(en|fr|pl):[\\s\\S]{1,100}:(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$",
+        "pattern": "^(en|fr|pl|zh):[\\s\\S]{1,100}:(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$",
         "description": "{lang}:{lemma}:{upos}, pl:pies:NOUN"
       },
       "DocumentId": {

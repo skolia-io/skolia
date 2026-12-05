@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { LANGS, lemmaParam } from "@skolia/shared/api";
 import { body } from "@skolia/util/responses";
 import { lexicon } from "./client.ts";
-import { WORDS } from "./words.ts";
+import { UNINFLECTED, WORDS } from "./words.ts";
 
 test("lexicon entries and paradigms, with their licence", async () => {
   for (const lang of LANGS) {
@@ -25,7 +25,7 @@ test("lexicon entries and paradigms, with their licence", async () => {
     assert.ok(entry.senses.length > 0, `lexicon: ${word} has no senses`);
     assert.equal(entry.license.type, "CC-BY-SA-4.0");
     const used = entry.paradigms.flatMap((p) => p.forms.flatMap(([, ids]) => ids));
-    assert.ok(used.length > 0, `lexicon: ${word} has no paradigm`);
+    if (!UNINFLECTED.has(lang)) assert.ok(used.length > 0, `lexicon: ${word} has no paradigm`);
     assert.deepEqual(
       used.filter((id) => featureSets[lang]?.[String(id)] === undefined),
       [],

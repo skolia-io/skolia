@@ -41,7 +41,8 @@
           "images": {
             "pl": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "pl" } },
             "en": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "en" } },
-            "fr": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "fr" } }
+            "fr": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "fr" } },
+            "zh": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "zh" } }
           }
         }
       ],
@@ -63,7 +64,8 @@
           "images": {
             "pl": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "pl" } },
             "en": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "en" } },
-            "fr": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "fr" } }
+            "fr": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "fr" } },
+            "zh": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "zh" } }
           }
         }
       ],
@@ -85,7 +87,8 @@
           "images": {
             "pl": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "pl" } },
             "en": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "en" } },
-            "fr": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "fr" } }
+            "fr": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "fr" } },
+            "zh": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "zh" } }
           }
         }
       ],

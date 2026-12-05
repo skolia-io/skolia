@@ -39,6 +39,7 @@ flowchart LR
       CPL["ingest-pl: COMBO, Morfeusz, pl.sqlite"]
       CEN["ingest-en: Stanza, en.sqlite"]
       CFR["ingest-fr: Stanza, fr.sqlite"]
+      CZH["ingest-zh: Stanza, zh.sqlite"]
     end
   end
 

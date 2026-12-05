@@ -13,7 +13,7 @@ const DOCUMENTATION = {
     version: "v1",
     license: { name: "CC BY-SA 4.0", identifier: LICENSE.type },
     description:
-      "Dictionary entries for the languages skolia reads (English, French, Polish): senses, relations between words, " +
+      "Dictionary entries for the languages skolia reads (English, French, Polish, Chinese): senses, relations between words, " +
       "pronunciations and inflected forms, mostly from Wiktionary. No sign-in. The content is CC BY-SA 4.0: each entry says " +
       "whom to credit (attribution) and links its Wiktionary page (sourceUrl). A lexicon's version changes when a new " +
       "build is loaded. Pass that version as a lookup query parameter to enable edge caching. An entry's id is " +

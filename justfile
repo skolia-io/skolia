@@ -5,7 +5,7 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Each has its own lexicon database, LEXICON_{LANG} in lexicon-api/wrangler.template.jsonc (lib/ts/api.ts LANGS)
-langs := "en fr pl"
+langs := "en fr pl zh"
 
 _default:
     @just --list

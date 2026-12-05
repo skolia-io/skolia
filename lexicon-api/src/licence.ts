@@ -3,7 +3,8 @@
 // kaikki.org's extracts, under CC BY-SA 4.0, so the lexicon is too: share-alike carries
 // over to what's made from it. Polish forms are Morfeusz 2's, generated from SGJP under
 // BSD 2-clause. Polish entries also carry Walenty valency frames and may link to
-// Wikimedia Commons recordings, whose files have individual credits and licences.
+// Wikimedia Commons recordings, whose files have individual credits and licences. Chinese
+// entries are filed under the simplified spellings CC-CEDICT gives, under CC BY-SA 4.0.
 import type { Lang } from "@skolia/shared/api";
 
 /** A licence: its SPDX identifier, its deed and a sentence that says it. */
@@ -33,7 +34,7 @@ export const LICENSE: License = {
 export const LICENSE_LINK = `<${LICENSE.url}>; rel="license"`;
 
 /** Each language's section heading on English Wiktionary, which kaikki.org extracts. */
-const WIKTIONARY_SECTION: Record<Lang, string> = { en: "English", fr: "French", pl: "Polish" };
+const WIKTIONARY_SECTION: Record<Lang, string> = { en: "English", fr: "French", pl: "Polish", zh: "Chinese" };
 
 const WIKTIONARY = {
   author: "Wiktionary contributors",
@@ -57,6 +58,18 @@ const PROVIDES: Record<Lang, { readonly wiktionary: string; readonly others: rea
         url: "http://morfeusz.sgjp.pl",
         license: "BSD-2-Clause",
         provides: "forms",
+      },
+    ],
+  },
+  zh: {
+    wiktionary: "senses and pronunciations",
+    others: [
+      {
+        title: "CC-CEDICT",
+        author: "MDBG and CC-CEDICT contributors",
+        url: "https://cc-cedict.org",
+        license: "CC-BY-SA-4.0",
+        provides: "simplified spellings",
       },
     ],
   },

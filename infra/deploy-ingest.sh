@@ -32,7 +32,7 @@ cd "$root"
 
 # One image per language, each named after it in ingest/wrangler.jsonc's images. CI's
 # matrix in .github/workflows/ci.yml lists them too.
-langs=(pl en fr)
+langs=(pl en fr zh)
 repo=registry.cloudflare.com/$CLOUDFLARE_ACCOUNT_ID
 
 tag_of() { nix eval --raw "./analysis#ingest-$1.imageTag"; }

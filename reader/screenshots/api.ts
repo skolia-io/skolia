@@ -510,6 +510,7 @@ type IngestJobRecord = Awaited<ReturnType<Deps["ingestHistory"]["recent"]>>[numb
 /** Polish analysing someone's private text with Lalka waiting, French starting, English idle */
 const INGEST: Readonly<Record<Lang, IngestJobs | null>> = {
   en: null,
+  zh: null,
   fr: { loading: true, running: [], waiting: [], startedAt: before(38), jobs: [] },
   pl: {
     loading: false,
