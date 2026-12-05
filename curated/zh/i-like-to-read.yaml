@@ -1,0 +1,52 @@
+kind: inline
+title: "我喜欢看书"
+author: "Letta Machoga; translated by dohliam from African Storybook's “I like to read”"
+licence: cc-by-3.0
+source: &story https://global-asp.github.io/storybooks-chinese/stories/zh/0087/
+tags:
+  level: A1
+text: |
+  [我喜欢看书。]{02}
+
+  [我可以念给谁听呢？]{03}
+
+  [小妹妹正在熟睡。]{04}
+
+  [我可以念给谁听呢？]{05}
+
+  [妈妈和奶奶正在忙。]{06}
+
+  [我可以念给谁听呢？]{07}
+
+  [爸爸和爷爷正在忙。]{08}
+
+  [我可以念给谁听呢？我可以念给自己听！]{09}
+annotations:
+  "02":
+    <<: &narration
+      kind: audio
+      licence: cc-by-3.0
+      author: Zhuo Sun
+      source: *story
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/02.mp3
+  "03":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/03.mp3
+  "04":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/04.mp3
+  "05":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/05.mp3
+  "06":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/06.mp3
+  "07":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/07.mp3
+  "08":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/08.mp3
+  "09":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0087/mp3/09.mp3

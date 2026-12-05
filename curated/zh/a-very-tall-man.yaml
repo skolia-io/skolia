@@ -1,0 +1,67 @@
+kind: inline
+title: "一个很高的人"
+author: "Cornelius Gulere; translated by dohliam from African Storybook's “A very tall man”"
+licence: cc-by-3.0
+source: &story https://global-asp.github.io/storybooks-chinese/stories/zh/0001/
+tags:
+  level: A2
+text: |
+  [他的锄头太短了。]{02}
+
+  [他的门口太低了。]{03}
+
+  [他的床太短了。]{04}
+
+  [他的自行车太短了。]{05}
+
+  [这个人太高了！]{06}
+
+  [他做了一个很长的锄柄。]{07}
+
+  [他做了一个很高的门框。]{08}
+
+  [他做了一张很长的床。]{09}
+
+  [他买了一辆很高的自行车。]{10}
+
+  [他坐在一把很高的椅子上。他用一把很长的叉子吃饭。]{11}
+
+  [他离开他的房子住进一个很大的森林里。他在那里住了很多年。]{12}
+annotations:
+  "02":
+    <<: &narration
+      kind: audio
+      licence: cc-by-3.0
+      author: Zhuo Sun
+      source: *story
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/02.mp3
+  "03":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/03.mp3
+  "04":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/04.mp3
+  "05":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/05.mp3
+  "06":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/06.mp3
+  "07":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/07.mp3
+  "08":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/08.mp3
+  "09":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/09.mp3
+  "10":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/10.mp3
+  "11":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/11.mp3
+  "12":
+    <<: *narration
+    url: https://globalstorybooks.net/media/audio/zh/0001/mp3/12.mp3
