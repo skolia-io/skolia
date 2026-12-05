@@ -278,6 +278,7 @@
           ln -s ${input."Unihan.zip"} data/Unihan.zip
           skolia-build-lexicon zh ${input."kaikki.org-dictionary-Chinese.jsonl"} ${migrations} \
             $out/zh.sqlite --data data
+          skolia-check-zh-readings $out/zh.sqlite ${../lexicon/tests/zh/first_readings.tsv}
         '';
       };
 
