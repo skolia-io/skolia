@@ -310,7 +310,7 @@
       },
       "Aspect": {
         "type": "string",
-        "enum": ["Imp", "Perf"]
+        "enum": ["Imp", "Perf", "Prog"]
       },
       "Case": {
         "type": "string",
@@ -405,7 +405,7 @@
       },
       "Voice": {
         "type": "string",
-        "enum": ["Act", "Pass"]
+        "enum": ["Act", "Pass", "Cau"]
       },
       "Sense": {
         "type": "object",
