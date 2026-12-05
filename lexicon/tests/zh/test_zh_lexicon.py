@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -6,12 +7,12 @@ from skolia_lexicon import build
 from skolia_lexicon.kaikki import KaikkiEntry, KaikkiSound
 from skolia_lexicon.lang import zh as lexicon_zh
 
-CEDICT = Path(__file__).resolve().parents[1] / "fixtures" / "zh" / lexicon_zh.CEDICT_FILE
+DATA = Path(__file__).resolve().parents[1] / "fixtures" / "zh"
 
 
 @pytest.fixture(scope="module")
 def source() -> lexicon_zh.Source:
-    return lexicon_zh.Source(CEDICT)
+    return lexicon_zh.Source(DATA / lexicon_zh.CEDICT_FILE, DATA / lexicon_zh.UNIHAN_FILE)
 
 
 def pinyin(text: str, *tags: str, raw: list[str] | None = None) -> KaikkiSound:
@@ -263,3 +264,86 @@ def test_a_recording_of_another_word_is_left_out(source: lexicon_zh.Source) -> N
     said = source.pronounce(xuexi)
     assert said is not None
     assert [r["audio"] for r in said.recordings] == ["zh-xuéxí.ogg"]
+
+
+def readings(
+    source: lexicon_zh.Source, tmp_path: Path, *entries: KaikkiEntry
+) -> dict[str, list[str]]:
+    """Each word's readings, as its NOUN entry has them, from an extract of the entries."""
+    extract = tmp_path / "extract.jsonl"
+    extract.write_text(
+        "".join(json.dumps(entry, ensure_ascii=False) + "\n" for entry in entries),
+        encoding="utf-8",
+    )
+    found = build.read(source, extract).pronunciations
+    return {
+        word: ["".join(p.get("pinyin", [])) for p in said]
+        for (word, upos), said in found.items()
+        if upos == "NOUN"
+    }
+
+
+def said(*readings: tuple[str, str]) -> list[KaikkiSound]:
+    return [
+        sound for text, transcription in readings for sound in (pinyin(text), ipa(transcription))
+    ]
+
+
+def test_a_characters_most_customary_reading_comes_first(
+    source: lexicon_zh.Source, tmp_path: Path
+) -> None:
+    """Unihan's kMandarin: 的 de, 还 hái, 都 dōu; the rest keep Wiktionary's order."""
+    de = character(
+        "的",
+        "possessive particle",
+        sounds=said(("dì", "/ti⁵¹/"), ("dí", "/ti³⁵/"), ("de", "/tə¹/")),
+    )
+    huan = character(
+        "還", "to return", "still", sounds=said(("huán", "/xu̯än³⁵/"), ("hái", "/xaɪ̯³⁵/"))
+    )
+    dou = character("都", "capital", "all", sounds=said(("dū", "/tu⁵⁵/"), ("dōu", "/toʊ̯⁵⁵/")))
+    assert readings(source, tmp_path, de, huan, dou) == {
+        "的": ["de", "dì", "dí"],
+        "还": ["hái", "huán"],
+        "都": ["dōu", "dū"],
+    }
+
+
+def test_the_customary_reading_comes_first_from_another_entry(
+    source: lexicon_zh.Source, tmp_path: Path
+) -> None:
+    """着's readings are on two of its entries; zhe is on the second."""
+    zhuo = character("着", "to wear", sounds=said(("zhuó", "/ʈ͡ʂu̯ɔ³⁵/"), ("zháo", "/ʈ͡ʂɑʊ̯³⁵/")))
+    zhe = character("着", "progressive aspect particle", sounds=said(("zhe", "/ʈ͡ʂɤ¹/")))
+    assert readings(source, tmp_path, zhuo, zhe) == {"着": ["zhe", "zhuó", "zháo"]}
+
+
+def test_a_capitalised_reading_is_not_the_customary_one(
+    source: lexicon_zh.Source, tmp_path: Path
+) -> None:
+    zhong = character(
+        "中",
+        "middle",
+        sounds=said(("Zhōng", "/ʈ͡ʂʊŋ⁵⁵/"), ("zhòng", "/ʈ͡ʂʊŋ⁵¹/"), ("zhōng", "/ʈ͡ʂʊŋ⁵⁵/")),
+    )
+    assert readings(source, tmp_path, zhong) == {"中": ["zhōng", "Zhōng", "zhòng"]}
+
+
+def test_readings_compare_in_nfc(source: lexicon_zh.Source, tmp_path: Path) -> None:
+    decomposed = "do\u0304u"
+    dou = character("都", "capital", "all", sounds=said(("dū", "/tu⁵⁵/"), (decomposed, "/toʊ̯⁵⁵/")))
+    assert readings(source, tmp_path, dou) == {"都": ["dōu", "dū"]}
+
+
+def test_without_unihans_reading_the_order_is_wiktionarys(
+    source: lexicon_zh.Source, tmp_path: Path
+) -> None:
+    """嗧 has no kMandarin; 了's, le, isn't among its readings here."""
+    jialun = character(
+        "嗧", "gallon", sounds=said(("jiālún", "/t͡ɕi̯ä⁵⁵ lu̯ən³⁵/"), ("jiā", "/t͡ɕi̯ä⁵⁵/"))
+    )
+    liao = character("了", "to finish", sounds=said(("liǎo", "/li̯ɑʊ̯²¹⁴/"), ("liào", "/li̯ɑʊ̯⁵¹/")))
+    assert readings(source, tmp_path, jialun, liao) == {
+        "嗧": ["jiālún", "jiā"],
+        "了": ["liǎo", "liào"],
+    }

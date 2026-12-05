@@ -16,7 +16,7 @@ from .. import senses as kaikki_senses
 from ..inflections import Inflection, form, inflections, noun_forms, paradigm, unique
 from ..kaikki import KaikkiEntry, KaikkiForm, KaikkiSound
 from ..pronunciation import pronunciations, recordings
-from ..schema import Accent, Form, Paradigm
+from ..schema import Accent, Form, Paradigm, Pronunciation
 from ..source import Converted, Pronounced
 
 ATTRIBUTION = (
@@ -110,6 +110,9 @@ class Source:
         sounds = entry.get("sounds", [])
         found, heard = pronunciations(sounds, _accents), recordings(sounds)
         return Pronounced(word, (upos,), found, heard) if found or heard else None
+
+    def ordered(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
+        return said
 
     def paradigms(self, lemma: str, upos: Upos) -> list[Paradigm]:
         return []

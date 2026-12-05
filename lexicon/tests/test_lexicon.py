@@ -225,6 +225,9 @@ class VerbSource:
     def pronounce(self, entry: KaikkiEntry) -> Pronounced | None:
         return None
 
+    def ordered(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
+        return said
+
     def paradigms(self, lemma: str, upos: Upos) -> list[Paradigm]:
         return _verb(lemma, "Perf" if lemma == "zgolić" else "Imp")
 

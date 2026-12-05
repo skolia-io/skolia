@@ -65,7 +65,7 @@ def build_main() -> None:
         "--data",
         type=Path,
         help="the language's data directory: Polish's valency frames (pl-valency.json), "
-        "Chinese's CC-CEDICT (cedict_ts.u8, needed)",
+        "Chinese's CC-CEDICT and Unihan (cedict_ts.u8 and Unihan.zip, needed)",
     )
     args = parser.parse_args()
     configure_logging()

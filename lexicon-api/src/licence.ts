@@ -4,7 +4,9 @@
 // over to what's made from it. Polish forms are Morfeusz 2's, generated from SGJP under
 // BSD 2-clause. Polish entries also carry Walenty valency frames and may link to
 // Wikimedia Commons recordings, whose files have individual credits and licences. Chinese
-// entries are filed under the simplified spellings CC-CEDICT gives, under CC BY-SA 4.0.
+// entries are filed under the simplified spellings CC-CEDICT gives, under CC BY-SA 4.0, and
+// a character's most customary reading comes first, as Unicode's Unihan database gives it,
+// under the Unicode License v3.
 import type { Lang } from "@skolia/shared/api";
 
 /** A licence: its SPDX identifier, its deed and a sentence that says it. */
@@ -70,6 +72,13 @@ const PROVIDES: Record<Lang, { readonly wiktionary: string; readonly others: rea
         url: "https://cc-cedict.org",
         license: "CC-BY-SA-4.0",
         provides: "simplified spellings",
+      },
+      {
+        title: "Unihan database",
+        author: "Unicode, Inc.",
+        url: "https://www.unicode.org/reports/tr38/",
+        license: "Unicode-3.0",
+        provides: "the most customary reading of a character",
       },
     ],
   },
