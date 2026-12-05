@@ -116,7 +116,7 @@ export async function importText(
   const limited = await overLimit(deps, user, "import", deps.importRate);
   if (limited !== null) return limited;
   const fields: EntryFields = {
-    title: body.title?.trim().slice(0, MAX_TITLE_LENGTH) || firstWords(body.text),
+    title: body.title?.trim().slice(0, MAX_TITLE_LENGTH) || firstWords(body.text, body.lang),
     visibility: body.visibility,
     licence: body.licence,
     author: body.author?.trim() || null,
@@ -137,7 +137,7 @@ export async function importText(
       })();
   if (own === null) {
     await deps.documents.add(
-      { id, lang: body.lang, words: countWords(body.text) },
+      { id, lang: body.lang, words: countWords(body.text, body.lang) },
       { id, user: user.id, importedAt: timestamp(deps.now()), ...fields },
     );
   } else if (own.visibility === "private" && fields.visibility === "public") {
@@ -436,16 +436,26 @@ export function parseStatus(raw: string): Status | null {
   return parseJson(schemas.Status, raw);
 }
 
-export function countWords(text: string): number {
-  return text.split(/\s+/u).filter((w) => /\p{L}/u.test(w)).length;
+/** The words of a text that contain a letter, by the language's word boundaries: Chinese
+ * has no spaces between words, so ICU's dictionary finds them. */
+function words(text: string, lang: Lang): Intl.SegmentData[] {
+  const segments = new Intl.Segmenter(lang, { granularity: "word" }).segment(text);
+  return [...segments].filter((s) => s.isWordLike === true && /\p{L}/u.test(s.segment));
+}
+
+export function countWords(text: string, lang: Lang): number {
+  return words(text, lang).length;
 }
 
 const TITLE_WORDS = 6;
 const TITLE_CHARS = 60;
 
-function firstWords(text: string): string {
-  const all = text.trim().split(/\s+/u);
-  const words = all.slice(0, TITLE_WORDS).join(" ");
-  if (words.length > TITLE_CHARS) return `${words.slice(0, TITLE_CHARS)}…`;
-  return all.length > TITLE_WORDS ? `${words}…` : words;
+/** The whole text if it's short, else the text up to the end of its sixth word, as it's
+ * written. */
+function firstWords(text: string, lang: Lang): string {
+  const trimmed = text.trim();
+  const last = words(trimmed, lang)[TITLE_WORDS];
+  const head = (last === undefined ? trimmed : trimmed.slice(0, last.index).trimEnd()).replace(/\s+/gu, " ");
+  if (head.length > TITLE_CHARS) return `${head.slice(0, TITLE_CHARS)}…`;
+  return last === undefined ? head : `${head}…`;
 }

@@ -124,6 +124,18 @@ test("import stores the text, queues a job and reports queued", async () => {
   assert.equal(await (await local.env.BLOBS.get(textKey(id)))?.text(), TEXT);
 });
 
+test("a Chinese text's title and word count find words without spaces", async () => {
+  const app = setup();
+  const text = "我在找昨天晚上跑掉的狗。它很小，毛是黑色的。";
+  const summary = await body(
+    "import",
+    client(app, importer).documents.$post({ json: { text, lang: "zh", visibility: "private", licence: "unknown" } }),
+    202,
+  );
+  assert.equal(summary.title, "我在找昨天晚上跑掉的狗。…");
+  assert.equal(summary.words, 12);
+});
+
 test("importing the same text again doesn't queue it twice, unless it failed", async () => {
   const app = setup();
   await importText(app);
