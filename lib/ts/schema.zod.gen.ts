@@ -12,7 +12,7 @@ export const AdpType: z.ZodType<types.AdpType> = /* @__PURE__ */ (() => z.enum([
 
 export const Animacy: z.ZodType<types.Animacy> = /* @__PURE__ */ (() => z.enum(["Hum", "Nhum", "Inan"]).meta({ id: "Animacy" }))();
 
-export const Aspect: z.ZodType<types.Aspect> = /* @__PURE__ */ (() => z.enum(["Imp", "Perf"]).meta({ id: "Aspect" }))();
+export const Aspect: z.ZodType<types.Aspect> = /* @__PURE__ */ (() => z.enum(["Imp", "Perf", "Prog"]).meta({ id: "Aspect" }))();
 
 export const Case: z.ZodType<types.Case> = /* @__PURE__ */ (() => z.enum(["Nom", "Gen", "Dat", "Acc", "Ins", "Loc", "Voc"]).meta({ id: "Case" }))();
 
@@ -60,7 +60,7 @@ export const VerbForm: z.ZodType<types.VerbForm> = /* @__PURE__ */ (() => z.enum
 
 export const VerbType: z.ZodType<types.VerbType> = /* @__PURE__ */ (() => z.enum(["Quasi", "Mod"]).meta({ id: "VerbType" }))();
 
-export const Voice: z.ZodType<types.Voice> = /* @__PURE__ */ (() => z.enum(["Act", "Pass"]).meta({ id: "Voice" }))();
+export const Voice: z.ZodType<types.Voice> = /* @__PURE__ */ (() => z.enum(["Act", "Pass", "Cau"]).meta({ id: "Voice" }))();
 
 export const Feats: z.ZodType<types.Feats> = /* @__PURE__ */ (() => z.object({
   Abbr: Yes.exactOptional(),
@@ -101,7 +101,7 @@ export const Feats: z.ZodType<types.Feats> = /* @__PURE__ */ (() => z.object({
   Voice: Voice.exactOptional(),
 }).meta({ id: "Feats" }))();
 
-export const Deprel: z.ZodType<types.Deprel> = /* @__PURE__ */ (() => z.enum(["acl", "acl:cmp", "acl:relcl", "advcl", "advcl:cmp", "advcl:cleft", "advcl:relcl", "advmod", "advmod:arg", "advmod:cmp", "advmod:emph", "advmod:neg", "amod", "amod:cmp", "amod:flat", "appos", "aux", "aux:caus", "aux:clitic", "aux:cnd", "aux:imp", "aux:pass", "aux:tense", "case", "cc", "cc:preconj", "ccomp", "ccomp:cleft", "ccomp:obj", "compound", "compound:prt", "conj", "cop", "csubj", "csubj:outer", "csubj:pass", "dep", "dep:comp", "det", "det:numgov", "det:nummod", "det:poss", "det:predet", "discourse", "discourse:intj", "dislocated", "dislocated:mod", "dislocated:obj", "dislocated:obl", "dislocated:subj", "expl", "expl:comp", "expl:pass", "expl:pv", "expl:subj", "fixed", "flat", "flat:foreign", "flat:name", "goeswith", "iobj", "iobj:agent", "list", "mark", "nmod", "nmod:appos", "nmod:arg", "nmod:cmp", "nmod:desc", "nmod:flat", "nmod:poss", "nmod:pred", "nmod:unmarked", "nsubj", "nsubj:caus", "nsubj:outer", "nsubj:pass", "nummod", "nummod:flat", "nummod:gov", "obj", "obj:agent", "obj:lvc", "obl", "obl:agent", "obl:arg", "obl:cmp", "obl:mod", "obl:orphan", "obl:unmarked", "orphan", "parataxis", "parataxis:insert", "parataxis:parenth", "parataxis:obj", "punct", "reparandum", "root", "vocative", "xcomp", "xcomp:cleft", "xcomp:pred", "xcomp:subj"]).meta({ id: "Deprel" }))();
+export const Deprel: z.ZodType<types.Deprel> = /* @__PURE__ */ (() => z.enum(["acl", "acl:cmp", "acl:relcl", "advcl", "advcl:cmp", "advcl:cleft", "advcl:relcl", "advmod", "advmod:arg", "advmod:cmp", "advmod:emph", "advmod:neg", "amod", "amod:cmp", "amod:flat", "appos", "aux", "aux:caus", "aux:clitic", "aux:cnd", "aux:imp", "aux:pass", "aux:tense", "case", "cc", "cc:preconj", "ccomp", "ccomp:cleft", "ccomp:obj", "clf", "compound", "compound:ext", "compound:prt", "conj", "cop", "csubj", "csubj:outer", "csubj:pass", "dep", "dep:comp", "det", "det:numgov", "det:nummod", "det:poss", "det:predet", "discourse", "discourse:intj", "discourse:sp", "dislocated", "dislocated:mod", "dislocated:obj", "dislocated:obl", "dislocated:subj", "expl", "expl:comp", "expl:pass", "expl:pv", "expl:subj", "fixed", "flat", "flat:foreign", "flat:name", "goeswith", "iobj", "iobj:agent", "list", "mark", "mark:adv", "mark:rel", "nmod", "nmod:appos", "nmod:arg", "nmod:cmp", "nmod:desc", "nmod:flat", "nmod:poss", "nmod:pred", "nmod:tmod", "nmod:unmarked", "nsubj", "nsubj:caus", "nsubj:outer", "nsubj:pass", "nummod", "nummod:flat", "nummod:gov", "obj", "obj:agent", "obj:lvc", "obl", "obl:agent", "obl:arg", "obl:cmp", "obl:mod", "obl:orphan", "obl:patient", "obl:unmarked", "orphan", "parataxis", "parataxis:insert", "parataxis:parenth", "parataxis:obj", "punct", "reparandum", "root", "vocative", "xcomp", "xcomp:cleft", "xcomp:pred", "xcomp:subj"]).meta({ id: "Deprel" }))();
 
 export const Reading: z.ZodType<types.Reading> = /* @__PURE__ */ (() => z.object({
   lemma: z.string(),

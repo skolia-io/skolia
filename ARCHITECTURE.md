@@ -241,6 +241,8 @@ English: Stanza (`default_accurate`, trained on UD English treebanks including E
 
 French: the same, with Stanza's French `default_accurate` (CamemBERT, trained on UD French treebanks including GSD).
 
+Chinese (Simplified only): the same, with Stanza's `zh-hans` `default_accurate` (ELECTRA-large, trained on UD Chinese GSDSimp), which also splits the text into words. Chinese doesn't inflect, so a word's lemma is the word.
+
 ## Lexicon (static, per language)
 
 Built offline (`lexicon/src/skolia_lexicon/`) into one SQLite file per language in the lexicon Worker's D1 schema (`lexicon-api/migrations`), keyed by the analyser's `lemma_id`, which `infra/load-lexicon.py` copies into D1. The lexicon follows the analyser's conventions: each Kaikki (Wiktionary) headword is looked up in Morfeusz and converted with the analyser's own code, so `który` is filed as DET just as the analyser tags it.

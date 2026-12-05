@@ -8,7 +8,7 @@ export type AdpType = "Prep" | "Post";
 
 export type Animacy = "Hum" | "Nhum" | "Inan";
 
-export type Aspect = "Imp" | "Perf";
+export type Aspect = "Imp" | "Perf" | "Prog";
 
 export type Case = "Nom" | "Gen" | "Dat" | "Acc" | "Ins" | "Loc" | "Voc";
 
@@ -56,7 +56,7 @@ export type VerbForm = "Fin" | "Inf" | "Part" | "Conv" | "Ger" | "Vnoun";
 
 export type VerbType = "Quasi" | "Mod";
 
-export type Voice = "Act" | "Pass";
+export type Voice = "Act" | "Pass" | "Cau";
 
 export interface Feats {
   Abbr?: Yes;
@@ -97,7 +97,7 @@ export interface Feats {
   Voice?: Voice;
 }
 
-export type Deprel = "acl" | "acl:cmp" | "acl:relcl" | "advcl" | "advcl:cmp" | "advcl:cleft" | "advcl:relcl" | "advmod" | "advmod:arg" | "advmod:cmp" | "advmod:emph" | "advmod:neg" | "amod" | "amod:cmp" | "amod:flat" | "appos" | "aux" | "aux:caus" | "aux:clitic" | "aux:cnd" | "aux:imp" | "aux:pass" | "aux:tense" | "case" | "cc" | "cc:preconj" | "ccomp" | "ccomp:cleft" | "ccomp:obj" | "compound" | "compound:prt" | "conj" | "cop" | "csubj" | "csubj:outer" | "csubj:pass" | "dep" | "dep:comp" | "det" | "det:numgov" | "det:nummod" | "det:poss" | "det:predet" | "discourse" | "discourse:intj" | "dislocated" | "dislocated:mod" | "dislocated:obj" | "dislocated:obl" | "dislocated:subj" | "expl" | "expl:comp" | "expl:pass" | "expl:pv" | "expl:subj" | "fixed" | "flat" | "flat:foreign" | "flat:name" | "goeswith" | "iobj" | "iobj:agent" | "list" | "mark" | "nmod" | "nmod:appos" | "nmod:arg" | "nmod:cmp" | "nmod:desc" | "nmod:flat" | "nmod:poss" | "nmod:pred" | "nmod:unmarked" | "nsubj" | "nsubj:caus" | "nsubj:outer" | "nsubj:pass" | "nummod" | "nummod:flat" | "nummod:gov" | "obj" | "obj:agent" | "obj:lvc" | "obl" | "obl:agent" | "obl:arg" | "obl:cmp" | "obl:mod" | "obl:orphan" | "obl:unmarked" | "orphan" | "parataxis" | "parataxis:insert" | "parataxis:parenth" | "parataxis:obj" | "punct" | "reparandum" | "root" | "vocative" | "xcomp" | "xcomp:cleft" | "xcomp:pred" | "xcomp:subj";
+export type Deprel = "acl" | "acl:cmp" | "acl:relcl" | "advcl" | "advcl:cmp" | "advcl:cleft" | "advcl:relcl" | "advmod" | "advmod:arg" | "advmod:cmp" | "advmod:emph" | "advmod:neg" | "amod" | "amod:cmp" | "amod:flat" | "appos" | "aux" | "aux:caus" | "aux:clitic" | "aux:cnd" | "aux:imp" | "aux:pass" | "aux:tense" | "case" | "cc" | "cc:preconj" | "ccomp" | "ccomp:cleft" | "ccomp:obj" | "clf" | "compound" | "compound:ext" | "compound:prt" | "conj" | "cop" | "csubj" | "csubj:outer" | "csubj:pass" | "dep" | "dep:comp" | "det" | "det:numgov" | "det:nummod" | "det:poss" | "det:predet" | "discourse" | "discourse:intj" | "discourse:sp" | "dislocated" | "dislocated:mod" | "dislocated:obj" | "dislocated:obl" | "dislocated:subj" | "expl" | "expl:comp" | "expl:pass" | "expl:pv" | "expl:subj" | "fixed" | "flat" | "flat:foreign" | "flat:name" | "goeswith" | "iobj" | "iobj:agent" | "list" | "mark" | "mark:adv" | "mark:rel" | "nmod" | "nmod:appos" | "nmod:arg" | "nmod:cmp" | "nmod:desc" | "nmod:flat" | "nmod:poss" | "nmod:pred" | "nmod:tmod" | "nmod:unmarked" | "nsubj" | "nsubj:caus" | "nsubj:outer" | "nsubj:pass" | "nummod" | "nummod:flat" | "nummod:gov" | "obj" | "obj:agent" | "obj:lvc" | "obl" | "obl:agent" | "obl:arg" | "obl:cmp" | "obl:mod" | "obl:orphan" | "obl:patient" | "obl:unmarked" | "orphan" | "parataxis" | "parataxis:insert" | "parataxis:parenth" | "parataxis:obj" | "punct" | "reparandum" | "root" | "vocative" | "xcomp" | "xcomp:cleft" | "xcomp:pred" | "xcomp:subj";
 
 export interface Reading {
   lemma: string;

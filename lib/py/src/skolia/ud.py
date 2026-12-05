@@ -57,7 +57,9 @@ type Deprel = Literal[
     "ccomp",  # clausal complement: wiem, że przyjdzie
     "ccomp:cleft",  # clausal complement, cleft: required by the pronoun to
     "ccomp:obj",  # clausal complement, object: a clausal object of a verb
+    "clf",  # classifier: a measure word between a number or demonstrative and its noun, 三本书
     "compound",  # compound: ice cream, phone book
+    "compound:ext",  # compound, extent: 得 linking a verb to how far or how well it goes, 吃得很饱
     "compound:prt",  # compound, particle: the particle of a phrasal verb, give up
     "conj",  # conjunct: second and later items of a coordination, ryż i pszenica
     "cop",  # copula: jest in jest lekarzem
@@ -73,6 +75,7 @@ type Deprel = Literal[
     "det:predet",  # determiner, predeterminer: before another determiner, all the books
     "discourse",  # discourse element: outside the sentence's structure
     "discourse:intj",  # discourse element, interjection: och
+    "discourse:sp",  # discourse element, sentence particle: a particle ending a clause, 吗, 吧, 呢
     "dislocated",  # dislocated element: a fronted or postposed phrase, that guy, I like him
     "dislocated:mod",  # dislocated element, modifier
     "dislocated:obj",  # dislocated element, object: ce livre, je l'ai lu
@@ -92,6 +95,8 @@ type Deprel = Literal[
     "iobj:agent",  # indirect object, agent: the doer under a causative, faire lire à Paul
     "list",  # list: items without conjunctions
     "mark",  # marker: a subordinating conjunction introducing a clause, że, gdy
+    "mark:adv",  # marker, adverbial: 地 between an adverbial and its verb, 慢慢地走
+    "mark:rel",  # marker, relative: 的 after a clause modifying a noun, 我买的书
     "nmod",  # nominal modifier: a noun modifying another noun
     "nmod:appos",  # nominal modifier, appositional
     "nmod:arg",  # nominal modifier, argument: a noun a noun requires
@@ -100,6 +105,7 @@ type Deprel = Literal[
     "nmod:flat",  # nominal modifier, flat: a noun inside a name
     "nmod:poss",  # nominal modifier, possessive: jego dom
     "nmod:pred",  # nominal modifier, predicative: after bycie, bycie lekarzem
+    "nmod:tmod",  # nominal modifier, temporal: a time noun modifying a verb, 1998年成立
     "nmod:unmarked",  # nominal modifier, unmarked: no preposition, any day this week, $5 a share
     "nsubj",  # nominal subject
     "nsubj:caus",  # nominal subject, causative: the doer under faire, Paul in faire partir Paul
@@ -117,6 +123,7 @@ type Deprel = Literal[
     "obl:cmp",  # oblique nominal, comparative: wyższy od brata
     "obl:mod",  # oblique nominal, modifier: one the verb doesn't require, dans la rue
     "obl:orphan",  # oblique nominal, orphan: its noun is left out
+    "obl:patient",  # oblique nominal, patient: the object brought before the verb by 把, 把书看完
     "obl:unmarked",  # oblique nominal, unmarked: no preposition, I left yesterday
     "orphan",  # orphan: dependent of a left-out head, ja piję kawę, a on herbatę
     "parataxis",  # parataxis: a clause loosely placed next to another
@@ -168,6 +175,7 @@ type Person = Literal[
 type Aspect = Literal[
     "Imp",  # imperfective: robić
     "Perf",  # perfective: zrobić
+    "Prog",  # progressive: an action in progress, 着 in 他看着书
 ]
 type Tense = Literal[
     "Past",  # past
@@ -192,6 +200,7 @@ type VerbForm = Literal[
 type Voice = Literal[
     "Act",  # active
     "Pass",  # passive
+    "Cau",  # causative: a verb making someone do something, 让 in 让他走, 使, 把
 ]
 type Degree = Literal[
     "Pos",  # positive: dobry
