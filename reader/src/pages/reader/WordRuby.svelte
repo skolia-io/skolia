@@ -32,6 +32,7 @@
   rt {
     font-family: var(--ui);
     font-size: 0.5em;
+    letter-spacing: -0.03em;
     color: var(--muted);
     user-select: none;
   }
