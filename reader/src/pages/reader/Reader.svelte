@@ -29,7 +29,7 @@
   import { createQuery, useQueryClient } from "@tanstack/svelte-query";
   import { lexiconInfoQuery, prefetchEntry, prefetchReadings, tokenLemma } from "../../lib/lexicon.ts";
   import { audioQuery, configQuery, settingsQuery, userQuery } from "../../lib/queries.ts";
-  import { rubyOverWords } from "../../lib/ruby.svelte.ts";
+  import { display, textScale } from "../../lib/display.svelte.ts";
   import { type AudioAnnotation, byLength, clipsOf, piecesIn, placeAudio } from "../../lib/annotations.ts";
 
   let { id }: { id: DocumentId } = $props();
@@ -135,7 +135,8 @@
   const signedIn = createQuery(() => userQuery);
   const settings = createQuery(() => ({ ...settingsQuery, enabled: !!signedIn.data }));
   /** The tag of the readings over each word (Language.rubyTag), or null when they're not shown. */
-  const rubyTag = $derived(reading && rubyOverWords(signedIn.data, settings.data) ? LANGUAGES[reading.lang].rubyTag : null);
+  const shown = $derived(display(signedIn.data, settings.data));
+  const rubyTag = $derived(reading && shown.rubyOverWords ? LANGUAGES[reading.lang].rubyTag : null);
   // The cloze cards from this text, loaded with it, for the word sheet
   createClozes(() => id);
   const audioAnnotations = createQuery(() => audioQuery(id));
@@ -530,6 +531,7 @@
       <article
         class={["text", { narrated: places.size > 0, ruby: rubyTag !== null }]}
         lang={reading && langTag(reading.lang)}
+        style:--text-scale={reading && textScale(shown, reading.lang)}
         bind:this={article}
       >
         {#each paragraphs as paragraph, group (group)}
@@ -816,7 +818,7 @@
 
   .text {
     font-family: var(--reading);
-    font-size: 1.125rem;
+    font-size: calc(1.125rem * var(--text-scale, 1));
     line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: break-word;
@@ -824,7 +826,7 @@
 
   @media (max-width: 639px) {
     .text {
-      font-size: 1.0625rem;
+      font-size: calc(1.0625rem * var(--text-scale, 1));
     }
   }
 

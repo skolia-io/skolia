@@ -15,6 +15,8 @@ import {
   MAX_LEMMA_LENGTH,
   MAX_LOOKUP,
   MAX_NEW_PER_DAY,
+  MAX_TEXT_SCALE,
+  MIN_TEXT_SCALE,
   MAX_SOURCE_LENGTH,
   MAX_TEXT_LENGTH,
   MAX_TITLE_LENGTH,
@@ -69,9 +71,18 @@ export const LemmaId = z
 
 const PerDay = z.number().int().min(0).max(MAX_NEW_PER_DAY);
 
+const TextScale = z.number().min(MIN_TEXT_SCALE).max(MAX_TEXT_SCALE);
+
 /** newLemmasPerDay: new words a day, each with all its cards. rubyOverWords: whether the
- * reader shows each word's reading over it (pinyin over Chinese). */
-export const Settings = z.object({ newLemmasPerDay: PerDay, rubyOverWords: z.boolean() });
+ * reader shows each word's reading over it (pinyin over Chinese). textScale: the reading
+ * text's size, a multiplier of its usual size; textScaleByLang: one per language, in place
+ * of textScale, for the languages that have one. */
+export const Settings = z.object({
+  newLemmasPerDay: PerDay,
+  rubyOverWords: z.boolean(),
+  textScale: TextScale,
+  textScaleByLang: z.partialRecord(Lang, TextScale),
+});
 
 /** An ISO 8601 UTC time as a client sends it, any precision; timestamp(new Date(t)) for
  * the stored form. */

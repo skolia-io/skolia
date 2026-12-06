@@ -147,7 +147,7 @@ CREATE TABLE row_count (
 
 CREATE TABLE settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),
-  new_lemmas_per_day INTEGER NOT NULL CHECK (new_lemmas_per_day BETWEEN 0 AND 1000), ruby_over_words INTEGER NOT NULL DEFAULT 0 CHECK (ruby_over_words IN (0, 1))) STRICT;
+  new_lemmas_per_day INTEGER NOT NULL CHECK (new_lemmas_per_day BETWEEN 0 AND 1000), ruby_over_words INTEGER NOT NULL DEFAULT 0 CHECK (ruby_over_words IN (0, 1)), text_scale REAL NOT NULL DEFAULT 1 CHECK (text_scale BETWEEN 0.75 AND 2), text_scale_by_lang TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(text_scale_by_lang) AND json_type(text_scale_by_lang) = 'object')) STRICT;
 
 CREATE TABLE word (
   lemma_id TEXT NOT NULL PRIMARY KEY,

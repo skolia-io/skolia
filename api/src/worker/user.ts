@@ -268,12 +268,24 @@ export class User extends DurableObject<UserEnv> {
   }
 
   settings(): Settings {
-    const row = this.#exec(sql`SELECT new_lemmas_per_day, ruby_over_words FROM settings WHERE id = 1`).one();
-    return schemas.Settings.parse({ newLemmasPerDay: row["new_lemmas_per_day"], rubyOverWords: row["ruby_over_words"] === 1 });
+    const row = this.#exec(
+      sql`SELECT new_lemmas_per_day, ruby_over_words, text_scale, text_scale_by_lang FROM settings WHERE id = 1`,
+    ).one();
+    return schemas.Settings.parse({
+      newLemmasPerDay: row["new_lemmas_per_day"],
+      rubyOverWords: row["ruby_over_words"] === 1,
+      textScale: row["text_scale"],
+      textScaleByLang: JSON.parse(String(row["text_scale_by_lang"])),
+    });
   }
 
-  setSettings({ newLemmasPerDay, rubyOverWords }: Settings): void {
-    this.#exec(sql`UPDATE settings SET new_lemmas_per_day = ${newLemmasPerDay}, ruby_over_words = ${rubyOverWords ? 1 : 0} WHERE id = 1`);
+  setSettings({ newLemmasPerDay, rubyOverWords, textScale, textScaleByLang }: Settings): void {
+    this.#exec(sql`UPDATE settings SET
+      new_lemmas_per_day = ${newLemmasPerDay},
+      ruby_over_words = ${rubyOverWords ? 1 : 0},
+      text_scale = ${textScale},
+      text_scale_by_lang = ${JSON.stringify(textScaleByLang)}
+    WHERE id = 1`);
   }
 
   position(documentId: DocumentId): StoredPosition | null {

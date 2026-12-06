@@ -295,6 +295,10 @@ export const MATURE_DAYS = 21;
 export const DEFAULT_NEW_LEMMAS_PER_DAY = 20;
 export const MAX_NEW_PER_DAY = 1000;
 
+/** The bounds of the reading text's size, as multipliers of its usual size. */
+export const MIN_TEXT_SCALE = 0.75;
+export const MAX_TEXT_SCALE = 2;
+
 /** Most ids one lexicon lookup takes. */
 export const MAX_LOOKUP = 100;
 

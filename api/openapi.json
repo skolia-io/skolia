@@ -6110,11 +6110,29 @@
                     },
                     "rubyOverWords": {
                       "type": "boolean"
+                    },
+                    "textScale": {
+                      "type": "number",
+                      "minimum": 0.75,
+                      "maximum": 2
+                    },
+                    "textScaleByLang": {
+                      "type": "object",
+                      "propertyNames": {
+                        "$ref": "#/components/schemas/Lang"
+                      },
+                      "additionalProperties": {
+                        "type": "number",
+                        "minimum": 0.75,
+                        "maximum": 2
+                      }
                     }
                   },
                   "required": [
                     "newLemmasPerDay",
-                    "rubyOverWords"
+                    "rubyOverWords",
+                    "textScale",
+                    "textScaleByLang"
                   ],
                   "additionalProperties": false
                 }
@@ -6186,11 +6204,29 @@
                   },
                   "rubyOverWords": {
                     "type": "boolean"
+                  },
+                  "textScale": {
+                    "type": "number",
+                    "minimum": 0.75,
+                    "maximum": 2
+                  },
+                  "textScaleByLang": {
+                    "type": "object",
+                    "propertyNames": {
+                      "$ref": "#/components/schemas/Lang"
+                    },
+                    "additionalProperties": {
+                      "type": "number",
+                      "minimum": 0.75,
+                      "maximum": 2
+                    }
                   }
                 },
                 "required": [
                   "newLemmasPerDay",
-                  "rubyOverWords"
+                  "rubyOverWords",
+                  "textScale",
+                  "textScaleByLang"
                 ]
               }
             }

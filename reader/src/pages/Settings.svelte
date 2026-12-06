@@ -1,9 +1,19 @@
 <script lang="ts">
   import { createMutation, createQuery } from "@tanstack/svelte-query";
-  import { DEFAULT_NEW_LEMMAS_PER_DAY, MAX_NEW_PER_DAY, type Settings, type User } from "@skolia/shared/api";
+  import {
+    DEFAULT_NEW_LEMMAS_PER_DAY,
+    LANGS,
+    LANGUAGE_INFO,
+    MAX_NEW_PER_DAY,
+    MAX_TEXT_SCALE,
+    MIN_TEXT_SCALE,
+    type Lang,
+    type Settings,
+    type User,
+  } from "@skolia/shared/api";
   import { saveSettings } from "../lib/api.ts";
   import { settingsQuery } from "../lib/queries.ts";
-  import { rubyOverWords, setDeviceRubyOverWords } from "../lib/ruby.svelte.ts";
+  import { display, setDevice, type Display } from "../lib/display.svelte.ts";
   import Page from "../components/Page.svelte";
 
   let { user }: { user: User | null | undefined } = $props();
@@ -21,13 +31,32 @@
   }));
   const error = $derived((save.error ?? settings.error)?.message ?? null);
   const ready = $derived(user === null || !!settings.data);
+  const shown = $derived(display(user, settings.data));
 
   function change(changed: Partial<Settings>): void {
     if (user === null) {
-      if (changed.rubyOverWords !== undefined) setDeviceRubyOverWords(changed.rubyOverWords);
+      const { newLemmasPerDay: _, ...shownChanges } = changed;
+      setDevice(shownChanges satisfies Partial<Display>);
     } else if (settings.data) {
       save.mutate({ ...settings.data, ...changed });
     }
+  }
+
+  const percent = (scale: number): number => Math.round(scale * 100);
+
+  function changeScale(input: HTMLInputElement): void {
+    if (input.checkValidity() && input.value !== "") change({ textScale: input.valueAsNumber / 100 });
+    else input.reportValidity();
+  }
+
+  /** A language's size, or none when the input's emptied, so it takes the text size. */
+  function changeLangScale(lang: Lang, input: HTMLInputElement): void {
+    if (!input.checkValidity()) {
+      input.reportValidity();
+      return;
+    }
+    const { [lang]: _, ...others } = shown.textScaleByLang;
+    change({ textScaleByLang: input.value === "" ? others : { ...others, [lang]: input.valueAsNumber / 100 } });
   }
 
   function changeNewLemmas(input: HTMLInputElement): void {
@@ -46,11 +75,50 @@
       <input
         id="ruby-over-words"
         type="checkbox"
-        checked={rubyOverWords(user, settings.data)}
+        checked={shown.rubyOverWords}
         disabled={!ready}
         onchange={(event) => change({ rubyOverWords: event.currentTarget.checked })}
       />
     </li>
+    <li>
+      <label for="text-scale">
+        Text size
+        <span class="hint">Of the text you're reading{user === null ? ", in this browser" : ""}</span>
+      </label>
+      <span class="percent">
+        <input
+          id="text-scale"
+          type="number"
+          inputmode="numeric"
+          min={percent(MIN_TEXT_SCALE)}
+          max={percent(MAX_TEXT_SCALE)}
+          step="1"
+          required
+          disabled={!ready}
+          value={percent(shown.textScale)}
+          onchange={(event) => changeScale(event.currentTarget)}
+        />%
+      </span>
+    </li>
+    {#each LANGS as lang (lang)}
+      <li class="nested">
+        <label for="text-scale-{lang}">{LANGUAGE_INFO[lang].name}</label>
+        <span class="percent">
+          <input
+            id="text-scale-{lang}"
+            type="number"
+            inputmode="numeric"
+            min={percent(MIN_TEXT_SCALE)}
+            max={percent(MAX_TEXT_SCALE)}
+            step="1"
+            disabled={!ready}
+            placeholder={String(percent(shown.textScale))}
+            value={shown.textScaleByLang[lang] === undefined ? "" : percent(shown.textScaleByLang[lang])}
+            onchange={(event) => changeLangScale(lang, event.currentTarget)}
+          />%
+        </span>
+      </li>
+    {/each}
     <li>
       <label for="new-lemmas-per-day">
         New words a day
@@ -108,6 +176,18 @@
     width: 1.1rem;
     height: 1.1rem;
     accent-color: var(--accent);
+  }
+
+  .nested {
+    padding: 0.5rem 0 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .percent {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--muted);
   }
 
   input[type="number"] {

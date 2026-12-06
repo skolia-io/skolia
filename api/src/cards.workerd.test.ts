@@ -135,7 +135,7 @@ function review(app: App, headers: Headers | undefined, json: ReviewRequestInput
   return client(app, headers).me.reviews.$post({ json });
 }
 
-const DEFAULT_SETTINGS: Settings = { newLemmasPerDay: 20, rubyOverWords: false };
+const DEFAULT_SETTINGS: Settings = { newLemmasPerDay: 20, rubyOverWords: false, textScale: 1, textScaleByLang: {} };
 
 function saveSettings(app: App, headers: Headers, settings: Partial<Settings>) {
   return client(app, headers).me.settings.$put({ json: { ...DEFAULT_SETTINGS, ...settings } });
@@ -542,6 +542,9 @@ test("cards and settings need a session and valid input", async () => {
   assert.equal((await raw(app, "PUT", "/api/me/settings", headers, {})).status, 400);
   assert.equal((await raw(app, "PUT", "/api/me/settings", headers, { newLemmasPerDay: 1 })).status, 400);
   assert.equal((await raw(app, "PUT", "/api/me/settings", headers, { newLemmasPerDay: 1, rubyOverWords: 1 })).status, 400);
+  assert.equal((await saveSettings(app, headers, { textScale: 3 })).status, 400);
+  assert.equal((await saveSettings(app, headers, { textScaleByLang: { zh: 0.5 } })).status, 400);
+  assert.equal((await raw(app, "PUT", "/api/me/settings", headers, { ...DEFAULT_SETTINGS, textScaleByLang: { zz: 1 } })).status, 400);
   assert.deepEqual(await body("settings", client(app, headers).me.settings.$get()), DEFAULT_SETTINGS);
 });
 
@@ -594,7 +597,12 @@ test("changing a word's state needs a session, a word the user has and a state",
 test("settings are saved whole, and kept", async () => {
   const app = setup();
   const headers = await signedIn();
-  const saved: Settings = { newLemmasPerDay: MAX_NEW_PER_DAY, rubyOverWords: true };
+  const saved: Settings = {
+    newLemmasPerDay: MAX_NEW_PER_DAY,
+    rubyOverWords: true,
+    textScale: 1.15,
+    textScaleByLang: { zh: 1.5, pl: 0.85 },
+  };
   assert.equal((await saveSettings(app, headers, saved)).status, 204);
   assert.deepEqual(await body("settings", client(app, headers).me.settings.$get()), saved);
   const bob = await local.signIn((await local.signUp({ name: "Bob", email: "bob@example.com" })).id);
