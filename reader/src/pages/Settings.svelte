@@ -1,9 +1,18 @@
 <script lang="ts">
   import { createMutation, createQuery } from "@tanstack/svelte-query";
-  import { DEFAULT_NEW_LEMMAS_PER_DAY, MAX_NEW_PER_DAY, type Settings, type User } from "@skolia/shared/api";
+  import {
+    DEFAULT_NEW_LEMMAS_PER_DAY,
+    LANGS,
+    LANGUAGE_INFO,
+    MAX_NEW_PER_DAY,
+    TEXT_SCALES,
+    type Lang,
+    type Settings,
+    type User,
+  } from "@skolia/shared/api";
   import { saveSettings } from "../lib/api.ts";
   import { settingsQuery } from "../lib/queries.ts";
-  import { rubyOverWords, setDeviceRubyOverWords } from "../lib/ruby.svelte.ts";
+  import { display, setDevice, type Display } from "../lib/display.svelte.ts";
   import Page from "../components/Page.svelte";
 
   let { user }: { user: User | null | undefined } = $props();
@@ -21,13 +30,22 @@
   }));
   const error = $derived((save.error ?? settings.error)?.message ?? null);
   const ready = $derived(user === null || !!settings.data);
+  const shown = $derived(display(user, settings.data));
 
   function change(changed: Partial<Settings>): void {
     if (user === null) {
-      if (changed.rubyOverWords !== undefined) setDeviceRubyOverWords(changed.rubyOverWords);
+      const { newLemmasPerDay: _, ...shownChanges } = changed;
+      setDevice(shownChanges satisfies Partial<Display>);
     } else if (settings.data) {
       save.mutate({ ...settings.data, ...changed });
     }
+  }
+
+  const percent = (scale: number): string => `${Math.round(scale * 100)}%`;
+
+  function changeLangScale(lang: Lang, value: string): void {
+    const { [lang]: _, ...others } = shown.textScaleByLang;
+    change({ textScaleByLang: value === "" ? others : { ...others, [lang]: Number(value) } });
   }
 
   function changeNewLemmas(input: HTMLInputElement): void {
@@ -46,11 +64,39 @@
       <input
         id="ruby-over-words"
         type="checkbox"
-        checked={rubyOverWords(user, settings.data)}
+        checked={shown.rubyOverWords}
         disabled={!ready}
         onchange={(event) => change({ rubyOverWords: event.currentTarget.checked })}
       />
     </li>
+    <li>
+      <label for="text-scale">
+        Text size
+        <span class="hint">Of the text you're reading{user === null ? ", in this browser" : ""}</span>
+      </label>
+      <select
+        id="text-scale"
+        disabled={!ready}
+        value={shown.textScale}
+        onchange={(event) => change({ textScale: Number(event.currentTarget.value) })}
+      >
+        {#each TEXT_SCALES as scale (scale)}<option value={scale}>{percent(scale)}</option>{/each}
+      </select>
+    </li>
+    {#each LANGS as lang (lang)}
+      <li class="nested">
+        <label for="text-scale-{lang}">{LANGUAGE_INFO[lang].name}</label>
+        <select
+          id="text-scale-{lang}"
+          disabled={!ready}
+          value={shown.textScaleByLang[lang] ?? ""}
+          onchange={(event) => changeLangScale(lang, event.currentTarget.value)}
+        >
+          <option value="">Same</option>
+          {#each TEXT_SCALES as scale (scale)}<option value={scale}>{percent(scale)}</option>{/each}
+        </select>
+      </li>
+    {/each}
     <li>
       <label for="new-lemmas-per-day">
         New words a day
@@ -108,6 +154,11 @@
     width: 1.1rem;
     height: 1.1rem;
     accent-color: var(--accent);
+  }
+
+  .nested {
+    padding: 0.5rem 0 0.5rem 1rem;
+    font-size: 0.9rem;
   }
 
   input[type="number"] {

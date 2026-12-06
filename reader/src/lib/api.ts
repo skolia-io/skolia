@@ -349,7 +349,8 @@ export async function getLexiconInfo(lang: Lang) {
 export async function getSettings(): Promise<Settings> {
   const response = await api.me.settings.$get();
   if (!response.ok) throw await failure(response);
-  return response.json();
+  // The client's JSON type reads textScaleByLang's missing languages as undefined
+  return (await response.json()) as Settings;
 }
 
 export async function saveSettings(settings: Settings): Promise<void> {

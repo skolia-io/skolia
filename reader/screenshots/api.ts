@@ -361,7 +361,7 @@ function deps(signedIn: boolean, annotations: readonly Annotation[], rubyOverWor
     documents
       .filter((d) => d.visibility === "public" || d.user === viewer)
       .map((d) => ({ ...d, status: statuses.find(([id]) => id === d.id)?.[1] ?? null }));
-  let settings: Settings = { newLemmasPerDay: 10, rubyOverWords };
+  let settings: Settings = { newLemmasPerDay: 10, rubyOverWords, textScale: 1, textScaleByLang: {} };
   let kept = listedCards;
   let readingLists: readonly ReadingList[] = [
     "To read",
