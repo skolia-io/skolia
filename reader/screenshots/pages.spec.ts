@@ -177,6 +177,11 @@ test("settings", async ({ page }) => {
   await open(page, "#/settings");
   await expect(page.getByLabel("New words a day")).toHaveValue("10");
   await expect(page).toHaveScreenshot("settings.png", { fullPage: true });
+  await page.getByLabel("New words a day").fill("12");
+  await page.getByLabel("New words a day").press("Enter");
+  await expect(page.getByRole("status")).toHaveText("Saved");
+  await page.reload();
+  await expect(page.getByLabel("New words a day")).toHaveValue("12");
 });
 
 test("cards", async ({ page }) => {
