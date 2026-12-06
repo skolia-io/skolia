@@ -19,7 +19,7 @@ from .. import kaikki
 from .. import senses as kaikki_senses
 from ..kaikki import KaikkiEntry, KaikkiSound
 from ..pronunciation import pronunciations, recordings
-from ..schema import Accent, AspectPartner, Form, Paradigm, Relation
+from ..schema import Accent, AspectPartner, Form, Paradigm, Pronunciation, Relation
 from ..source import Converted, Pronounced
 
 if TYPE_CHECKING:
@@ -138,6 +138,9 @@ class Source:
     @property
     def version(self) -> str:
         return f"morfeusz-{version('morfeusz2')}"
+
+    def order_by_usage(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
+        return said
 
     def paradigms(self, lemma: str, upos: Upos) -> list[Paradigm]:
         return self._paradigms(lemma, upos)

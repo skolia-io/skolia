@@ -145,7 +145,10 @@ def read(source: LexiconSource, path: Path) -> Extract:
                 converted.append(result)
         if len(converted) == found:
             skipped += 1
-    return Extract(count, skipped, converted, pronunciations, recordings, derivatives)
+    said_by_word = {
+        key: source.order_by_usage(key[0], said) for key, said in pronunciations.items()
+    }
+    return Extract(count, skipped, converted, said_by_word, recordings, derivatives)
 
 
 def _add_said(said: Pronounced, pronunciations: Pronunciations, recordings: Recordings) -> None:

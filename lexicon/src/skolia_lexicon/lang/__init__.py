@@ -20,7 +20,7 @@ class MissingData(Exception):
 
 def source(lang: Lang, data: Path | None = None) -> LexiconSource:
     """data: the language's data directory. Chinese needs it, for CC-CEDICT
-    (zh.CEDICT_FILE)."""
+    (zh.CEDICT_FILE) and Unihan (zh.UNIHAN_FILE)."""
     match lang:
         case "en":
             return en.Source()
@@ -30,8 +30,10 @@ def source(lang: Lang, data: Path | None = None) -> LexiconSource:
             return pl.Source()
         case "zh":
             if data is None:
-                raise MissingData(f"zh needs a data directory with {zh.CEDICT_FILE}")
-            return zh.Source(data / zh.CEDICT_FILE)
+                raise MissingData(
+                    f"zh needs a data directory with {zh.CEDICT_FILE} and {zh.UNIHAN_FILE}"
+                )
+            return zh.Source(data / zh.CEDICT_FILE, data / zh.UNIHAN_FILE)
         case _:
             assert_never(lang)
 

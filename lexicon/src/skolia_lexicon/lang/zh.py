@@ -10,11 +10,18 @@ redirects aren't followed. Instead, a traditional entry is filed under each simp
 spelling CC-CEDICT pairs it with, and those its own forms give; and an entry under its own
 word when that is a simplified spelling too. 后 then has its own senses and 後's.
 
+Wiktionary gives a character's readings in its etymologies' order, roughly historical (的:
+dì, dí, de); Unihan's kMandarin gives the most customary one (de), which goes first.
+
 Chinese doesn't inflect, so there are no paradigms. Only Mandarin's senses and mainland
 Standard Chinese readings are kept: the analyser reads Mandarin as the mainland writes it.
 """
 
+import csv
 import hashlib
+import io
+import unicodedata
+import zipfile
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -38,11 +45,17 @@ ATTRIBUTION = (
     "Meanings and pronunciations from Wiktionary (https://en.wiktionary.org) via "
     "kaikki.org, CC BY-SA 4.0; "
     "simplified and traditional spellings from CC-CEDICT (https://cc-cedict.org), "
-    "CC BY-SA 4.0"
+    "CC BY-SA 4.0; "
+    "the most customary reading of a character from Unicode's Unihan database "
+    "(https://www.unicode.org/reports/tr38/), Unicode License v3"
 )
 
 CEDICT_FILE = "cedict_ts.u8"
 """CC-CEDICT, as MDBG publishes it, in the language's data directory."""
+UNIHAN_FILE = "Unihan.zip"
+"""Unicode's Unihan database, as the UCD publishes it, in the language's data directory."""
+UNIHAN_READINGS = "Unihan_Readings.txt"
+KMANDARIN = "kMandarin"
 
 # Every UPOS the analyser gives a single character, in UD Chinese GSDSimp's conventions
 # (了 AUX, 的 PART or SCONJ, 个 NOUN, 很 ADV, 在 ADP or VERB, 和 CCONJ, 这 DET). Wiktionary
@@ -285,17 +298,52 @@ def read_cedict(lines: Iterable[str]) -> Spellings:
     )
 
 
+def read_unihan(lines: Iterable[str]) -> dict[str, str]:
+    """Each character's most customary reading, the first of its kMandarin values, which is
+    the mainland's (UAX #38), in NFC. Unihan_Readings.txt's lines: U+7684, the field and its
+    values, tab-separated; # comments."""
+    customary: dict[str, str] = {}
+    for row in csv.reader(lines, delimiter="\t", quoting=csv.QUOTE_NONE):
+        match row:
+            case [code_point, field, values] if field == KMANDARIN:
+                reading = unicodedata.normalize("NFC", values.split(" ")[0])
+                customary[chr(int(code_point.removeprefix("U+"), 16))] = reading
+            case _:
+                continue
+    return customary
+
+
+# A stopgap until skolia-io/tracking#103 chooses a reading by part of speech: particles
+# whose spoken reading, the one in running text, is neutral-tone, where kMandarin gives the
+# citation form (啊 ā). 得 is mostly the complement particle (跑得快); its verb dé loses.
+SPOKEN_FIRST: dict[str, str] = {"得": "de", "啊": "a", "啦": "la"}
+
+
+def customary_first(said: Sequence[Pronunciation], customary: str | None) -> list[Pronunciation]:
+    """The readings with the customary one first and the rest in their order: the one whose
+    only syllable is customary, both in NFC. Case counts, so a proper noun's capitalised
+    reading is never Unihan's, which are lowercase."""
+
+    def is_customary(pronunciation: Pronunciation) -> bool:
+        given = [unicodedata.normalize("NFC", s) for s in pronunciation.get("pinyin", [])]
+        return customary is not None and given == [customary]
+
+    return [p for p in said if is_customary(p)] + [p for p in said if not is_customary(p)]
+
+
 class Source:
-    """Kaikki's Chinese entries under the simplified spellings CC-CEDICT pairs them with."""
+    """Kaikki's Chinese entries under the simplified spellings CC-CEDICT pairs them with,
+    each character's most customary reading first (Unihan's)."""
 
     attribution = ATTRIBUTION
     grammar_tags: frozenset[str] = frozenset()
 
-    def __init__(self, cedict: Path) -> None:
+    def __init__(self, cedict: Path, unihan: Path) -> None:
         with cedict.open(encoding="utf-8") as lines:
             self._spellings = read_cedict(lines)
-        with cedict.open("rb") as f:
-            self._version = f"cedict-{hashlib.file_digest(f, 'sha256').hexdigest()[:12]}"
+        with zipfile.ZipFile(unihan) as archive, archive.open(UNIHAN_READINGS) as readings:
+            self._customary = read_unihan(io.TextIOWrapper(readings, encoding="utf-8", newline=""))
+        self._version = f"cedict-{_sha256(cedict)[:12]}+unihan-{_sha256(unihan)[:12]}"
 
     @property
     def version(self) -> str:
@@ -341,11 +389,19 @@ class Source:
         heard = recordings(sounds, said)
         return Pronounced(word, upos, said, heard) if said or heard else None
 
+    def order_by_usage(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
+        return customary_first(said, SPOKEN_FIRST.get(word, self._customary.get(word)))
+
     def paradigms(self, lemma: str, upos: Upos) -> list[Paradigm]:
         return []
 
     def hand_entries(self) -> Iterable[Converted]:
         return ()
+
+
+def _sha256(path: Path) -> str:
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def _word_and_upos(entry: KaikkiEntry) -> tuple[str, tuple[Upos, ...]] | None:

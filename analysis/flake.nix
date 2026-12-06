@@ -275,8 +275,10 @@
         zh = pkgs.runCommand "skolia-lexicon-zh" { nativeBuildInputs = [ lexiconEnv ]; } ''
           mkdir $out data
           ln -s ${input."cedict_ts.u8"} data/cedict_ts.u8
+          ln -s ${input."Unihan.zip"} data/Unihan.zip
           skolia-build-lexicon zh ${input."kaikki.org-dictionary-Chinese.jsonl"} ${migrations} \
             $out/zh.sqlite --data data
+          skolia-check-zh-readings $out/zh.sqlite ${../lexicon/tests/zh/first_readings.tsv}
         '';
       };
 

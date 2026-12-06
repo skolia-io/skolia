@@ -16,6 +16,7 @@ skolia = { workspace = true }
 skolia-lexicon = "skolia_lexicon.cli:lookup_main"
 skolia-build-lexicon = "skolia_lexicon.cli:build_main"
 skolia-fetch-commons = "skolia_lexicon.cli:fetch_commons_main"
+skolia-check-zh-readings = "skolia_lexicon.lang.zh_readings:check_main"
 
 [dependency-groups]
 dev = [

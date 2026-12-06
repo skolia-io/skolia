@@ -216,8 +216,9 @@ zstd -19 -c ../data/inputs/commons-recordings-pl.txt | pnpm --dir ../api exec wr
 `wrangler r2 object put` takes at most 300 MiB. The English extract is over that at `zstd -19` (320 MB) and under it at `zstd --ultra -22 --long=27` (281 MB, about 6 minutes); `zstd -d` reads a 2^27 window without any flag, so `fetch_inputs.sh` needs none.
 
 Or build from a local extract (Polish takes about 30 s). `--data` is a directory with
-`pl-valency.json` (`skolia-build-valency`), for the verbs' frames, and for Chinese, which needs it,
-CC-CEDICT as `cedict_ts.u8` (from MDBG's `cedict_1_0_ts_utf-8_mdbg.zip`):
+`pl-valency.json` (`skolia-build-valency`), for the verbs' frames, and for Chinese, which needs them,
+CC-CEDICT as `cedict_ts.u8` (from MDBG's `cedict_1_0_ts_utf-8_mdbg.zip`) and Unicode's Unihan database as
+`Unihan.zip` (from a versioned UCD, https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip, not `latest`):
 
 ```fish
 uv run skolia-build-lexicon pl ../data/kaikki/kaikki.org-dictionary-Polish.jsonl ../lexicon-api/migrations ../data/lexicon/pl.sqlite --commons ../data/inputs/commons-recordings-pl.txt --data ../data/lexicon

@@ -66,6 +66,11 @@ class LexiconSource(Protocol):
         that no token would match: phrases, affixes."""
         ...
 
+    def order_by_usage(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
+        """The word's pronunciations, from all its entries, in the order the reader offers
+        them: Wiktionary's, unless the source knows which is most common, which goes first."""
+        ...
+
     def paradigms(self, lemma: str, upos: Upos) -> list[Paradigm]:
         """The forms of an entry Kaikki gave none, from a generator (Polish has Morfeusz);
         [] for a language whose forms all come from Wiktionary."""

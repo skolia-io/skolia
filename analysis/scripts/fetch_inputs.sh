@@ -19,7 +19,7 @@ for lang in "$@"; do
       names=" kaikki.org-dictionary-Polish.jsonl walenty_20180630-text.zip commons-recordings-pl.txt "
       built+=("$root/analysis#walenty")
       ;;
-    zh) names=" kaikki.org-dictionary-Chinese.jsonl cedict_ts.u8 " ;;
+    zh) names=" kaikki.org-dictionary-Chinese.jsonl cedict_ts.u8 Unihan.zip " ;;
     *) echo "fetch_inputs.sh: unknown language $lang" >&2; exit 2 ;;
   esac
   # --max-jobs 0: fetch, but never build
