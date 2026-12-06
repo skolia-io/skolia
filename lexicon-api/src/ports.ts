@@ -32,8 +32,9 @@ export type Found = {
 export type StoredAudio = { readonly pronunciations: Pronunciation[]; readonly recordings: Recording[] };
 
 /** Where a word's readings come from: word, the dictionary's reading of the word (its
- * first); characters, each character's own first reading, as the word has none. */
-export const READING_SOURCES = ["word", "characters"] as const;
+ * first); words, each of the words it's made of (split), as the dictionary hasn't it;
+ * characters, each character's own first reading, as the word has none. */
+export const READING_SOURCES = ["word", "words", "characters"] as const;
 export type ReadingSource = (typeof READING_SOURCES)[number];
 
 /** A word's reading split over its text, in a language that reads a word one character at
@@ -44,8 +45,16 @@ export type Readings = { readonly source: ReadingSource; readonly parts: Reading
 /** The longest word, in characters, given its characters' readings. */
 export const MAX_CHARACTERS_READ = 16;
 
-/** A form's audio, and its readings where its language reads by character. */
-export type FormAudio = StoredAudio & { readonly readings?: Readings };
+/** The longest word, in characters, that a form the dictionary lacks is split into. */
+export const MAX_SPLIT_PART = 4;
+
+/** One of the words a form the dictionary lacks is made of, as the analysis may join words
+ * the dictionary has apart (很饿 is 很 + 饿): its text, and its entry with the most senses. */
+export type SplitPart = { readonly text: string; readonly lemmaId: LemmaId };
+
+/** A form's audio, and where its language reads by character, its readings and, when the
+ * dictionary lacks it, the fewest words it has that make it up. */
+export type FormAudio = StoredAudio & { readonly readings?: Readings; readonly split?: readonly SplitPart[] };
 
 /** Each language's lexicon. A version's rows don't change once loaded, so a caller reads
  * the version first (served) and looks up in it: what it caches under a version is what

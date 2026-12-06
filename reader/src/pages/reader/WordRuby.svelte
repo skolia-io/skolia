@@ -25,7 +25,7 @@
 </script>
 
 {#if readings}{#each readings.parts as part, i (i)}{#if part.pinyin}<ruby
-        >{part.text}<rt lang={tag} class:noted={readings.source === "characters"}>{part.pinyin}</rt></ruby
+        >{part.text}<rt lang={tag} class:noted={readings.source !== "word"}>{part.pinyin}</rt></ruby
       >{:else}{part.text}{/if}{/each}{:else}{token.text}{/if}
 
 <style>

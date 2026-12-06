@@ -335,6 +335,66 @@ test("a Chinese form's readings are its own, split over its characters, or faili
   assert.deepEqual(await body("Polish", get("pl", "卡斯", "PROPN")), { pronunciations: [], recordings: [] });
 });
 
+test("a Chinese form the dictionary lacks is split into the fewest words it has, and read by theirs", async () => {
+  const app = setup();
+  const twoSenses = {
+    senses: [
+      { gloss: "hungry", tags: [] },
+      { gloss: "starving", tags: [] },
+    ],
+  };
+  await loadLexicon(env, "zh", "lex/1", [
+    glossed("zh:很:ADV", "very"),
+    glossed("zh:饿:VERB", "to starve"),
+    glossed("zh:饿:ADJ", "hungry", twoSenses),
+    glossed("zh:看:VERB", "to look"),
+    glossed("zh:东西:NOUN", "thing"),
+    glossed("zh:东:NOUN", "east"),
+    glossed("zh:西:NOUN", "west"),
+    glossed("zh:图书馆:NOUN", "library"),
+  ]);
+  await loadLexicon(env, "pl", "lex/1", [glossed("pl:很:ADV", "very"), glossed("pl:饿:ADJ", "hungry")]);
+  await loadAudio(env, "zh", "lex/1", [
+    ["很", "ADV", said(["hěn"])],
+    ["饿", "ADJ", said(["è"])],
+    ["看", "VERB", said(["kàn"])],
+    ["东西", "NOUN", said(["dōng", "xi"])],
+    ["东", "NOUN", said(["dōng"])],
+    ["西", "NOUN", said(["xī"])],
+    ["图书馆", "NOUN", said(["tú", "shū", "guǎn"])],
+  ]);
+  const get = async (lang: "zh" | "pl", form: string) =>
+    await body(
+      form,
+      client(app).lexicons[":lang"].forms[":form"].$get({
+        param: { lang, form: encodeURIComponent(form) },
+        query: { upos: "ADJ", version: "lex/1" },
+      }),
+    );
+
+  // Each part is its entry with the most senses (饿 the adjective), read by its own reading
+  assert.deepEqual(await get("zh", "很饿"), {
+    pronunciations: [],
+    recordings: [],
+    readings: { source: "words", parts: parts("很饿", ["hěn", "è"]) },
+    split: [
+      { text: "很", lemmaId: "zh:很:ADV" },
+      { text: "饿", lemmaId: "zh:饿:ADJ" },
+    ],
+  });
+  // The fewest words: 东西 rather than 东 + 西, so it's read dōngxi, not dōng xī
+  const thing = await get("zh", "看东西");
+  assert.deepEqual(thing.split, [
+    { text: "看", lemmaId: "zh:看:VERB" },
+    { text: "东西", lemmaId: "zh:东西:NOUN" },
+  ]);
+  assert.deepEqual(thing.readings, { source: "words", parts: parts("看东西", ["kàn", "dōng", "xi"]) });
+  // A word the dictionary has isn't split, and one with a character it lacks can't be
+  assert.equal((await get("zh", "图书馆")).split, undefined);
+  assert.equal((await get("zh", "很龘")).split, undefined);
+  assert.equal((await get("pl", "很饿")).split, undefined);
+});
+
 test("a Chinese entry has its readings, split over its lemma, and a Polish one none", async () => {
   const app = setup();
   await loadLexicon(env, "zh", "lex/1", [glossed("zh:了:AUX", "perfective marker")]);
@@ -423,6 +483,7 @@ test("each lookup seeks an index, and none sorts rows the index doesn't give in 
     lowercase: QUERIES.lowercase("v", "pies"),
     formAudio: QUERIES.formAudio("v", ["Psa", "psa"]),
     formAudioCharacters: QUERIES.formAudio("v", ["卡斯蒂利亚", ..."卡斯蒂利亚"]),
+    bestEntries: QUERIES.bestEntries("v", ["很饿", "很", "饿"]),
     incoming: QUERIES.incoming("v", "pl:golić:VERB"),
     featureSets: QUERIES.featureSets("v", [1, 2]),
   };

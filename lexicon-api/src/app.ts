@@ -49,7 +49,7 @@ const NOT_MODIFIED = { description: "The representation matches If-None-Match" }
 export type AppType = ReturnType<typeof createApp>;
 
 export type { EntriesBody, EntryBody } from "./schemas.ts";
-export type { FormAudio, Found, Lexicon, ReadingSource, Readings } from "./ports.ts";
+export type { FormAudio, Found, Lexicon, ReadingSource, Readings, SplitPart } from "./ports.ts";
 
 export function createApp(deps: Deps) {
   const responds = (specs: Parameters<typeof responses>[0]) => responses(specs, deps.checkResponses ?? false);

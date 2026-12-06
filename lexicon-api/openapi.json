@@ -1582,8 +1582,8 @@
         "properties": {
           "source": {
             "type": "string",
-            "enum": ["word", "characters"],
-            "description": "word: the dictionary's reading of the word, its first; characters: each character's usual reading, as the word has none"
+            "enum": ["word", "words", "characters"],
+            "description": "word: the dictionary's reading of the word, its first; words: each of the words in split's, as the dictionary lacks the word; characters: each character's usual reading, as the word has none"
           },
           "parts": {
             "type": "array",
@@ -1664,6 +1664,25 @@
           },
           "readings": {
             "$ref": "#/components/schemas/Readings"
+          },
+          "split": {
+            "description": "Where the language reads a word by character, when the dictionary lacks the form: the fewest words it has that make it up, of 4 characters at most (很饿 is 很 + 饿)",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "The word, a part of the form"
+                },
+                "lemmaId": {
+                  "description": "Its entry with the most senses",
+                  "$ref": "#/components/schemas/LemmaId"
+                }
+              },
+              "required": ["text", "lemmaId"],
+              "additionalProperties": false
+            }
           }
         },
         "required": ["pronunciations", "recordings"],

@@ -13,9 +13,10 @@ import {
   type Include,
   type Incoming,
   type Lexicon,
+  type SplitPart,
   type StoredAudio,
 } from "./ports.ts";
-import { characterReadings, charactersOf, wordReadings } from "./readings.ts";
+import { characterReadings, charactersOf, piecesOf, splitInto, splitReadings, wordReadings } from "./readings.ts";
 
 const EntryRow = z.object({ data: z.string() });
 
@@ -58,6 +59,8 @@ const CLOSEST_UPOS: Partial<Record<Upos, readonly Upos[]>> = {
 
 const AudioRow = z.object({ form: z.string(), upos: z.string(), data: z.string() });
 
+const BestEntryRow = z.object({ lemma: z.string(), lemmaId: schemas.LemmaId.nullable() });
+
 const Candidate = z.object({ lemma_id: schemas.LemmaId, upos: z.enum(UPOS), sense_count: z.number() });
 
 const NONE: Found = { entries: [], related: [], incoming: new Map(), featureSets: null };
@@ -85,19 +88,38 @@ export class D1Lexicon implements Lexicon {
     return await this.#find(this.dbs[lang], version, { ids }, include);
   }
 
-  /** The form's audio and readings: its characters' rows are sought with its own
-   * (charactersOf), so that a form without a pronunciation can have its characters'. */
+  /** The form's audio, readings and split: its characters' and pieces' rows are sought
+   * with its own (charactersOf, piecesOf), in one batch, so that a form the dictionary
+   * lacks can be split into the words it has, read by theirs, or failing that by its
+   * characters'. */
   async formAudio(lang: Lang, version: string, form: string, upos: Upos): Promise<FormAudio> {
+    const db = this.dbs[lang];
     const spellings = spellingsOf(form);
     const characters = charactersOf(lang, form);
-    const { results } = await prepare(this.dbs[lang], QUERIES.formAudio(version, [...new Set([...spellings, ...characters])])).all();
-    const rows = results.map((row) => AudioRow.parse(row));
+    const pieces = piecesOf(lang, form);
+    const audioQuery = prepare(db, QUERIES.formAudio(version, [...new Set([...spellings, ...characters, ...pieces])]));
+    const [audioRows, bestRows] =
+      pieces.length === 0
+        ? [(await audioQuery.all()).results, []]
+        : (await db.batch([audioQuery, prepare(db, QUERIES.bestEntries(version, pieces))])).map((r) => r.results);
+    const rows = (audioRows ?? []).map((row) => AudioRow.parse(row));
+    const best = new Map(
+      (bestRows ?? []).flatMap((row) => {
+        const { lemma, lemmaId } = BestEntryRow.parse(row);
+        return lemmaId === null ? [] : [[lemma, lemmaId] as const];
+      }),
+    );
+    const split: readonly SplitPart[] | null =
+      pieces.length === 0 || best.has(form)
+        ? null
+        : (splitInto(form, (piece) => best.get(piece))?.map(([text, lemmaId]) => ({ text, lemmaId })) ?? null);
     const audio = audioOf(spellings, rows, upos);
     const readings =
       audio.pronunciations.length > 0
         ? wordReadings(lang, form, audio.pronunciations)
-        : characterReadings(lang, form, (character) => audioOf([character], rows, upos).pronunciations[0]?.pinyin);
-    return readings === null ? audio : { ...audio, readings };
+        : ((split && splitReadings(lang, split, (part) => audioOf([part.text], rows, parseLemmaId(part.lemmaId).upos).pronunciations)) ??
+          characterReadings(lang, form, (character) => audioOf([character], rows, upos).pronunciations[0]?.pinyin));
+    return { ...audio, ...(readings === null ? {} : { readings }), ...(split === null ? {} : { split }) };
   }
 
   async resolve(lang: Lang, version: string, id: LemmaId, include: Include): Promise<Found> {
@@ -230,6 +252,12 @@ export const QUERIES = {
   formAudio: (version: string, forms: readonly string[]) =>
     sql`SELECT form, upos, data FROM form_pronunciation WHERE form IN ${sql.tuple(forms)} AND version = ${version}
         ORDER BY form, upos`,
+  /** Each piece's entry with the most senses, or null: entry_lemma_senses. */
+  bestEntries: (version: string, pieces: readonly string[]) =>
+    sql`SELECT piece.value AS lemma,
+          (SELECT lemma_id FROM entry WHERE lemma = piece.value AND version = ${version} AND sense_count > 0
+           ORDER BY sense_count DESC, lemma_id LIMIT 1) AS lemmaId
+        FROM json_each(${JSON.stringify(pieces)}) AS piece`,
   withSenses: (version: string, id: LemmaId) =>
     sql`SELECT lemma_id FROM entry WHERE lemma_id = ${id} AND version = ${version} AND sense_count > 0`,
   candidates: (version: string, lemma: string) =>

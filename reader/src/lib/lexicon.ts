@@ -1,10 +1,11 @@
 import { queryOptions, type QueryClient } from "@tanstack/svelte-query";
-import { LEXICON_CONCURRENCY, langOf, type Lang, type LemmaId } from "@skolia/shared/api";
+import { LEXICON_CONCURRENCY, langOf, parseLemmaId, type Lang, type LemmaId } from "@skolia/shared/api";
 import type { Token } from "@skolia/shared/schema";
 import { LemmaId as LemmaIdSchema } from "@skolia/shared/schemas";
 import { getEntry, getFormAudio, getLexiconInfo, LexiconVersionChanged } from "./api.ts";
 import { configQuery } from "./queries.ts";
-import type { ReadingSource } from "@skolia/lexicon/app";
+import type { ReadingSource, SplitPart } from "@skolia/lexicon/app";
+import type { WordRef } from "@skolia/shared/doc";
 
 const VERSION_CHECK_INTERVAL = 60 * 60 * 1000;
 
@@ -149,6 +150,8 @@ export function readingsNote(source: ReadingSource): string | null {
   switch (source) {
     case "word":
       return null;
+    case "words":
+      return "Each word's reading; the dictionary hasn't these words together";
     case "characters":
       return "Each character's usual reading; this word isn't in the dictionary";
     default: {
@@ -156,4 +159,31 @@ export function readingsNote(source: ReadingSource): string | null {
       return unknown;
     }
   }
+}
+
+/** The words a token the dictionary lacks is made of (FormAudio.split), each a token of its
+ * own over its part of the token's text, with its entry's lemma and part of speech: so
+ * they're looked up and learnt as words. What the analysis said of the whole, its
+ * features and its place in the sentence, isn't theirs. */
+export function splitWords(word: WordRef, split: readonly SplitPart[]): WordRef[] {
+  const ends = split.reduce<readonly number[]>((sums, part) => [...sums, (sums.at(-1) ?? word.token.start) + part.text.length], []);
+  return split.map((part, i) => {
+    const { lemma, upos } = parseLemmaId(part.lemmaId);
+    const end = ends[i] ?? word.token.end;
+    return {
+      ...word,
+      token: {
+        start: end - part.text.length,
+        end,
+        text: part.text,
+        lemma,
+        lemma_id: part.lemmaId,
+        upos,
+        xpos: null,
+        feats: {},
+        head: null,
+        deprel: null,
+      },
+    };
+  });
 }
