@@ -11,6 +11,7 @@
     "./page": "./page.ts",
     "./annotations": "./annotations.ts",
     "./lang": "./lang/index.ts",
+    "./lang/zh/ruby": "./lang/zh/ruby.ts",
     "./ud": "./ud.ts",
     "./paradigm": "./paradigm.ts",
     "./lexicon": "./lexicon.ts",

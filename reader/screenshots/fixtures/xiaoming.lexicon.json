@@ -1,29 +1,5 @@
 {
  "entries": {
-  "zh:小明:PROPN": {
-   "lemma_id": "zh:小明:PROPN",
-   "lemma": "小明",
-   "upos": "PROPN",
-   "grammar": {},
-   "senses": [
-    {
-     "gloss": "Xiao Ming, a name often given to a boy in examples and jokes",
-     "tags": []
-    }
-   ],
-   "relations": [],
-   "pronunciations": [
-    {
-     "ipa": "/ɕi̯ɑʊ̯²¹⁴⁻²¹ miŋ³⁵/",
-     "pinyin": [
-      "Xiǎo",
-      "Míng"
-     ]
-    }
-   ],
-   "paradigms": [],
-   "frames": []
-  },
   "zh:在:ADP": {
    "lemma_id": "zh:在:ADP",
    "lemma": "在",

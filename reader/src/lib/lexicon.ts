@@ -4,6 +4,7 @@ import type { Token } from "@skolia/shared/schema";
 import { LemmaId as LemmaIdSchema } from "@skolia/shared/schemas";
 import { getEntry, getFormAudio, getLexiconInfo, LexiconVersionChanged } from "./api.ts";
 import { configQuery } from "./queries.ts";
+import type { ReadingSource } from "@skolia/lexicon/app";
 
 const VERSION_CHECK_INTERVAL = 60 * 60 * 1000;
 
@@ -104,4 +105,19 @@ export function lexiconInfoQuery(lang: Lang | undefined) {
     staleTime: VERSION_CHECK_INTERVAL,
     refetchInterval: VERSION_CHECK_INTERVAL,
   });
+}
+
+/** What to tell a reader of where a word's readings come from: nothing for the
+ * dictionary's own; for its characters', that they're each one's usual reading. */
+export function readingsNote(source: ReadingSource): string | null {
+  switch (source) {
+    case "word":
+      return null;
+    case "characters":
+      return "Each character's usual reading; this word isn't in the dictionary";
+    default: {
+      const unknown: never = source;
+      return unknown;
+    }
+  }
 }

@@ -1,7 +1,7 @@
 // Lexicon rows for tests, the lexicon's and the API's, written as infra/load-lexicon.py
 // loads them.
 import type { Lang, LemmaId } from "@skolia/shared/api";
-import type { FormAudio } from "../ports.ts";
+import type { StoredAudio } from "../ports.ts";
 import type { StoredEntry } from "@skolia/shared/schema";
 import { sql } from "@skolia/util/sql";
 import { prepare } from "@skolia/util/d1";
@@ -72,7 +72,7 @@ export async function loadLexicon(
 }
 
 /** A spelling's audio, filed under a part of speech ("" for Commons' recordings of it). */
-export type TestAudio = readonly [form: string, upos: string, audio: Partial<FormAudio>];
+export type TestAudio = readonly [form: string, upos: string, audio: Partial<StoredAudio>];
 
 /** Files each spelling's audio in a lexicon version, as the build does. */
 export async function loadAudio(env: LexiconBindings, lang: Lang, version: string, audio: readonly TestAudio[]): Promise<void> {

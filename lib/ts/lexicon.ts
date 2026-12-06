@@ -6,6 +6,9 @@ import { featureWords } from "./ud.ts";
  * EntryParadigm docstring in lexicon/src/skolia_lexicon/schema.py). */
 const CONTEXTUAL: ReadonlySet<string> = new Set(["PronType", "ExtPos"]);
 
+/** A character of a word, with its syllable if it has one, for ruby above it. */
+export type ReadingPart = { readonly text: string; readonly pinyin: string | null };
+
 /** The first transcription for each accent and reading: Wiktionary lists the usual one
  * first, then variants (family has seven UK ones). A Chinese word keeps each of its
  * readings (了 le, liǎo, liào). */

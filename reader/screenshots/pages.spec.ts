@@ -364,6 +364,15 @@ test("reader, Chinese", async ({ page }) => {
   await expect(page).toHaveScreenshot("reader-chinese.png", { fullPage: true });
 });
 
+// 小明: a name the lexicon lacks, read by its characters
+test("word sheet, Chinese, a word the lexicon lacks", async ({ page }) => {
+  await open(page, `#/doc/${XIAOMING}?w=0.0`);
+  const sheet = page.getByRole("complementary", { name: "Word details" });
+  await expect(sheet.locator("h2 rt")).toHaveText(["xiǎo", "míng"]);
+  await expect(sheet.getByText("xiǎo míng", { exact: true })).toBeVisible();
+  await expect(page).toHaveScreenshot("word-sheet-chinese-characters.png");
+});
+
 // 本: one reading, so pinyin above it, and a measure word hanging from its number
 test("word sheet, Chinese", async ({ page }) => {
   await open(page, `#/doc/${XIAOMING}?w=1.7`);
