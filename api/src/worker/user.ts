@@ -268,11 +268,12 @@ export class User extends DurableObject<UserEnv> {
   }
 
   settings(): Settings {
-    return schemas.Settings.parse(this.#exec(sql`SELECT new_lemmas_per_day AS "newLemmasPerDay" FROM settings WHERE id = 1`).one());
+    const row = this.#exec(sql`SELECT new_lemmas_per_day, ruby_over_words FROM settings WHERE id = 1`).one();
+    return schemas.Settings.parse({ newLemmasPerDay: row["new_lemmas_per_day"], rubyOverWords: row["ruby_over_words"] === 1 });
   }
 
-  setSettings({ newLemmasPerDay }: Settings): void {
-    this.#exec(sql`UPDATE settings SET new_lemmas_per_day = ${newLemmasPerDay} WHERE id = 1`);
+  setSettings({ newLemmasPerDay, rubyOverWords }: Settings): void {
+    this.#exec(sql`UPDATE settings SET new_lemmas_per_day = ${newLemmasPerDay}, ruby_over_words = ${rubyOverWords ? 1 : 0} WHERE id = 1`);
   }
 
   position(documentId: DocumentId): StoredPosition | null {

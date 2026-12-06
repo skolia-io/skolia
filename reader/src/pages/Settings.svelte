@@ -3,6 +3,7 @@
   import { DEFAULT_NEW_LEMMAS_PER_DAY, MAX_NEW_PER_DAY, type Settings, type User } from "@skolia/shared/api";
   import { saveSettings, signIn } from "../lib/api.ts";
   import { settingsQuery } from "../lib/queries.ts";
+  import { rubyOverWords, setDeviceRubyOverWords } from "../lib/ruby.svelte.ts";
   import Button from "../components/Button.svelte";
   import Field from "../components/Field.svelte";
   import Page from "../components/Page.svelte";
@@ -20,6 +21,24 @@
   }));
   const error = $derived((save.error ?? settings.error)?.message ?? null);
 
+  const ruby = $derived(rubyOverWords(user, settings.data));
+  /** The account's setting, saved as it's changed: shown changed at once, and changed back
+   * if saving fails. */
+  const saveRuby = createMutation(() => ({
+    mutationFn: saveSettings,
+    onMutate: (sent: Settings, { client }) => {
+      const held = client.getQueryData(settingsQuery.queryKey);
+      client.setQueryData(settingsQuery.queryKey, sent);
+      return held;
+    },
+    onError: (_error, _sent, held, { client }) => client.setQueryData(settingsQuery.queryKey, held),
+  }));
+
+  function setRuby(on: boolean): void {
+    if (user === null) setDeviceRubyOverWords(on);
+    else if (settings.data) saveRuby.mutate({ ...settings.data, rubyOverWords: on });
+  }
+
   $effect(() => {
     if (!settings.data || loaded) return;
     ({ newLemmasPerDay } = settings.data);
@@ -29,14 +48,37 @@
   function submit(event: SubmitEvent): void {
     event.preventDefault();
     if (newLemmasPerDay === null || save.isPending) return;
-    save.mutate({ newLemmasPerDay });
+    if (settings.data) save.mutate({ ...settings.data, newLemmasPerDay });
   }
 </script>
 
 <Page title="Settings">
+  <section>
+    <h2>Reading</h2>
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={ruby}
+        disabled={user === undefined || (user !== null && !settings.data)}
+        aria-describedby="ruby-over-words-hint"
+        onchange={(event) => setRuby(event.currentTarget.checked)}
+      />
+      Pronunciation over words
+    </label>
+    <p class="muted hint" id="ruby-over-words-hint">
+      {user === null ? "Pinyin over Chinese. Kept in this browser." : "Pinyin over Chinese."}
+    </p>
+    {#if saveRuby.error}
+      <p class="error" role="alert">{saveRuby.error.message}</p>
+    {/if}
+  </section>
+
   {#if user === null}
-    <p class="muted">Sign in to change your settings.</p>
-    <Button variant="primary" onclick={() => void signIn()}>Sign in</Button>
+    <section>
+      <h2>Review</h2>
+      <p class="muted">Sign in to change how many new words come up each day.</p>
+      <Button variant="primary" onclick={() => void signIn()}>Sign in</Button>
+    </section>
   {:else if user}
     <form onsubmit={submit}>
       <h2>Review</h2>
@@ -71,6 +113,27 @@
 </Page>
 
 <style>
+  section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    max-width: 28rem;
+    margin-bottom: 2rem;
+  }
+
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  .hint {
+    margin: 0;
+    font-size: 0.8rem;
+  }
+
   form {
     display: flex;
     flex-direction: column;

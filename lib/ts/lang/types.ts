@@ -5,6 +5,9 @@ import type { Layout, MergeLabels } from "../paradigm.ts";
 export interface Language {
   /** The BCP 47 tag for its text's lang attribute, which picks fonts and line breaking: zh-Hans. */
   tag: string;
+  /** The BCP 47 tag of the readings that go over its words as ruby (zh-Latn-pinyin), which
+   * the lexicon sends split over a word's characters; null when it sends none. */
+  rubyTag: string | null;
   paradigm: Layout;
   /** One label for merged table rows or columns; default: joined with "/". */
   mergeLabels?: MergeLabels;

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { langTag } from "@skolia/shared/lang";
+  import { LANGUAGES, langTag } from "@skolia/shared/lang";
   import type { DocumentId, DocumentSummary, ReadingNames } from "@skolia/shared/api";
   import { LICENCE_INFO } from "@skolia/shared/api";
   import type { Token } from "@skolia/shared/schema";
@@ -9,6 +9,7 @@
   import Button from "../../components/Button.svelte";
   import EditDocument from "./EditDocument.svelte";
   import WordSheet from "./WordSheet.svelte";
+  import WordRuby from "./WordRuby.svelte";
   import { sheet } from "../../lib/sheet.svelte.ts";
   import { readLink, writeLink, type WordKey } from "../../lib/link.ts";
   import { onDestroy, tick, untrack } from "svelte";
@@ -26,8 +27,9 @@
   import { createClozes } from "../../lib/clozes.ts";
   import SaveToLists from "../../components/SaveToLists.svelte";
   import { createQuery, useQueryClient } from "@tanstack/svelte-query";
-  import { lexiconInfoQuery, prefetchEntry, tokenLemma } from "../../lib/lexicon.ts";
-  import { audioQuery, configQuery, userQuery } from "../../lib/queries.ts";
+  import { lexiconInfoQuery, prefetchEntry, prefetchReadings, tokenLemma } from "../../lib/lexicon.ts";
+  import { audioQuery, configQuery, settingsQuery, userQuery } from "../../lib/queries.ts";
+  import { rubyOverWords } from "../../lib/ruby.svelte.ts";
   import { type AudioAnnotation, byLength, clipsOf, piecesIn, placeAudio } from "../../lib/annotations.ts";
 
   let { id }: { id: DocumentId } = $props();
@@ -54,7 +56,15 @@
     for (const { token } of priority ? piece.words.toReversed() : piece.words) {
       const id = tokenLemma(token);
       if (id !== undefined) prefetchEntry(client, id, version, priority);
+      if (rubyTag !== null && reading && !priority) void prefetchReadings(client, reading.lang, token, version);
     }
+  }
+
+  /** The token of a word piece that has a reading over it, when the setting's on: a
+   * piece of one token, as a word of a language read by character is. */
+  function rubyToken(piece: Piece): Token | null {
+    const [only, ...rest] = piece.kind === "word" ? piece.words : [];
+    return rubyTag !== null && only && rest.length === 0 && only.token.text === piece.text ? only.token : null;
   }
 
   const paragraphs = $derived.by(() => {
@@ -74,6 +84,8 @@
 
   $effect(() => {
     const version = lexiconVersion;
+    // Once the setting has come, so the readings are prefetched too
+    void rubyTag;
     if (version === undefined || deployment.isPending) return;
     const groups = paragraphs;
     const blocks = article?.querySelectorAll(".paragraph");
@@ -121,6 +133,9 @@
   }
 
   const signedIn = createQuery(() => userQuery);
+  const settings = createQuery(() => ({ ...settingsQuery, enabled: !!signedIn.data }));
+  /** The tag of the readings over each word (Language.rubyTag), or null when they're not shown. */
+  const rubyTag = $derived(reading && rubyOverWords(signedIn.data, settings.data) ? LANGUAGES[reading.lang].rubyTag : null);
   // The cloze cards from this text, loaded with it, for the word sheet
   createClozes(() => id);
   const audioAnnotations = createQuery(() => audioQuery(id));
@@ -512,7 +527,11 @@
     {/if}
 
     {#if doc}
-      <article class={["text", { narrated: places.size > 0 }]} lang={reading && langTag(reading.lang)} bind:this={article}>
+      <article
+        class={["text", { narrated: places.size > 0, ruby: rubyTag !== null }]}
+        lang={reading && langTag(reading.lang)}
+        bind:this={article}
+      >
         {#each paragraphs as paragraph, group (group)}
           <div class="paragraph" data-paragraph={group}>
             {#each paragraph as { piece: p, index: i } (i)}
@@ -543,6 +562,7 @@
               {:else if p.punct}
                 <span class={["punct", { playing: lit(i), recorded: recorded.has(i) }]}>{p.text}</span>
               {:else}
+                {@const rubyFor = rubyToken(p)}
                 <span
                   role="button"
                   tabindex={p.id === tabStop ? 0 : -1}
@@ -565,7 +585,13 @@
                       event.preventDefault();
                       toggle(p.id);
                     }
-                  }}>{p.text}</span
+                  }}
+                  >{#if rubyFor && rubyTag !== null && reading && lexiconVersion !== undefined}<WordRuby
+                      token={rubyFor}
+                      lang={reading.lang}
+                      version={lexiconVersion}
+                      tag={rubyTag}
+                    />{:else}{p.text}{/if}</span
                 >
               {/if}
             {/each}
@@ -800,6 +826,11 @@
     .text {
       font-size: 1.0625rem;
     }
+  }
+
+  /* Room over every line for readings, whether or not its words have come */
+  .text.ruby {
+    line-height: 2.4;
   }
 
   /* A gutter for the play buttons, each beside the line its clip starts on */

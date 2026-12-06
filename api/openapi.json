@@ -6107,10 +6107,14 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 1000
+                    },
+                    "rubyOverWords": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
-                    "newLemmasPerDay"
+                    "newLemmasPerDay",
+                    "rubyOverWords"
                   ],
                   "additionalProperties": false
                 }
@@ -6179,10 +6183,14 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 1000
+                  },
+                  "rubyOverWords": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
-                  "newLemmasPerDay"
+                  "newLemmasPerDay",
+                  "rubyOverWords"
                 ]
               }
             }

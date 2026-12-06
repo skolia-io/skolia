@@ -69,8 +69,9 @@ export const LemmaId = z
 
 const PerDay = z.number().int().min(0).max(MAX_NEW_PER_DAY);
 
-/** newLemmasPerDay: new words a day, each with all its cards. */
-export const Settings = z.object({ newLemmasPerDay: PerDay });
+/** newLemmasPerDay: new words a day, each with all its cards. rubyOverWords: whether the
+ * reader shows each word's reading over it (pinyin over Chinese). */
+export const Settings = z.object({ newLemmasPerDay: PerDay, rubyOverWords: z.boolean() });
 
 /** An ISO 8601 UTC time as a client sends it, any precision; timestamp(new Date(t)) for
  * the stored form. */
