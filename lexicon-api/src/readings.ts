@@ -3,7 +3,8 @@
 // each character's own (Readings).
 import type { Lang } from "@skolia/shared/api";
 import type { Pronunciation } from "@skolia/shared/schema";
-import { HAN, readingParts, type ReadingPart } from "@skolia/shared/lang/zh/ruby";
+import { HAN, readingParts } from "@skolia/shared/lang/zh/ruby";
+import type { ReadingPart } from "@skolia/shared/lexicon";
 import { MAX_CHARACTERS_READ, type Readings } from "./ports.ts";
 
 /** How a language reads a word by character: the characters with readings of their own,

@@ -114,7 +114,7 @@ export function readingsNote(source: ReadingSource): string | null {
     case "word":
       return null;
     case "characters":
-      return "Each character's usual reading, as the dictionary hasn't this word";
+      return "Each character's usual reading; this word isn't in the dictionary";
     default: {
       const unknown: never = source;
       return unknown;

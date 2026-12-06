@@ -2,7 +2,7 @@
 // reader and the API can import the app's types (AppType) and the RPC's.
 import type { FeatureSets, Lang, LemmaId } from "@skolia/shared/api";
 import type { Entry, Pronunciation, Recording, Relation, Upos } from "@skolia/shared/schema";
-import type { ReadingPart } from "@skolia/shared/lang/zh/ruby";
+import type { ReadingPart } from "@skolia/shared/lexicon";
 
 /** Entries that share a spelling, at most: one per part of speech, so a handful. */
 export const MAX_HOMOGRAPHS = 20;

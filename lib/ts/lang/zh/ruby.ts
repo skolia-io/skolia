@@ -1,10 +1,8 @@
 // Pinyin over each character of a word, for ruby above it.
+import type { ReadingPart } from "../../lexicon.ts";
 
 /** A Han character, which has a syllable of its own. */
 export const HAN = /^\p{Script=Han}$/u;
-
-/** A character of a word, with its syllable if it has one. */
-export type ReadingPart = { readonly text: string; readonly pinyin: string | null };
 
 /** Each character with its syllable, when the reading has a syllable for each Han
  * character (学习 xué xí); null otherwise: 主儿 is read zhǔr, one syllable for two. Other
