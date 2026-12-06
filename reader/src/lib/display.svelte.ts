@@ -1,6 +1,6 @@
 // How the reader shows a text (Settings' rubyOverWords, textScale and textScaleByLang):
 // signed in, the account's settings; signed out, this browser's.
-import { isLang, TEXT_SCALES, type Lang, type Settings, type User } from "@skolia/shared/api";
+import { isLang, MAX_TEXT_SCALE, MIN_TEXT_SCALE, type Lang, type Settings, type User } from "@skolia/shared/api";
 import { browserStorage } from "./storage.ts";
 
 export type Display = Pick<Settings, "rubyOverWords" | "textScale" | "textScaleByLang">;
@@ -13,7 +13,7 @@ const KEYS: Readonly<Record<keyof Display, string>> = {
 
 const DEFAULTS: Display = { rubyOverWords: false, textScale: 1, textScaleByLang: {} };
 
-const isScale = (value: unknown): value is number => TEXT_SCALES.some((scale) => scale === value);
+const isScale = (value: unknown): value is number => typeof value === "number" && value >= MIN_TEXT_SCALE && value <= MAX_TEXT_SCALE;
 
 function readJson(storage: Storage | undefined, key: string): unknown {
   try {

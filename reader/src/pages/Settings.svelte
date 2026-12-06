@@ -5,7 +5,8 @@
     LANGS,
     LANGUAGE_INFO,
     MAX_NEW_PER_DAY,
-    TEXT_SCALES,
+    MAX_TEXT_SCALE,
+    MIN_TEXT_SCALE,
     type Lang,
     type Settings,
     type User,
@@ -41,11 +42,21 @@
     }
   }
 
-  const percent = (scale: number): string => `${Math.round(scale * 100)}%`;
+  const percent = (scale: number): number => Math.round(scale * 100);
 
-  function changeLangScale(lang: Lang, value: string): void {
+  function changeScale(input: HTMLInputElement): void {
+    if (input.checkValidity() && input.value !== "") change({ textScale: input.valueAsNumber / 100 });
+    else input.reportValidity();
+  }
+
+  /** A language's size, or none when the input's emptied, so it takes the text size. */
+  function changeLangScale(lang: Lang, input: HTMLInputElement): void {
+    if (!input.checkValidity()) {
+      input.reportValidity();
+      return;
+    }
     const { [lang]: _, ...others } = shown.textScaleByLang;
-    change({ textScaleByLang: value === "" ? others : { ...others, [lang]: Number(value) } });
+    change({ textScaleByLang: input.value === "" ? others : { ...others, [lang]: input.valueAsNumber / 100 } });
   }
 
   function changeNewLemmas(input: HTMLInputElement): void {
@@ -74,27 +85,38 @@
         Text size
         <span class="hint">Of the text you're reading{user === null ? ", in this browser" : ""}</span>
       </label>
-      <select
-        id="text-scale"
-        disabled={!ready}
-        value={shown.textScale}
-        onchange={(event) => change({ textScale: Number(event.currentTarget.value) })}
-      >
-        {#each TEXT_SCALES as scale (scale)}<option value={scale}>{percent(scale)}</option>{/each}
-      </select>
+      <span class="percent">
+        <input
+          id="text-scale"
+          type="number"
+          inputmode="numeric"
+          min={percent(MIN_TEXT_SCALE)}
+          max={percent(MAX_TEXT_SCALE)}
+          step="1"
+          required
+          disabled={!ready}
+          value={percent(shown.textScale)}
+          onchange={(event) => changeScale(event.currentTarget)}
+        />%
+      </span>
     </li>
     {#each LANGS as lang (lang)}
       <li class="nested">
         <label for="text-scale-{lang}">{LANGUAGE_INFO[lang].name}</label>
-        <select
-          id="text-scale-{lang}"
-          disabled={!ready}
-          value={shown.textScaleByLang[lang] ?? ""}
-          onchange={(event) => changeLangScale(lang, event.currentTarget.value)}
-        >
-          <option value="">Same</option>
-          {#each TEXT_SCALES as scale (scale)}<option value={scale}>{percent(scale)}</option>{/each}
-        </select>
+        <span class="percent">
+          <input
+            id="text-scale-{lang}"
+            type="number"
+            inputmode="numeric"
+            min={percent(MIN_TEXT_SCALE)}
+            max={percent(MAX_TEXT_SCALE)}
+            step="1"
+            disabled={!ready}
+            placeholder={String(percent(shown.textScale))}
+            value={shown.textScaleByLang[lang] === undefined ? "" : percent(shown.textScaleByLang[lang])}
+            onchange={(event) => changeLangScale(lang, event.currentTarget)}
+          />%
+        </span>
       </li>
     {/each}
     <li>
@@ -159,6 +181,13 @@
   .nested {
     padding: 0.5rem 0 0.5rem 1rem;
     font-size: 0.9rem;
+  }
+
+  .percent {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--muted);
   }
 
   input[type="number"] {
