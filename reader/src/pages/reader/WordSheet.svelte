@@ -9,13 +9,14 @@
     promoteForm,
     readingsNote,
     sameWord,
+    splitWords,
     tokenLemma,
   } from "../../lib/lexicon.ts";
   import type { AnnotationId, DocumentId, Lang } from "@skolia/shared/api";
   import type { Entry, Recording, Token } from "@skolia/shared/schema";
   import { polishUses } from "../../lib/valency.ts";
   import { LANGUAGES, langTag } from "@skolia/shared/lang";
-  import type { Piece } from "@skolia/shared/doc";
+  import type { Piece, WordRef } from "@skolia/shared/doc";
   import type { LemmaId } from "@skolia/shared/api";
   import { mainPronunciations, rankSenses, relationLabel } from "@skolia/shared/lexicon";
   import type { EntryBody, FormAudio } from "@skolia/lexicon/app";
@@ -195,9 +196,23 @@
     };
   }
 
+  /** The tokens shown, with their form lookups: one the dictionary lacks as the words it's
+   * made of (FormAudio.split), the first of them with the token's text, to say so. */
+  type Shown = { readonly ref: WordRef; readonly form: FormAudio | undefined; readonly part: boolean; readonly splitFrom: string | null };
+  const tokensShown = $derived(
+    tokens.flatMap((w, i): Shown[] => {
+      const form = forms[i]?.data;
+      if (!form?.split) return [{ ref: w, form, part: false, splitFrom: null }];
+      return splitWords(w, form.split).map((ref, j) => ({ ref, form: undefined, part: true, splitFrom: j === 0 ? w.token.text : null }));
+    }),
+  );
+  const partIds = $derived([...new Set(tokensShown.flatMap(({ ref, part }) => (part ? (tokenLemma(ref.token) ?? []) : [])))]);
+  const partEntries = createQueries(() => ({ queries: partIds.map((id) => entryQuery(client, id, version)) }));
+
   const words = $derived(
-    tokens.map((w, i) => {
-      const lookup = entries[ids.findIndex((id) => id === tokenLemma(w.token))];
+    tokensShown.map(({ ref: w, form, part, splitFrom }) => {
+      const id = tokenLemma(w.token);
+      const lookup = part ? partEntries[partIds.findIndex((i) => i === id)] : entries[ids.findIndex((i) => i === id)];
       const entry = lookup?.data?.entries[0];
       const partOfWord = language.partOfWord(w.token);
       const role = roleLabel(w.token, w.index);
@@ -208,11 +223,12 @@
       const parsedId = LemmaIdSchema.safeParse(entry?.lemma_id ?? (lookup?.isSuccess ? w.token.lemma_id : undefined));
       return {
         ref: w,
+        splitFrom,
         entry,
         loading: lookup?.isPending ?? false,
         lookupError: lookup?.isError ?? false,
         lemmaId: parsedId.success ? parsedId.data : null,
-        ...wordAudio(w.token.text, entry, forms[i]?.data),
+        ...wordAudio(w.token.text, entry, form),
         partOfWord,
         role: role && head ? { role, head } : null,
         caseReason: caseReasonFor(tokens, w.index),
@@ -487,8 +503,11 @@
     />
   {/if}
 
-  {#each words as word, index (word.ref.index)}
+  {#each words as word, index (`${word.ref.index}:${word.ref.token.start}`)}
     {@const token = word.ref.token}
+    {#if word.splitFrom}
+      <p class="split-note"><span lang={langTag(lang)}>{word.splitFrom}</span> isn't one word in the dictionary, so here are its words</p>
+    {/if}
     <section class="word">
       <div class="head">
         <h2>
@@ -1010,6 +1029,12 @@
     font-size: 0.5em;
     font-weight: 400;
     color: var(--muted);
+  }
+
+  .split-note {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.85rem;
   }
 
   rt.noted {

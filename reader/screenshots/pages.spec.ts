@@ -400,6 +400,16 @@ test("word sheet, Chinese, a word the lexicon lacks", async ({ page }) => {
   await expect(page).toHaveScreenshot("word-sheet-chinese-characters.png");
 });
 
+// 很好看: one word to the analysis, which the lexicon has as two, so the sheet shows those
+test("word sheet, Chinese, a word the lexicon has as two", async ({ page }) => {
+  await open(page, `#/doc/${XIAOMING}?w=2.4`);
+  const sheet = page.getByRole("complementary", { name: "Word details" });
+  await expect(sheet.getByText("isn't one word in the dictionary")).toBeVisible();
+  await expect(sheet.locator("h2 rt")).toHaveText(["hěn", "hǎo", "kàn"]);
+  await expect(sheet.getByRole("button", { name: /Add .* to your cards/u })).toHaveCount(2);
+  await expect(page).toHaveScreenshot("word-sheet-chinese-split.png");
+});
+
 // 本: one reading, so pinyin above it, and a measure word hanging from its number
 test("word sheet, Chinese", async ({ page }) => {
   await open(page, `#/doc/${XIAOMING}?w=1.7`);

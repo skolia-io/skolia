@@ -10,7 +10,7 @@ import { extname, join } from "node:path";
 import { brotliCompressSync, brotliDecompressSync } from "node:zlib";
 import type { Page, Route } from "@playwright/test";
 import { createApp } from "@skolia/api/app";
-import { createApp as createLexiconApp, type Found, type Lexicon } from "@skolia/lexicon/app";
+import { createApp as createLexiconApp, type Found, type Lexicon, type Readings, type SplitPart } from "@skolia/lexicon/app";
 import {
   blankOut,
   matchesTags,
@@ -244,6 +244,21 @@ const featureSets = Object.fromEntries(dictionary.feats.map((feats, id) => [Stri
  * lacks, so its word sheet shows its characters' readings (lexicon-api/src/readings.ts). */
 const CHARACTER_PINYIN: Readonly<Record<string, string>> = { 小: "xiǎo", 明: "míng" };
 
+/** How the lexicon splits 很好看, which the Chinese fixture's analysis has as one word and its
+ * lexicon lacks, into words it has (lexicon-api/src/readings.ts, splitInto). */
+const SPLITS: Readonly<Record<string, readonly SplitPart[]>> = {
+  很好看: [
+    { text: "很", lemmaId: LemmaId.parse("zh:很:ADV") },
+    { text: "好看", lemmaId: LemmaId.parse("zh:好看:VERB") },
+  ],
+};
+
+/** A split's readings, each part's entry's first (lexicon-api/src/readings.ts, splitReadings). */
+function splitReadings(split: readonly SplitPart[]): Readings | null {
+  const each = split.map((part) => readingParts(part.text, lexiconEntries[part.lemmaId]?.pronunciations[0]?.pinyin ?? []));
+  return each.every((parts) => parts !== null) ? { source: "words", parts: each.flatMap((parts) => parts ?? []) } : null;
+}
+
 /** The lexicon Worker's (lexicon-api/src/app.ts), on the fixtures' Polish and Chinese entries. */
 const lexicon: Lexicon = {
   served: async () => "lex/1",
@@ -253,10 +268,13 @@ const lexicon: Lexicon = {
     const pronunciations = dictionary.pronunciations[`${form}:${upos}`] ?? [];
     const pinyin = [...form].flatMap((character) => CHARACTER_PINYIN[character] ?? []);
     const parts = pronunciations.length === 0 && pinyin.length === [...form].length ? readingParts(form, pinyin) : null;
+    const split = SPLITS[form];
+    const readings: Readings | null = split ? splitReadings(split) : parts && { source: "characters", parts };
     return {
       pronunciations,
       recordings: dictionary.recordings[`${form}:${upos}`] ?? [],
-      ...(parts === null ? {} : { readings: { source: "characters", parts } }),
+      ...(readings === null ? {} : { readings }),
+      ...(split === undefined ? {} : { split }),
     };
   },
   byLemma: async (_lang, _version, lemma) =>

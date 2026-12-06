@@ -3,7 +3,7 @@
 import * as z from "zod";
 import { UPOS } from "@skolia/shared/api";
 import * as schemas from "@skolia/shared/schemas";
-import { MAX_CHARACTERS_READ, MAX_INCOMING, READING_SOURCES } from "./ports.ts";
+import { MAX_CHARACTERS_READ, MAX_INCOMING, MAX_SPLIT_PART, READING_SOURCES } from "./ports.ts";
 
 export const License = z
   .object({
@@ -28,7 +28,10 @@ const Readings = z
   .object({
     source: z
       .enum(READING_SOURCES)
-      .describe("word: the dictionary's reading of the word, its first; characters: each character's usual reading, as the word has none"),
+      .describe(
+        "word: the dictionary's reading of the word, its first; words: each of the words in split's, as the dictionary lacks the word; " +
+          "characters: each character's usual reading, as the word has none",
+      ),
     parts: z
       .array(
         z.object({
@@ -118,6 +121,17 @@ export const FormAudio = z
     pronunciations: z.array(schemas.Pronunciation),
     recordings: z.array(schemas.Recording),
     readings: Readings.optional(),
+    split: z
+      .array(
+        z.object({
+          text: z.string().describe("The word, a part of the form"),
+          lemmaId: schemas.LemmaId.describe("Its entry with the most senses"),
+        }),
+      )
+      .optional()
+      .describe(
+        `Where the language reads a word by character, when the dictionary lacks the form: the fewest words it has that make it up, of ${MAX_SPLIT_PART} characters at most (很饿 is 很 + 饿)`,
+      ),
   })
   .meta({ id: "FormAudio" });
 
