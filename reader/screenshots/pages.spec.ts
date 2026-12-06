@@ -6,9 +6,13 @@ import { LALKA, XIAOMING, serve, shortAudio } from "./api.ts";
 async function open(
   page: Page,
   hash: string,
-  { signedIn = true, annotations }: { signedIn?: boolean; annotations?: readonly Annotation[] } = {},
+  {
+    signedIn = true,
+    annotations,
+    rubyOverWords = false,
+  }: { signedIn?: boolean; annotations?: readonly Annotation[]; rubyOverWords?: boolean } = {},
 ): Promise<void> {
-  const failed = await serve(page, { signedIn, ...(annotations ? { annotations } : {}) });
+  const failed = await serve(page, { signedIn, rubyOverWords, ...(annotations ? { annotations } : {}) });
   await page.goto(`/${hash}`);
   await page.waitForLoadState("networkidle");
   expect(failed).toEqual([]);
@@ -173,6 +177,11 @@ test("settings", async ({ page }) => {
   await open(page, "#/settings");
   await expect(page.getByLabel("New words a day")).toHaveValue("10");
   await expect(page).toHaveScreenshot("settings.png", { fullPage: true });
+  await page.getByLabel("New words a day").fill("12");
+  await page.getByLabel("New words a day").press("Enter");
+  await expect(page.getByRole("status")).toHaveText("Saved");
+  await page.reload();
+  await expect(page.getByLabel("New words a day")).toHaveValue("12");
 });
 
 test("cards", async ({ page }) => {
@@ -362,6 +371,24 @@ test("reader, Chinese", async ({ page }) => {
   await expect(text).toHaveAttribute("lang", "zh-Hans");
   await expect(text.locator(".w").first()).toHaveText("小明");
   await expect(page).toHaveScreenshot("reader-chinese.png", { fullPage: true });
+});
+
+// Signed in, with the account's setting on: 小明 read by its characters, the rest by the dictionary
+test("reader, Chinese, pinyin over words", async ({ page }) => {
+  await open(page, `#/doc/${XIAOMING}`, { rubyOverWords: true });
+  const text = page.locator("article");
+  await expect(text.locator(".w").first().locator("rt")).toHaveText(["xiǎo", "míng"]);
+  await expect(text.getByText("běn", { exact: true })).toBeVisible();
+  await expect(page).toHaveScreenshot("reader-chinese-ruby.png", { fullPage: true });
+});
+
+// Signed out, the setting is this browser's
+test("settings, signed out, pinyin over words", async ({ page }) => {
+  await open(page, "#/settings", { signedIn: false });
+  await page.getByLabel("Pronunciation over words").check();
+  await expect(page).toHaveScreenshot("settings-signed-out.png", { fullPage: true });
+  await page.goto(`/#/doc/${XIAOMING}`);
+  await expect(page.locator("article rt").first()).toHaveText("xiǎo");
 });
 
 // 小明: a name the lexicon lacks, read by its characters

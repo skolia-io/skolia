@@ -6,6 +6,7 @@ const PERSON_ENDING = "aglt";
 
 export const polish: Language = {
   tag: "pl",
+  rubyTag: null,
   paradigm: layout,
   mergeLabels,
   cases: true,

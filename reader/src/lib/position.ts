@@ -4,6 +4,7 @@
 import type { DocumentId } from "@skolia/shared/api";
 import { getPosition, putPosition } from "./api.ts";
 import { formatWord, parseWord, type WordKey } from "./link.ts";
+import { browserStorage } from "./storage.ts";
 
 export interface Positions {
   /** Where the reader was, or null for the start. */
@@ -31,14 +32,6 @@ export function writeLocal(storage: Storage | undefined, id: DocumentId, word: W
     storage?.setItem(key(id), formatWord(word));
   } catch {
     // Full or blocked: the position just isn't kept
-  }
-}
-
-function browserStorage(): Storage | undefined {
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return undefined;
   }
 }
 

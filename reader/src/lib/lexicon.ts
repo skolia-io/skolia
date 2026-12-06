@@ -8,13 +8,16 @@ import type { ReadingSource } from "@skolia/lexicon/app";
 
 const VERSION_CHECK_INTERVAL = 60 * 60 * 1000;
 
+type Found = Awaited<ReturnType<typeof getEntry>>;
+
 export function tokenLemma(token: Token): LemmaId | undefined {
   return LemmaIdSchema.safeParse(token.lemma_id).data;
 }
 
-type Job = { readonly id: LemmaId; readonly version: string | null; readonly run: () => Promise<void> };
+type Job = { readonly key: string; readonly run: () => Promise<void> };
 
-class EntryQueue {
+/** Lookups from the lexicon, a few at a time, by their query keys: entries and forms. */
+class LookupQueue {
   private pending: Job[] = [];
   private active = 0;
   /** How many run at once: the deployment's (/api/config), once the reader has it. */
@@ -24,15 +27,16 @@ class EntryQueue {
     this.concurrency = concurrency;
   }
 
-  get(id: LemmaId, version: string | null) {
-    return new Promise<Awaited<ReturnType<typeof getEntry>>>((resolve, reject) => {
-      this.pending.push({ id, version, run: () => getEntry(id, version).then(resolve, reject) });
+  run<T>(queryKey: readonly unknown[], lookup: () => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      this.pending.push({ key: JSON.stringify(queryKey), run: () => lookup().then(resolve, reject) });
       this.drain();
     });
   }
 
-  promote(id: LemmaId, version: string | null): void {
-    const index = this.pending.findIndex((job) => job.id === id && job.version === version);
+  promote(queryKey: readonly unknown[]): void {
+    const key = JSON.stringify(queryKey);
+    const index = this.pending.findIndex((job) => job.key === key);
     const job = this.pending[index];
     if (index > 0 && job) {
       this.pending.splice(index, 1);
@@ -53,12 +57,12 @@ class EntryQueue {
   }
 }
 
-const queues = new WeakMap<QueryClient, EntryQueue>();
+const queues = new WeakMap<QueryClient, LookupQueue>();
 
-function queueOf(client: QueryClient): EntryQueue {
+function queueOf(client: QueryClient): LookupQueue {
   const existing = queues.get(client);
   if (existing !== undefined) return existing;
-  const queue = new EntryQueue(() => client.getQueryData(configQuery.queryKey)?.reader.lexiconConcurrency ?? LEXICON_CONCURRENCY.default);
+  const queue = new LookupQueue(() => client.getQueryData(configQuery.queryKey)?.reader.lexiconConcurrency ?? LEXICON_CONCURRENCY.default);
   queues.set(client, queue);
   return queue;
 }
@@ -68,12 +72,15 @@ function versionError(client: QueryClient, lang: Lang, error: unknown): never {
   throw error;
 }
 
+const entryKey = (id: LemmaId, version: string | null | undefined) => ["lexicon", "entry", id, version ?? null] as const;
+
 export function entryQuery(client: QueryClient, id: LemmaId, version: string | null | undefined) {
+  const queryKey = entryKey(id, version);
   return queryOptions({
-    queryKey: ["lexicon", "entry", id, version ?? null] as const,
+    queryKey,
     queryFn: () =>
       queueOf(client)
-        .get(id, version ?? null)
+        .run(queryKey, () => getEntry(id, version ?? null))
         .catch((error: unknown) => versionError(client, langOf(id), error)),
     enabled: version !== undefined,
     staleTime: version == null ? VERSION_CHECK_INTERVAL : Infinity,
@@ -83,17 +90,46 @@ export function entryQuery(client: QueryClient, id: LemmaId, version: string | n
 
 export function prefetchEntry(client: QueryClient, id: LemmaId, version: string | null, priority = false): void {
   void client.prefetchQuery(entryQuery(client, id, version));
-  if (priority) queueOf(client).promote(id, version);
+  if (priority) queueOf(client).promote(entryKey(id, version));
 }
 
 export function formAudioQuery(client: QueryClient, lang: Lang, token: Token, version: string | null | undefined, enabled: boolean) {
+  const queryKey = ["lexicon", "form", lang, version ?? null, token.text, token.upos] as const;
   return queryOptions({
-    queryKey: ["lexicon", "form", lang, version ?? null, token.text, token.upos] as const,
-    queryFn: () => getFormAudio(lang, token.text, token.upos, version ?? null).catch((error: unknown) => versionError(client, lang, error)),
+    queryKey,
+    queryFn: () =>
+      queueOf(client)
+        .run(queryKey, () => getFormAudio(lang, token.text, token.upos, version ?? null))
+        .catch((error: unknown) => versionError(client, lang, error)),
     enabled: enabled && version !== undefined,
     staleTime: version == null ? VERSION_CHECK_INTERVAL : Infinity,
     gcTime: Infinity,
   });
+}
+
+/** Moves the token's form lookup, if it's waiting, to the front of the queue. */
+export function promoteForm(client: QueryClient, lang: Lang, token: Token, version: string | null): void {
+  queueOf(client).promote(formAudioQuery(client, lang, token, version, true).queryKey);
+}
+
+/** Cześć at the start of a sentence is still the lemma cześć */
+export function sameWord(a: string, b: string): boolean {
+  return a.toLocaleLowerCase() === b.toLocaleLowerCase();
+}
+
+/** Whether the token's pronunciation comes from a lookup of its form (formAudioQuery)
+ * rather than from its entry, found: it has no entry, or it's another form of the lemma. */
+export function formNeeded(token: Token, found: Found | undefined): boolean {
+  const lemma = found?.entries[0]?.lemma;
+  return lemma === undefined || !sameWord(lemma, token.text);
+}
+
+/** Prefetches what the token's readings come from: its entry, then its form's lookup if
+ * formNeeded. */
+export async function prefetchReadings(client: QueryClient, lang: Lang, token: Token, version: string | null): Promise<void> {
+  const id = tokenLemma(token);
+  const found = id === undefined ? undefined : await client.fetchQuery(entryQuery(client, id, version)).catch(() => undefined);
+  if (formNeeded(token, found)) await client.prefetchQuery(formAudioQuery(client, lang, token, version, true));
 }
 
 export function lexiconInfoQuery(lang: Lang | undefined) {

@@ -147,7 +147,7 @@ CREATE TABLE row_count (
 
 CREATE TABLE settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),
-  new_lemmas_per_day INTEGER NOT NULL CHECK (new_lemmas_per_day BETWEEN 0 AND 1000)) STRICT;
+  new_lemmas_per_day INTEGER NOT NULL CHECK (new_lemmas_per_day BETWEEN 0 AND 1000), ruby_over_words INTEGER NOT NULL DEFAULT 0 CHECK (ruby_over_words IN (0, 1))) STRICT;
 
 CREATE TABLE word (
   lemma_id TEXT NOT NULL PRIMARY KEY,

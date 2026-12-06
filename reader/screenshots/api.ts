@@ -356,12 +356,12 @@ const KNOWN_WORD = LemmaId.parse("pl:papież:NOUN");
 
 /** The API's ports, in memory, for one test. Writes the pages make are accepted and
  * forgotten, except settings. */
-function deps(signedIn: boolean, annotations: readonly Annotation[]): Deps {
+function deps(signedIn: boolean, annotations: readonly Annotation[], rubyOverWords: boolean): Deps {
   const visible = (viewer: UserIdType | null) =>
     documents
       .filter((d) => d.visibility === "public" || d.user === viewer)
       .map((d) => ({ ...d, status: statuses.find(([id]) => id === d.id)?.[1] ?? null }));
-  let settings: Settings = { newLemmasPerDay: 10 };
+  let settings: Settings = { newLemmasPerDay: 10, rubyOverWords };
   let kept = listedCards;
   let readingLists: readonly ReadingList[] = [
     "To read",
@@ -685,9 +685,13 @@ async function forward(route: Route, app: Requestable, failed: string[], prefix 
  * except expected sign-in and missing-entry responses. */
 export async function serve(
   page: Page,
-  { signedIn, annotations = narration }: { signedIn: boolean; annotations?: readonly Annotation[] },
+  {
+    signedIn,
+    annotations = narration,
+    rubyOverWords = false,
+  }: { signedIn: boolean; annotations?: readonly Annotation[]; rubyOverWords?: boolean },
 ): Promise<string[]> {
-  const app = createApp(deps(signedIn, annotations));
+  const app = createApp(deps(signedIn, annotations, rubyOverWords));
   const lexiconApp = createLexiconApp({ lexicon, checkResponses: true });
   const failed: string[] = [];
   await page.clock.setFixedTime(NOW);

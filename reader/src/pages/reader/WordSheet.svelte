@@ -1,7 +1,16 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { createQueries, useQueryClient } from "@tanstack/svelte-query";
-  import { entryQuery, formAudioQuery, prefetchEntry, readingsNote, tokenLemma } from "../../lib/lexicon.ts";
+  import {
+    entryQuery,
+    formAudioQuery,
+    formNeeded,
+    prefetchEntry,
+    promoteForm,
+    readingsNote,
+    sameWord,
+    tokenLemma,
+  } from "../../lib/lexicon.ts";
   import type { AnnotationId, DocumentId, Lang } from "@skolia/shared/api";
   import type { Entry, Recording, Token } from "@skolia/shared/schema";
   import { polishUses } from "../../lib/valency.ts";
@@ -155,20 +164,21 @@
     for (const id of ids.toReversed()) prefetchEntry(client, id, version, true);
   });
   const entries = createQueries(() => ({ queries: ids.map((id) => entryQuery(client, id, version)) }));
-  const forms = createQueries(() => ({
-    queries: tokens.map(({ token }) => {
+  /** Whether each token's pronunciation is its form's (formNeeded), once its entry has come. */
+  const formsNeeded = $derived(
+    tokens.map(({ token }) => {
       const index = ids.findIndex((id) => id === tokenLemma(token));
       const lookup = entries[index];
-      const lemma = lookup?.data?.entries[0]?.lemma;
-      return formAudioQuery(
-        client,
-        lang,
-        token,
-        version,
-        index === -1 || (!!lookup && !lookup.isPending && (lemma === undefined || !sameWord(lemma, token.text))),
-      );
+      return index === -1 || (!!lookup && !lookup.isPending && formNeeded(token, lookup.data));
     }),
+  );
+  const forms = createQueries(() => ({
+    queries: tokens.map(({ token }, i) => formAudioQuery(client, lang, token, version, formsNeeded[i] ?? false)),
   }));
+  $effect(() => {
+    if (version === undefined) return;
+    for (const [i, { token }] of tokens.entries()) if (formsNeeded[i]) promoteForm(client, lang, token, version);
+  });
 
   function wordAudio(text: string, entry: EntryBody | undefined, form: FormAudio | undefined) {
     const matchesLemma = entry !== undefined && sameWord(entry.lemma, text);
@@ -222,11 +232,6 @@
     playing?.pause();
     playing = new Audio(recording.mp3_url);
     void playing.play();
-  }
-
-  /** Cześć at the start of a sentence is still the lemma cześć */
-  function sameWord(a: string, b: string): boolean {
-    return a.toLocaleLowerCase() === b.toLocaleLowerCase();
   }
 
   /** Not offered for your cards: names, numbers and symbols aren't vocabulary. */
