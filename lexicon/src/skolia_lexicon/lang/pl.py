@@ -139,7 +139,7 @@ class Source:
     def version(self) -> str:
         return f"morfeusz-{version('morfeusz2')}"
 
-    def ordered(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
+    def order_by_usage(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
         return said
 
     def paradigms(self, lemma: str, upos: Upos) -> list[Paradigm]:

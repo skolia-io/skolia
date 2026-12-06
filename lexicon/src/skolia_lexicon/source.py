@@ -66,7 +66,7 @@ class LexiconSource(Protocol):
         that no token would match: phrases, affixes."""
         ...
 
-    def ordered(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
+    def order_by_usage(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
         """The word's pronunciations, from all its entries, in the order the reader offers
         them: Wiktionary's, unless the source knows which is most common, which goes first."""
         ...

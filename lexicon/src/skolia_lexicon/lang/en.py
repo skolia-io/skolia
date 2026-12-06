@@ -111,7 +111,7 @@ class Source:
         found, heard = pronunciations(sounds, _accents), recordings(sounds)
         return Pronounced(word, (upos,), found, heard) if found or heard else None
 
-    def ordered(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
+    def order_by_usage(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
         return said
 
     def paradigms(self, lemma: str, upos: Upos) -> list[Paradigm]:

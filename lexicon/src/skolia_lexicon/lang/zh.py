@@ -389,7 +389,7 @@ class Source:
         heard = recordings(sounds, said)
         return Pronounced(word, upos, said, heard) if said or heard else None
 
-    def ordered(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
+    def order_by_usage(self, word: str, said: list[Pronunciation]) -> list[Pronunciation]:
         return customary_first(said, SPOKEN_FIRST.get(word, self._customary.get(word)))
 
     def paradigms(self, lemma: str, upos: Upos) -> list[Paradigm]:
