@@ -828,9 +828,10 @@
     }
   }
 
-  /* Room over every line for readings, whether or not its words have come */
-  .text.ruby {
-    line-height: 2.4;
+  /* Room over every line of words for readings, whether or not they've come. On the
+     words rather than the text, so a blank line between paragraphs stays a plain line. */
+  .text.ruby .w {
+    line-height: 2.2;
   }
 
   /* A gutter for the play buttons, each beside the line its clip starts on */
