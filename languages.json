@@ -4,5 +4,6 @@
   "pl": {
     "inputs": ["kaikki.org-dictionary-Polish.jsonl", "walenty_20180630-text.zip", "commons-recordings-pl.txt"]
   },
+  "ru": { "inputs": ["kaikki.org-dictionary-Russian.jsonl"] },
   "zh": { "inputs": ["kaikki.org-dictionary-Chinese.jsonl", "cedict_ts.u8", "Unihan.zip"] }
 }

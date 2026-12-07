@@ -191,6 +191,7 @@
           "en",
           "fr",
           "pl",
+          "ru",
           "zh"
         ]
       },
@@ -385,6 +386,12 @@
           "lemma": {
             "type": "string"
           },
+          "headwords": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Spelling"
+            }
+          },
           "upos": {
             "$ref": "#/components/schemas/Upos"
           },
@@ -441,6 +448,29 @@
           "recordings"
         ],
         "additionalProperties": false
+      },
+      "Spelling": {
+        "type": "object",
+        "properties": {
+          "form": {
+            "type": "string"
+          },
+          "stress": {
+            "$ref": "#/components/schemas/Stress"
+          }
+        },
+        "required": [
+          "form"
+        ],
+        "additionalProperties": false
+      },
+      "Stress": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
       },
       "Upos": {
         "type": "string",
@@ -1021,23 +1051,49 @@
         "additionalProperties": false
       },
       "FormRow": {
-        "type": "array",
-        "prefixItems": [
+        "anyOf": [
           {
-            "type": "string"
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
           },
           {
             "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            }
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              {
+                "$ref": "#/components/schemas/Stress"
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3
           }
-        ],
-        "items": false,
-        "minItems": 2,
-        "maxItems": 2
+        ]
       },
       "Schema": {
         "type": "object",
@@ -2396,7 +2452,7 @@
       },
       "LemmaId": {
         "type": "string",
-        "pattern": "^(en|fr|pl|zh):[\\s\\S]{1,100}:(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$",
+        "pattern": "^(en|fr|pl|ru|zh):[\\s\\S]{1,100}:(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$",
         "description": "{lang}:{lemma}:{upos}, pl:pies:NOUN"
       },
       "DocumentId": {

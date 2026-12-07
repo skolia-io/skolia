@@ -10,13 +10,21 @@ type Accents = Callable[[KaikkiSound], list[Accent] | None]
 """The accents a sound is for: empty for all of them, None to leave the sound out."""
 
 
-def pronunciations(sounds: Iterable[KaikkiSound], accents: Accents) -> list[Pronunciation]:
+PHONEMIC = ("/", "/")
+PHONETIC = ("[", "]")
+
+
+def pronunciations(
+    sounds: Iterable[KaikkiSound], accents: Accents, brackets: tuple[str, str] = PHONEMIC
+) -> list[Pronunciation]:
+    """Phonemic only, between slashes, unless brackets is PHONETIC. Where Wiktionary
+    gives both, the phonetic ones add detail a learner doesn't need ([ˈlɪi̯d] beside
+    /ˈliːd/) and are mostly regional variants; Russian has only phonetic ones."""
     found: list[Pronunciation] = []
+    opening, closing = brackets
     for sound in sounds:
         ipa = sound.get("ipa", "")
-        # Phonemic only, between slashes. Phonetic ones, in brackets, add detail a learner
-        # doesn't need ([ˈlɪi̯d] beside /ˈliːd/) and are mostly regional variants.
-        if not (len(ipa) > 2 and ipa.startswith("/") and ipa.endswith("/")):
+        if not (len(ipa) > 2 and ipa.startswith(opening) and ipa.endswith(closing)):
             continue
         sound_accents = accents(sound)
         if sound_accents is None:

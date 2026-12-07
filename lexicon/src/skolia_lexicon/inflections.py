@@ -13,6 +13,14 @@ type Inflection = tuple[str, set[str]]
 """A form and its Wiktionary tags."""
 
 
+type FormKey = tuple[str, tuple[int, ...], tuple[tuple[str, object], ...]]
+
+
+def form_key(form: Form) -> FormKey:
+    """What makes two forms the same: spelling, stress and features."""
+    return (form["form"], tuple(form.get("stress", ())), tuple(sorted(form["feats"].items())))
+
+
 def form(text: str, feats: Feats) -> Form:
     return {"form": text, "xpos": "", "feats": feats}
 
@@ -54,9 +62,9 @@ def unique(forms: Iterable[Form]) -> Iterator[Form]:
     """Each form with each feature set once: Kaikki lists a verb's forms from the headword
     line (walked: past) and again from its conjugation table (walked: first-person singular
     past)."""
-    seen: set[tuple[str, tuple[tuple[str, object], ...]]] = set()
+    seen: set[FormKey] = set()
     for found in forms:
-        key = (found["form"], tuple(sorted(found["feats"].items())))
+        key = form_key(found)
         if key not in seen:
             seen.add(key)
             yield found

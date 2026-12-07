@@ -67,8 +67,19 @@ type Relation = AspectPartner | DerivedFrom | VariantOf
 type RelationKind = Literal["aspect-partner", "derived-from", "variant-of"]
 
 
-class Form(TypedDict):
+type Stress = list[int]
+"""Where a word's primary stress falls: the indices of its stressed vowels in its
+spelling, [1] for вода (вода́), two for a hyphenated word (кто-нибудь: [1, 8])."""
+
+
+class Spelling(TypedDict):
     form: str
+    """As it's printed, with no stress marks."""
+    stress: NotRequired[Stress]
+    """Russian only. Absent for a word of one syllable, and when the source doesn't say."""
+
+
+class Form(Spelling):
     xpos: str
     feats: Feats
 
@@ -80,10 +91,12 @@ class Paradigm(TypedDict):
     forms: list[Form]
 
 
-type FormRow = tuple[str, list[int]]
+type FormRow = tuple[str, list[int]] | tuple[str, list[int], Stress]
 """A form and every feature set it has, as feature set IDs:
 ["psa", [3, 7]] is psa as genitive and as accusative. Listing each (form, feats) pair in
-full made verb paradigms ~9x bigger: a participle declines for gender, number and case."""
+full made verb paradigms ~9x bigger: a participle declines for gender, number and case.
+A form whose stress is known has it third, ["города", [3], [0]] and ["города", [9, 12],
+[4]]: one spelling stressed two ways is two rows."""
 
 
 class EntryParadigm(TypedDict):
@@ -100,7 +113,8 @@ type Accent = Literal["UK", "US"]
 class Pronunciation(TypedDict):
     ipa: str
     """In the International Phonetic Alphabet, phonemic: /ˈpjɛs/. Chinese's is Sinological
-    IPA, with tone letters as numbers: /ɕy̯ɛ³⁵ ɕi³⁵/."""
+    IPA, with tone letters as numbers: /ɕy̯ɛ³⁵ ɕi³⁵/. Russian's is phonetic, the only kind
+    Wiktionary gives it: [sɐˈbakə]."""
     accents: NotRequired[list[Accent]]
     """Absent when Wiktionary gives it for every accent (all of Polish's)."""
     pinyin: NotRequired[list[str]]
@@ -125,6 +139,11 @@ class StoredEntry(TypedDict):
 
     lemma_id: str
     lemma: str
+    """As the analyser gives it and lemma_id has it (skolia.lemma.lemma_key)."""
+    headwords: NotRequired[list[Spelling]]
+    """How a dictionary writes the lemma, when that says more than lemma does: Russian's
+    with its ё and its stress (lemma ученый: учёный). One for each such word the lemma
+    stands for: замок is за́мок, a castle, and замо́к, a lock."""
     upos: Upos
     grammar: Feats
     """What every form of the word has, from its paradigm and Wiktionary's tags: a verb's

@@ -13,6 +13,11 @@ def test_lemma_id() -> None:
     assert lemma_id("pl", ".", "PUNCT") is None
 
 
+def test_russian_lemma_id_has_no_yo() -> None:
+    assert lemma_id("ru", "всё", "PRON") == "ru:все:PRON"
+    assert lemma_id("fr", "noël", "NOUN") == "fr:noël:NOUN"
+
+
 def test_expression_matches_inflected_forms_by_lemma() -> None:
     lemmas = ["ona", "dać", "siebie", "rada", "."]
     assert match_expressions(lemmas, DAC_SOBIE_RADE) == [

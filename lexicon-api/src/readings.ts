@@ -18,6 +18,7 @@ const READ_BY_CHARACTER: Record<Lang, ByCharacter | null> = {
   en: null,
   fr: null,
   pl: null,
+  ru: null,
   zh: { character: HAN, parts: readingParts },
 };
 

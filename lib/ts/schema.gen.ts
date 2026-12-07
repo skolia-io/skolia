@@ -164,6 +164,13 @@ export interface Blob {
   sentences: Sentence[];
 }
 
+export type Stress = number[];
+
+export interface Spelling {
+  form: string;
+  stress?: Stress;
+}
+
 export interface Example {
   text: string;
   translation?: string;
@@ -201,7 +208,7 @@ export interface VariantOf {
 
 export type Relation = AspectPartner | DerivedFrom | VariantOf;
 
-export type FormRow = [string, number[]];
+export type FormRow = [string, number[]] | [string, number[], Stress];
 
 export interface EntryParadigm {
   homonym: string;
@@ -472,6 +479,7 @@ export interface Recording {
 export interface Entry {
   lemma_id: string;
   lemma: string;
+  headwords?: Spelling[];
   upos: Upos;
   grammar: Feats;
   senses: Sense[];
@@ -485,6 +493,7 @@ export interface Entry {
 export interface StoredEntry {
   lemma_id: string;
   lemma: string;
+  headwords?: Spelling[];
   upos: Upos;
   grammar: Feats;
   senses: Sense[];

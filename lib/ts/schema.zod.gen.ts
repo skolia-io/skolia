@@ -168,6 +168,13 @@ export const Blob: z.ZodType<types.Blob> = /* @__PURE__ */ (() => z.object({
   sentences: z.array(Sentence),
 }).meta({ id: "Blob" }))();
 
+export const Stress: z.ZodType<types.Stress> = /* @__PURE__ */ (() => z.array(z.number().int()).meta({ id: "Stress" }))();
+
+export const Spelling: z.ZodType<types.Spelling> = /* @__PURE__ */ (() => z.object({
+  form: z.string(),
+  stress: Stress.exactOptional(),
+}).meta({ id: "Spelling" }))();
+
 export const Example: z.ZodType<types.Example> = /* @__PURE__ */ (() => z.object({
   text: z.string(),
   translation: z.string().exactOptional(),
@@ -205,7 +212,7 @@ export const VariantOf: z.ZodType<types.VariantOf> = /* @__PURE__ */ (() => z.ob
 
 export const Relation: z.ZodType<types.Relation> = /* @__PURE__ */ (() => z.union([AspectPartner, DerivedFrom, VariantOf]).meta({ id: "Relation" }))();
 
-export const FormRow: z.ZodType<types.FormRow> = /* @__PURE__ */ (() => z.tuple([z.string(), z.array(z.number().int())]).meta({ id: "FormRow" }))();
+export const FormRow: z.ZodType<types.FormRow> = /* @__PURE__ */ (() => z.union([z.tuple([z.string(), z.array(z.number().int())]), z.tuple([z.string(), z.array(z.number().int()), Stress])]).meta({ id: "FormRow" }))();
 
 export const EntryParadigm: z.ZodType<types.EntryParadigm> = /* @__PURE__ */ (() => z.object({
   homonym: z.string(),
@@ -476,6 +483,7 @@ export const Recording: z.ZodType<types.Recording> = /* @__PURE__ */ (() => z.ob
 export const Entry: z.ZodType<types.Entry> = /* @__PURE__ */ (() => z.object({
   lemma_id: z.string(),
   lemma: z.string(),
+  headwords: z.array(Spelling).exactOptional(),
   upos: Upos,
   grammar: Feats,
   senses: z.array(Sense),
@@ -489,6 +497,7 @@ export const Entry: z.ZodType<types.Entry> = /* @__PURE__ */ (() => z.object({
 export const StoredEntry: z.ZodType<types.StoredEntry> = /* @__PURE__ */ (() => z.object({
   lemma_id: z.string(),
   lemma: z.string(),
+  headwords: z.array(Spelling).exactOptional(),
   upos: Upos,
   grammar: Feats,
   senses: z.array(Sense),

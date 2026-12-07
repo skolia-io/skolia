@@ -40,6 +40,7 @@ flowchart LR
       CEN["ingest-en: Stanza, en.sqlite"]
       CFR["ingest-fr: Stanza, fr.sqlite"]
       CZH["ingest-zh: Stanza, zh.sqlite"]
+      CRU["ingest-ru: COMBO"]
     end
   end
 
@@ -254,6 +255,8 @@ English and French have no Morfeusz: headwords are filed under Kaikki's part of 
 
 Chinese is filed under simplified spellings, which the analyser's lemmas are. Wiktionary keeps a word's meanings and readings on its traditional page; the simplified page is a soft redirect, often to the wrong page (还 to 塢 and 浮). So redirects aren't followed: a traditional entry is filed under the simplified spellings CC-CEDICT pairs it with (and its own forms name), and an entry under its own word too when that's also simplified (后, queen, also has 後's behind). A character has no part of speech in Wiktionary, so it's filed under every UPOS the analyser gives a character. Only Mandarin senses, their examples in simplified characters, and mainland Standard Chinese readings (pinyin with Sinological IPA) are kept; there are no paradigms. Wiktionary gives a character's readings in its etymologies' order (的: dì, dí, de), and the reader shows the first, so a character's most customary reading, the first of Unihan's `kMandarin` values (de), is put first; a word of several characters keeps Wiktionary's order. Where a language reads a word by character, as Chinese does, the Worker sends its entries and form lookups `readings`: the reading split over the word's characters for ruby, a part each, the dictionary's first (`source: "word"`), or for a form with no pronunciation of its own each Han character's first reading, sought in the same query (`source: "characters"`; 卡斯蒂利亚, kǎ sī dì lì yà), so the reader draws ruby without splitting pinyin.
 
+Russian is filed with е for every ё (`skolia.lemma.lemma_key`), as its print and its treebank's lemmas mostly write it: учёный is `ru:ученый:NOUN`, and words that differ only there (все, всё) share an entry. The entry keeps the dictionary's spelling and stress as `headwords`. Its paradigms are Wiktionary's tables in UD SynTagRus's features (`lang/ru_forms.py`), each form with its stress beside it, as the indices of its stressed vowels, not as accents in the text: `["города", [3], [1]]` is го́рода and `["города", [9], [5]]` города́. A verb's participles are declined by rule from the one form Wiktionary gives.
+
 ```
 entry(lemma_id, version, lemma, upos, data, lemma_lower, sense_count)  data: the Entry as JSON but its audio;
   relations, feature sets and each spelling's pronunciations and recordings in tables of their own,
@@ -264,8 +267,9 @@ entry(lemma_id, version, lemma, upos, data, lemma_lower, sense_count)  data: the
   relations: aspect-partner (robić <-> zrobić, its aspect), derived-from (pani <- pan,
              rubelek <- rubel, with how), variant-of (niechże <- niech, with Wiktionary's tags);
              the target's spelling, and its entry when the lexicon has one
-  paradigms: forms with their UD feature sets by id: Wiktionary's (English, French) or
-             Morfeusz's (Polish)
+  paradigms: forms with their UD feature sets by id, and for Russian their stress:
+             Wiktionary's (English, French, Russian) or Morfeusz's (Polish)
+  headwords: Russian only: the lemma as a dictionary writes it, with ё and stress
 ```
 
 What the lexicon Worker serves is an `Entry`, made from a row in one place (`lexicon/entry.py`): its grammar adds what every form's features share (zgolić: Aspect=Perf), Wiktionary's tags for that grammar come off its senses, a word with no senses of its own takes those of the words it's derived from (zgolić, a perfective of golić, means what golić does), and it has its lemma's pronunciations, its paradigms and its frames. Each lexicon D1 stores each `Entry` whole, with the relation rows beside it for finding what points at a word (`include=incoming`). The reader renders a relation's kind in English.
@@ -299,7 +303,7 @@ Token shape in the blob:
 start, end, text, lemma, lemma_id, upos, xpos?, feats, head, deprel, candidates?
 ```
 
-- `lemma_id` is a stable string key, `{lang}:{lemma}:{upos}` (e.g. `pl:pies:NOUN`). It survives lexicon rebuilds. Homographs share one `lemma_id`; the token's features pick the sense (see Lexicon). Polish participles and gerunds use their verb's id (`położony` → `pl:położyć:VERB`), because to a learner they are forms of the verb.
+- `lemma_id` is a stable string key, `{lang}:{lemma}:{upos}` (e.g. `pl:pies:NOUN`), a Russian lemma's ё written е. It survives lexicon rebuilds. Homographs share one `lemma_id`; the token's features pick the sense (see Lexicon). Polish participles and gerunds use their verb's id (`położony` → `pl:położyć:VERB`), because to a learner they are forms of the verb.
 - `xpos` is the language-specific tag (NKJP for Polish). It's optional, and only plugins read it.
 - `head` is the 0-based index of the head token in the sentence, `null` for the root. `feats` is an object.
 - `candidates` is present only when there's more than one reading.

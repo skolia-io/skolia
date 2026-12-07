@@ -62,7 +62,7 @@ def test_entry_shares_feature_sets_and_groups_forms() -> None:
     feats = entry.FeatsTable()
     result = entry.make({}, row, no_frames, feats)
     compacted = result["paradigms"][0]["forms"]
-    assert [(f, [feats.table[i] for i in ids]) for f, ids in compacted] == [
+    assert [(f, [feats.table[i] for i in ids]) for f, ids, *_ in compacted] == [
         ("psa", [gen, acc]),
         ("psu", [{"Case": "Dat"}]),
     ]
@@ -77,6 +77,35 @@ def test_entry_shares_feature_sets_and_groups_forms() -> None:
         feats,
     )
     assert with_frames["frames"] == [strach]
+
+
+def test_one_spelling_stressed_two_ways_is_two_rows() -> None:
+    plural: Feats = {"Case": "Nom", "Number": "Plur"}
+    singular: Feats = {"Case": "Gen", "Number": "Sing"}
+    forms: list[Form] = [
+        {"form": "города", "stress": [5], "xpos": "", "feats": plural},
+        {"form": "города", "stress": [1], "xpos": "", "feats": singular},
+        {"form": "город", "stress": [1], "xpos": "", "feats": {"Case": "Nom"}},
+        {"form": "лет", "xpos": "", "feats": {"Case": "Gen"}},
+    ]
+    row = Row(
+        "ru:город:NOUN",
+        "город",
+        "NOUN",
+        [DOG],
+        [],
+        [{"homonym": "", "forms": forms}],
+        {},
+        [{"form": "город", "stress": [1]}],
+    )
+    made = entry.make({}, row, no_frames, entry.FeatsTable())
+    assert made["paradigms"][0]["forms"] == [
+        ("города", [0], [5]),
+        ("города", [1], [1]),
+        ("город", [2], [1]),
+        ("лет", [3]),
+    ]
+    assert made.get("headwords") == [{"form": "город", "stress": [1]}]
 
 
 def test_grammar_adds_what_every_form_has() -> None:

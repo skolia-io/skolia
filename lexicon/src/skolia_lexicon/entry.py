@@ -6,7 +6,7 @@ from typing import NamedTuple, cast
 from skolia.pl.walenty.model import Schema
 from skolia.ud import Feats, Upos
 
-from .schema import EntryParadigm, Paradigm, Relation, Sense, StoredEntry
+from .schema import EntryParadigm, FormRow, Paradigm, Relation, Sense, Spelling, StoredEntry
 
 type Frames = Callable[[str, Upos], list[Schema]]
 """A word's valency schemata, by lemma and part of speech."""
@@ -30,6 +30,7 @@ class Row(NamedTuple):
     """Each with its target's lemma_id when the lexicon has the target."""
     paradigms: list[Paradigm]
     grammar: Feats
+    headwords: list[Spelling] = []  # noqa: RUF012 (a NamedTuple's default is shared, never changed)
 
 
 class FeatsTable:
@@ -48,7 +49,7 @@ class FeatsTable:
 
 
 def make(rows: Mapping[str, Row], row: Row, frames: Frames, feats: FeatsTable) -> StoredEntry:
-    return {
+    entry: StoredEntry = {
         "lemma_id": row.lemma_id,
         "lemma": row.lemma,
         "upos": row.upos,
@@ -58,6 +59,9 @@ def make(rows: Mapping[str, Row], row: Row, frames: Frames, feats: FeatsTable) -
         "paradigms": [compact(p, feats) for p in row.paradigms],
         "frames": frames(row.lemma, row.upos),
     }
+    if row.headwords:
+        entry["headwords"] = row.headwords
+    return entry
 
 
 def _shared(paradigms: list[Paradigm]) -> Feats:
@@ -88,10 +92,14 @@ def _borrowed(rows: Mapping[str, Row], row: Row) -> list[Sense]:
 
 
 def compact(paradigm: Paradigm, feats: FeatsTable) -> EntryParadigm:
-    by_form: dict[str, list[int]] = {}
+    by_form: dict[tuple[str, tuple[int, ...]], list[int]] = {}
     for form in paradigm["forms"]:
-        indices = by_form.setdefault(form["form"], [])
+        indices = by_form.setdefault((form["form"], tuple(form.get("stress", ()))), [])
         index = feats(form["feats"])
         if index not in indices:
             indices.append(index)
-    return {"homonym": paradigm["homonym"], "forms": list(by_form.items())}
+    rows: list[FormRow] = [
+        (text, indices, list(stress)) if stress else (text, indices)
+        for (text, stress), indices in by_form.items()
+    ]
+    return {"homonym": paradigm["homonym"], "forms": rows}

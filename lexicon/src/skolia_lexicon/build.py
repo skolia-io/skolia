@@ -12,12 +12,13 @@ from skolia.ud import Feats, Upos
 
 from . import commons, kaikki, store
 from .entry import FeatsTable, Frames, Row, make, no_frames
+from .inflections import FormKey, form_key
 from .pronunciation import merge as merge_pronunciations
 from .pronunciation import merge_recordings
-from .schema import Example, Paradigm, Pronunciation, Recording, Relation, Sense
+from .schema import Example, Paradigm, Pronunciation, Recording, Relation, Sense, Spelling
 from .source import Converted, LexiconSource, Pronounced
 
-LEXICON_VERSION = "11"
+LEXICON_VERSION = "12"
 """Goes up when what the build makes changes, so every environment loads it again."""
 
 
@@ -29,6 +30,7 @@ class Merged:
     relations: list[Relation] = field(default_factory=lambda: list[Relation]())
     paradigms: list[Paradigm] = field(default_factory=lambda: list[Paradigm]())
     grammar: Feats = field(default_factory=lambda: Feats())
+    headwords: list[Spelling] = field(default_factory=lambda: list[Spelling]())
 
 
 @dataclass
@@ -57,6 +59,7 @@ def merge(
             target.senses += entry.senses
             target.relations += [r for r in entry.relations if r not in target.relations]
             target.paradigms += entry.paradigms
+            target.headwords += [h for h in entry.headwords if h not in target.headwords]
     for target in merged.values():
         target.grammar = _lift_shared_when(target.senses)
         for sense in target.senses:
@@ -69,8 +72,8 @@ def _drop_contained(paradigms: list[Paradigm]) -> list[Paradigm]:
     """Etymologies often share a table, or one lists a few more forms (acacia: acaciae);
     keep one table, the fullest, per homonym."""
 
-    def forms(p: Paradigm) -> frozenset[tuple[str, tuple[tuple[str, object], ...]]]:
-        return frozenset((f["form"], tuple(sorted(f["feats"].items()))) for f in p["forms"])
+    def forms(p: Paradigm) -> frozenset[FormKey]:
+        return frozenset(form_key(f) for f in p["forms"])
 
     kept: list[Paradigm] = []
     for i, paradigm in enumerate(paradigms):
@@ -228,6 +231,7 @@ def rows(
             relations[entry_id],
             entry.paradigms,
             entry.grammar,
+            entry.headwords,
         )
         for entry_id, entry in by_id
     ]

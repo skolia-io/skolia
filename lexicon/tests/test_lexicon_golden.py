@@ -57,6 +57,8 @@ def dump(path: Path) -> str:
             None,
             (12, build.Stats(entries=13, skipped=2, pronounced=9, recorded=2, commons=2)),
         ),
+        # ёлка and ещё are pronounced under both spellings, with the ё and without
+        ("ru", None, None, (11, build.Stats(entries=13, skipped=1, pronounced=15, recorded=15))),
         # Each character is filed under every UPOS a character may have (zh.CHARACTER_UPOS)
         (
             "zh",

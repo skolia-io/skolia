@@ -7,7 +7,7 @@ from typing import Protocol
 from skolia.ud import Upos
 
 from .kaikki import KaikkiEntry
-from .schema import Paradigm, Pronunciation, Recording, Relation, Sense
+from .schema import Paradigm, Pronunciation, Recording, Relation, Sense, Spelling
 
 
 @dataclass
@@ -21,6 +21,8 @@ class Converted:
     relations: list[Relation] = field(default_factory=lambda: list[Relation]())
     paradigms: list[Paradigm] = field(default_factory=lambda: list[Paradigm]())
     """Forms from Wiktionary; empty for a language that generates them (LexiconSource.paradigms)."""
+    headwords: list[Spelling] = field(default_factory=lambda: list[Spelling]())
+    """StoredEntry.headwords: empty unless the lemma leaves out something of the word."""
 
 
 @dataclass
