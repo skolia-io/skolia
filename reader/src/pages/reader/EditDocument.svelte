@@ -63,7 +63,7 @@
     error = null;
     try {
       await deleteDocument(summary.id);
-      location.hash = "#/";
+      location.hash = `#/?lang=${summary.lang}`;
     } catch (e: unknown) {
       error = e instanceof Error ? e.message : String(e);
       busy = false;
