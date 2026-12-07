@@ -47,7 +47,7 @@ from pathlib import Path
 from typing import Literal, cast
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGS = ("pl", "en", "fr", "zh")
+LANGS = tuple(json.loads((ROOT / "languages.json").read_text()))
 DATABASE = "skolia-ci"
 ENV = re.compile(r"staging|production|pr-[0-9]+")
 API = "https://api.cloudflare.com/client/v4"
@@ -218,6 +218,7 @@ CHECK_RECIPE = (
     ".github/actions/pnpm",
     ".github/actions/uv",
     "justfile",
+    "languages.json",
     "flake.nix",
     "flake.lock",
     ".oxfmtrc.json",
@@ -298,7 +299,7 @@ def targets() -> dict[str, Target]:
         "web": Target("deploy", (".#skolia-worker",), content=lambda planner: planner.version()),
         "e2e": Target(
             "deploy",
-            test=("e2e", "justfile"),
+            test=("e2e", "justfile", "languages.json"),
             against=("infra", "internal", "ingest", "lexicon", "lexicon-worker", "web"),
         ),
         "curated": Target("deploy", test=("curated",), against=("web",)),

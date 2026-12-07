@@ -9,8 +9,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 
 langs=("$@")
-# The languages in ingest/wrangler.jsonc
-[ ${#langs[@]} -gt 0 ] || langs=(pl en fr zh)
+[ ${#langs[@]} -gt 0 ] || read -ra langs <<<"$(jq -r 'keys | join(" ")' languages.json)"
 for lang in "${langs[@]}"; do
   name=skolia-ingest-$lang
   tag=$(nix eval --raw "./analysis#ingest-$lang.imageTag")

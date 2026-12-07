@@ -38,6 +38,9 @@
       pkgs = nixpkgs.legacyPackages.${system};
       n2c = nix2container.packages.${system};
       cacert = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+      # Each language and the lexicon inputs its build reads
+      languages = builtins.fromJSON (builtins.readFile ../languages.json);
+      langs = lib.attrNames languages;
 
       # The venvs from the repo's uv workspace (../pyproject.toml, ../uv.lock): the analysis,
       # the lexicon build (../lexicon) and what both use (../lib/py)
@@ -226,8 +229,8 @@
         '';
 
       # The lexicons, from the inputs pinned in inputs.sha256, which scripts/fetch_inputs.sh
-      # puts in the store
-      input = lib.listToAttrs (
+      # puts in the store, a language's being those ../languages.json lists for it
+      pinned = lib.listToAttrs (
         map (
           line:
           let
@@ -243,9 +246,10 @@
           )
         ) (lib.filter (l: l != "") (lib.splitString "\n" (builtins.readFile ./inputs.sha256)))
       );
+      input = lib.mapAttrs (_: language: lib.genAttrs language.inputs (name: pinned.${name})) languages;
       walenty = pkgs.runCommand "skolia-walenty" { nativeBuildInputs = [ lexiconEnv pkgs.unzip ]; } ''
         mkdir $out
-        unzip -q ${input."walenty_20180630-text.zip"} -d walenty
+        unzip -q ${input.pl."walenty_20180630-text.zip"} -d walenty
         skolia-build-valency walenty/walenty_20180630-text $out/pl-valency.json
       '';
 
@@ -259,24 +263,24 @@
       lexicon = {
         en = pkgs.runCommand "skolia-lexicon-en" { nativeBuildInputs = [ lexiconEnv ]; } ''
           mkdir $out
-          skolia-build-lexicon en ${input."kaikki.org-dictionary-English.jsonl"} ${migrations} \
+          skolia-build-lexicon en ${input.en."kaikki.org-dictionary-English.jsonl"} ${migrations} \
             $out/en.sqlite
         '';
         fr = pkgs.runCommand "skolia-lexicon-fr" { nativeBuildInputs = [ lexiconEnv ]; } ''
           mkdir $out
-          skolia-build-lexicon fr ${input."kaikki.org-dictionary-French.jsonl"} ${migrations} \
+          skolia-build-lexicon fr ${input.fr."kaikki.org-dictionary-French.jsonl"} ${migrations} \
             $out/fr.sqlite
         '';
         pl = pkgs.runCommand "skolia-lexicon-pl" { nativeBuildInputs = [ lexiconEnv ]; } ''
           mkdir $out
-          skolia-build-lexicon pl ${input."kaikki.org-dictionary-Polish.jsonl"} ${migrations} \
-            $out/pl.sqlite --commons ${input."commons-recordings-pl.txt"} --data ${walenty}
+          skolia-build-lexicon pl ${input.pl."kaikki.org-dictionary-Polish.jsonl"} ${migrations} \
+            $out/pl.sqlite --commons ${input.pl."commons-recordings-pl.txt"} --data ${walenty}
         '';
         zh = pkgs.runCommand "skolia-lexicon-zh" { nativeBuildInputs = [ lexiconEnv ]; } ''
           mkdir $out data
-          ln -s ${input."cedict_ts.u8"} data/cedict_ts.u8
-          ln -s ${input."Unihan.zip"} data/Unihan.zip
-          skolia-build-lexicon zh ${input."kaikki.org-dictionary-Chinese.jsonl"} ${migrations} \
+          ln -s ${input.zh."cedict_ts.u8"} data/cedict_ts.u8
+          ln -s ${input.zh."Unihan.zip"} data/Unihan.zip
+          skolia-build-lexicon zh ${input.zh."kaikki.org-dictionary-Chinese.jsonl"} ${migrations} \
             $out/zh.sqlite --data data
           skolia-check-zh-readings $out/zh.sqlite ${../lexicon/tests/zh/first_readings.tsv}
         '';
@@ -369,14 +373,7 @@
       # Each machine copies the (x86_64-linux) images with its own skopeo
       perLang =
         host: f:
-        lib.listToAttrs (
-          map (lang: lib.nameValuePair "${f.prefix}-${lang}" (f.value lang)) [
-            "pl"
-            "en"
-            "fr"
-            "zh"
-          ]
-        );
+        lib.listToAttrs (map (lang: lib.nameValuePair "${f.prefix}-${lang}" (f.value lang)) langs);
       packages =
         host:
         perLang host {
@@ -410,6 +407,6 @@
     in
     {
       packages = lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ] packages;
-      checks.${system} = lib.genAttrs [ "pl" "en" "fr" "zh" ] check;
+      checks.${system} = lib.genAttrs langs check;
     };
 }
