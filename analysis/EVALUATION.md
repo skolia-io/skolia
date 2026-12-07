@@ -107,11 +107,13 @@ French is next: ahead on features and lemmas, which pick the table cell and the 
 
 ## Chinese
 
-Simplified Chinese only, scored before it had a plugin (2026-12-05), each pipeline run on its own from the raw text of each test set (one sentence per paragraph) and scored with the CoNLL 2018 evaluator. Words is segmentation, which picks what's looked up and carded. Test sets, UD master as of 2026-11-10: GSDSimp test (500 sentences, 12,010 words; Stanza's and UDPipe's training treebank), PUD (1000 sentences, 21,415 words; traditional, converted with OpenCC 1.4.2 t2s, which changed no lengths), CFL (learner essays, 451 sentences, 7,256 words) and Beginner (graded HSK1–5 sentences, 2,295 sentences, 19,999 words). F1, %.
+Simplified Chinese only, first scored before it had a plugin (2026-12-05), each pipeline run on its own from the raw text of each test set (one sentence per paragraph) and scored with the CoNLL 2018 evaluator. Words is segmentation, which picks what's looked up and carded. Test sets, UD master as of 2026-11-10: GSDSimp test (500 sentences, 12,010 words; Stanza's and UDPipe's training treebank), PUD (1000 sentences, 21,415 words; traditional, converted with OpenCC 1.4.2 t2s, which changed no lengths), CFL (learner essays, 451 sentences, 7,256 words) and Beginner (graded HSK1–5 sentences, 2,295 sentences, 19,999 words). F1, %.
 
 | Model | Words GSDSimp | PUD | CFL | Beginner | UPOS GSDSimp | LAS GSDSimp | LAS PUD | Time GSDSimp |
 |---|---|---|---|---|---|---|---|---|
-| Stanza 1.15 zh-hans default_accurate (electra-large) | 94.94 | 91.44 | 83.16 | | 92.35 | 80.59 | 57.11 | 54 s |
+| spacy-pkuseg 1.0.2 (`spacy_ontonotes`) words, tagged and parsed by Stanza default_accurate | 78.99 | 87.05 | 89.43 | 83.78 | 76.92 | 57.25 | 51.66 | 51 s |
+| HanLP 2.1.5 `tok.FINE_ELECTRA_SMALL_ZH` words, tagged and parsed by Stanza default_accurate | 85.19 | 90.77 | 93.34 | 89.61 | 83.04 | 65.72 | 54.81 | 50 s |
+| Stanza 1.15 zh-hans default_accurate (electra-large) | 94.94 | 91.44 | 83.16 | 74.87 | 92.35 | 80.59 | 57.11 | 54 s |
 | Stanza 1.15 zh-hans default (charlm) | 92.49 | 88.91 | 79.98 | 68.84 | 88.66 | 70.82 | 49.59 | 8 s |
 | UDPipe 2 (`chinese-gsdsimp-ud-2.17-251125`, LINDAT API) | 90.23 | 88.84 | 78.88 | 77.00 | 86.76 | 69.86 | 50.09 | |
 | HanLP 2.1.5 (`CLOSE_TOK_POS_NER_SRL_UDEP_SDP_CON_ELECTRA_SMALL_ZH`) | 83.15 | 90.43 | 93.21 | 89.49 | 64.26 | 30.17 | 41.43 | |
@@ -119,11 +121,15 @@ Simplified Chinese only, scored before it had a plugin (2026-12-05), each pipeli
 | spaCy `zh_core_web_trf` | 78.99 | 87.05 | 89.43 | 83.78 | 61.62 | 27.79 | 39.53 | 6 s |
 | jieba 0.42.1 (segmentation only) | 79.89 | 84.39 | 83.96 | 76.76 | | | | |
 
-Stanza default_accurate is the analyser: ahead of every model on GSDSimp and PUD in words, tags and tree. Times are CPU on an Apple M-series laptop; UDPipe's are a round trip to LINDAT, so they're left out.
+The analyser (2026-12-07) is the first row: Stanza splits sentences, pkuseg splits each sentence's words, and Stanza tags and parses them (pretokenized). It is 5 to 9 points ahead of Stanza alone in words, tags and tree on learner text (CFL, Beginner), 4 to 6 behind on PUD and 16 behind in words on GSDSimp, Stanza's training treebank. HanLP's words score better (the second row) but its Chinese models are licensed for research and teaching only and come from a slow server (31 KB/s to Nix on 2026-12-07); pkuseg's model is MIT, from a GitHub release. Times are CPU on an Apple M-series laptop (the first two rows' are Stanza's alone, on the segmenter's words); UDPipe's are a round trip to LINDAT, so they're left out. Scripts and outputs: data/zh-eval (git-ignored).
 
-- HanLP and LTP segment learner text (CFL, Beginner) 10–20 points better than Stanza. Unchecked whether that is accuracy or those treebanks segmenting more as the CTB-trained models do; their tags and trees aren't UD v2 (LTP's LAS isn't comparable), so they could only split words for Stanza.
+- On the 8 production texts (74 sentences), words the lexicon lacks: Stanza alone 62 of 649 (9.6%), 15 of them with punctuation stuck on (了。, 毛！); with pkuseg's words 26 of 642 (4.0%), with HanLP's 15 of 684 (2.2%), neither with punctuation. Most of Stanza's were adverb + adjective (很高, 太短) and verb + complement (听到, 念给); with pkuseg 念给, 听到, 车来 and 找到 remain.
+- Against Beginner's gold words, Stanza alone joins 2,657 that gold splits, 787 of them with punctuation and 246 adverb + adjective; pkuseg's words join 1,946 (13 with punctuation, all ⋯⋯; 96 adverb + adjective), HanLP's 1,165 (13; 66). Verb + complement joins (看到, 找到) are about the same in all three (172, 176, 176). On GSDSimp most of pkuseg's and HanLP's joins are UD splits they don't make: a numeral or demonstrative with its classifier (一个, 这个), a year with 年.
+- Other segmenters in front of Stanza default_accurate, Words / LAS on GSDSimp, PUD, CFL, Beginner: HanLP's multi-task `tok/fine` 83.2 / 63.3, 90.4 / 54.7, 93.2 / 50.2, 89.5 / 48.2; LTP base2 81.4 / 59.9, 88.5 / 53.0, 92.2 / 49.6, 86.5 / 45.9.
+- Licences: spacy-pkuseg's code is MIT, and spaCy's zh_core_web_sm 3.8.0 meta lists its OntoNotes 5 source as "commercial (licensed by Explosion)". HanLP's Chinese models are for research and teaching only (its code is Apache-2.0); LTP is free for academic and individual research only. The original pkuseg's last release was in 2020; spacy-pkuseg had one on 2026-10-26, though its model dates from 2020.
+- HanLP's and LTP's tags and trees aren't UD v2 (LTP's LAS isn't comparable), so they only split words for Stanza.
 - spaCy's words are pkuseg's (identical scores on all four sets); its parser follows an older conversion.
-- default_accurate wasn't run on Beginner.
+- In the zh image (amd64, emulated on an arm64 Mac, 6 GiB limit, the 20,000 characters below), peak memory and parse time (emulated): Stanza alone 4.6 GiB, 1,231 s; pkuseg's words with Stanza 4.8 GiB, 1,412 s; HanLP's words with Stanza 3.2 GiB, 1,265 s. pkuseg adds 78 MB to the image (3.71 to 3.79 GB): 58 MB of model and 20 MB of packages.
 - Memory, macOS arm64 (not the image), one process per run, on the first 20,000 characters of the GSDSimp test text (11,850 words, 495 sentences): default_accurate loads at 2.6 GiB and peaks at 9.9 GiB with Stanza's batches, since the tagger takes up to 5000 words at once whatever its batch size. Capping the tagger and the parser at 1000 words gives 4.7 GiB, at 500 words 3.5 GiB, in 38 s; the output is byte for byte the same in every run. The Chinese parser uses 500. default peaks at 5.6 GiB uncapped and 1.9 GiB at 1000, in 8 s.
 - Not tried: Trankit (2021, installs only with old torch and transformers pinned; trained on GSDSimp like Stanza) and HanLP's multilingual UD model (1.16 GB, its server sends about 140 KB/s).
 
