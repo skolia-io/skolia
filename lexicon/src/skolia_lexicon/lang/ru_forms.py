@@ -4,7 +4,7 @@ perfective's present-tense forms are Tense=Fut, a verb in -ся is Voice=Mid, a 
 is a form of its verb and declines like an adjective.
 
 Wiktionary marks stress with an acute accent after the vowel (соба́ка). Forms are stored
-as they are printed, without it, and the stress beside them (schema.Stress).
+as they are printed, without it, and as Wiktionary writes them beside that (Form.marked).
 """
 
 # ruff: noqa: RUF001, RUF002, RUF003 (Cyrillic letters that look like Latin ones)
@@ -17,13 +17,12 @@ from skolia.ud import Animacy, Aspect, Case, Feats, Gender, Number, Tense, Upos,
 
 from .. import kaikki
 from ..kaikki import KaikkiForm
-from ..schema import Form, Spelling
+from ..schema import Form
 
 ACUTE = "́"
 # Secondary stress, which compounds have (дрѐвнегре́ческий), isn't kept
 WITHOUT_SECONDARY_STRESS = str.maketrans({"̀": None, "ѐ": "е", "ѝ": "и", "Ѐ": "Е", "Ѝ": "И"})
 VOWELS = frozenset("аеёиоуыэюяАЕЁИОУЫЭЮЯ")
-YO = frozenset("ёЁ")
 # Today's alphabet only: no pre-reform letters (ѣ, і), transliterations or footnote marks
 WORD = re.compile(r"[а-яё]+(?:-[а-яё]+)*", re.IGNORECASE)
 
@@ -72,36 +71,40 @@ PARTICIPLE_REFLEXIVE = "ся"
 class Row(NamedTuple):
     """One cell of a Wiktionary table."""
 
-    spelling: Spelling
+    spelling: "Word"
     tags: frozenset[str]
 
 
-def spelling(marked: str) -> Spelling | None:
-    """го́рода -> города, stressed on its first vowel; None for what isn't one word in
-    today's alphabet. A word with ё and no accent is stressed on the ё; a word of one
-    syllable has no stress to tell."""
+class Word(NamedTuple):
+    plain: str
+    """As printed: города."""
+    marked: str
+    """With its stress marked: го́рода. The same as plain when there's no mark to make."""
+
+
+def spelling(marked: str) -> Word | None:
+    """го́рода as it's printed and as a dictionary writes it; None for what isn't one word
+    in today's alphabet. A word of one syllable has no stress to mark, though Wiktionary's
+    tables mark it (кто́); a word with ё and no accent is stressed on the ё."""
     letters: list[str] = []
-    stress: list[int] = []
+    accented: list[str] = []
     for char in marked.translate(WITHOUT_SECONDARY_STRESS):
         if char != ACUTE:
             letters.append(char)
+            accented.append(char)
         elif letters and letters[-1] in VOWELS:
-            stress.append(len(letters) - 1)
-    text = "".join(letters)
-    if WORD.fullmatch(text) is None:
+            accented.append(char)
+    plain = "".join(letters)
+    if WORD.fullmatch(plain) is None:
         return None
-    found: Spelling = {"form": text}
-    if sum(letter in VOWELS for letter in text) > 1:
-        stress = stress or [i for i, letter in enumerate(text) if letter in YO]
-        if stress:
-            found["stress"] = stress
-    return found
+    syllables = sum(letter in VOWELS for letter in plain)
+    return Word(plain, "".join(accented) if syllables > 1 else plain)
 
 
-def form(spelled: Spelling, feats: Feats) -> Form:
-    made: Form = {"form": spelled["form"], "xpos": "", "feats": feats}
-    if "stress" in spelled:
-        made["stress"] = spelled["stress"]
+def form(spelled: Word, feats: Feats) -> Form:
+    made: Form = {"form": spelled.plain, "xpos": "", "feats": feats}
+    if spelled.marked != spelled.plain:
+        made["marked"] = spelled.marked
     return made
 
 
@@ -171,7 +174,7 @@ def animacies(rows: Iterable[Row]) -> list[Animacy]:
     the singular."""
     cells: dict[frozenset[str], set[str]] = {}
     for row in rows:
-        cells.setdefault(row.tags, set()).add(row.spelling["form"])
+        cells.setdefault(row.tags, set()).add(row.spelling.plain)
     both: list[Animacy] = [a for tag, a in ANIMACIES.items() if any(tag in tags for tags in cells)]
     if both:
         return both
@@ -261,7 +264,7 @@ def _declined(
 def comparatives(head: Iterable[Row]) -> Iterator[Form]:
     """An adjective's comparative, from its headword line: бо́льше, краси́вее."""
     for spelled, tags in head:
-        if tags == frozenset({COMPARATIVE_TAG}) and not spelled["form"].endswith(ADJECTIVE_ENDINGS):
+        if tags == frozenset({COMPARATIVE_TAG}) and not spelled.plain.endswith(ADJECTIVE_ENDINGS):
             yield form(spelled, {"Degree": "Cmp"})
 
 
@@ -295,9 +298,14 @@ def _passive(active: Form) -> Form:
     text = active["form"]
     participle = active["feats"].get("VerbForm") == "Part"
     ending = "сь" if text[-1] in VOWELS and not participle else "ся"
-    return cast(
-        Form, {**active, "form": text + ending, "feats": _with(active["feats"], Voice="Pass")}
-    )
+    passive: Form = {
+        "form": text + ending,
+        "xpos": active["xpos"],
+        "feats": _with(active["feats"], Voice="Pass"),
+    }
+    if "marked" in active:
+        passive["marked"] = active["marked"] + ending
+    return passive
 
 
 def _conjugated(rows: Sequence[Row], base: Feats) -> Iterator[Form]:
@@ -396,16 +404,11 @@ SHORT_ENDINGS: Mapping[str, tuple[str, str, str, str]] = {
 MOVING_STRESS = ("нный", "тый")
 
 
-def participle_forms(nominative: Spelling, feats: Feats) -> Iterator[Form]:
+def participle_forms(nominative: Word, feats: Feats) -> Iterator[Form]:
     """Wiktionary gives a participle's masculine nominative (де́лающий); the rest follows
     an adjective's rule, the stress staying where it is. A passive one has short forms
     too (сде́лан). A reflexive verb's keeps its -ся after the ending: боя́щегося."""
-    text = nominative["form"]
-    stress = nominative.get("stress", [])
-    marked = "".join(
-        letter + ACUTE if i in stress and letter not in YO else letter
-        for i, letter in enumerate(text)
-    )
+    marked = nominative.marked
     reflexive = PARTICIPLE_REFLEXIVE if marked.endswith(PARTICIPLE_REFLEXIVE) else ""
     long_form = marked.removesuffix(reflexive)
     if not long_form.endswith(("ый", "ий")):
@@ -435,6 +438,6 @@ def participle_forms(nominative: Spelling, feats: Feats) -> Iterator[Form]:
                 _with(feats, Gender=gender, Number=number, Variant="Short"),
             ):
                 if gender == "Fem" and long_ending in MOVING_STRESS:
-                    short.pop("stress", None)
+                    short.pop("marked", None)
                 yield short
         return

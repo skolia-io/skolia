@@ -3,8 +3,8 @@
 English Wiktionary gives each Russian noun's and adjective's declension and each verb's
 conjugation, every form with its stress marked, so the paradigms come from there
 (ru_forms.py). Entries are keyed as the analyser's lemmas are spelled, е for every ё
-(skolia.lemma.lemma_key), and each keeps the dictionary's spelling and stress as a
-headword.
+(skolia.lemma.lemma_key), and each keeps the dictionary's spelling, with its stress
+marked, as its canonical form.
 """
 
 # ruff: noqa: RUF001, RUF002, RUF003 (Cyrillic letters that look like Latin ones)
@@ -19,7 +19,7 @@ from .. import senses as kaikki_senses
 from ..inflections import paradigm, unique
 from ..kaikki import KaikkiEntry, KaikkiForm, KaikkiSense, KaikkiSound, KaikkiTarget
 from ..pronunciation import PHONETIC, pronunciations, recordings
-from ..schema import Accent, AspectPartner, Form, Paradigm, Pronunciation, Relation, Spelling
+from ..schema import Accent, AspectPartner, Form, Paradigm, Pronunciation, Relation
 from ..source import Converted, Pronounced
 from . import ru_forms
 from .ru_forms import ANIMACIES, ASPECTS, CASES, GENDERS, Row
@@ -241,7 +241,7 @@ class Source:
         relations = [r for r in derived if r["lemma"] != word]
         relations += _aspect_partners(pos, head, word)
         forms = unique(_forms(word, upos[0], gender, kaikki_forms))
-        return Converted(word, upos, senses, relations, paradigm(forms), _headwords(word, head))
+        return Converted(word, upos, senses, relations, paradigm(forms), _canonical(word, head))
 
     def pronounce(self, entry: KaikkiEntry) -> Pronounced | None:
         word, pos = entry.get("word", ""), entry.get("pos", "")
@@ -265,7 +265,7 @@ class Source:
 def _key(word: str) -> str:
     """A word Wiktionary names, which may have its stress marked, as a lemma key."""
     spelled = ru_forms.spelling(word)
-    return lemma_key(LANG, spelled["form"] if spelled else word)
+    return lemma_key(LANG, spelled.plain if spelled else word)
 
 
 def _keyed(entry: KaikkiEntry) -> KaikkiEntry:
@@ -352,13 +352,11 @@ def _personal(lemma: str) -> Iterator[Form]:
                 yield ru_forms.form(spelled, {**shared, "Case": case})
 
 
-def _headwords(lemma: str, head: Iterable[Row]) -> list[Spelling]:
-    found: list[Spelling] = []
-    for spelled, tags in head:
-        says_more = "stress" in spelled or spelled["form"] != lemma
-        if CANONICAL_TAG in tags and says_more and spelled not in found:
-            found.append(spelled)
-    return found
+def _canonical(lemma: str, head: Iterable[Row]) -> str | None:
+    """The headword as Wiktionary writes it, the first where it gives several (Айо́ва, and
+    А́йова); None when that's the lemma."""
+    written = next((row.spelling.marked for row in head if CANONICAL_TAG in row.tags), lemma)
+    return None if written == lemma else written
 
 
 def _aspect_partners(pos: str, head: Iterable[Row], word: str) -> Iterator[Relation]:
@@ -366,7 +364,7 @@ def _aspect_partners(pos: str, head: Iterable[Row], word: str) -> Iterator[Relat
     if pos != "verb":
         return
     for spelled, tags in head:
-        partner = lemma_key(LANG, spelled["form"])
+        partner = lemma_key(LANG, spelled.plain)
         match list(tags):
             case [tag] if tag in ASPECTS and partner != word:
                 found: AspectPartner = {

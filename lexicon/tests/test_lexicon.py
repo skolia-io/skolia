@@ -1,3 +1,4 @@
+# ruff: noqa: RUF001 (Cyrillic letters that look like Latin ones)
 import json
 import sqlite3
 from collections.abc import Iterable
@@ -83,29 +84,42 @@ def test_one_spelling_stressed_two_ways_is_two_rows() -> None:
     plural: Feats = {"Case": "Nom", "Number": "Plur"}
     singular: Feats = {"Case": "Gen", "Number": "Sing"}
     forms: list[Form] = [
-        {"form": "города", "stress": [5], "xpos": "", "feats": plural},
-        {"form": "города", "stress": [1], "xpos": "", "feats": singular},
-        {"form": "город", "stress": [1], "xpos": "", "feats": {"Case": "Nom"}},
+        {"form": "города", "marked": "города́", "xpos": "", "feats": plural},
+        {"form": "города", "marked": "го́рода", "xpos": "", "feats": singular},
         {"form": "лет", "xpos": "", "feats": {"Case": "Gen"}},
     ]
     row = Row(
-        "ru:город:NOUN",
-        "город",
-        "NOUN",
-        [DOG],
-        [],
-        [{"homonym": "", "forms": forms}],
-        {},
-        [{"form": "город", "stress": [1]}],
+        "ru:город:NOUN", "город", "NOUN", [DOG], [], [{"homonym": "", "forms": forms}], {}, "го́род"
     )
     made = entry.make({}, row, no_frames, entry.FeatsTable())
     assert made["paradigms"][0]["forms"] == [
-        ("города", [0], [5]),
-        ("города", [1], [1]),
-        ("город", [2], [1]),
-        ("лет", [3]),
+        ("города", [0], "города́"),
+        ("города", [1], "го́рода"),
+        ("лет", [2]),
     ]
-    assert made.get("headwords") == [{"form": "город", "stress": [1]}]
+    assert made.get("canonical") == "го́род"
+
+
+def test_sense_of_a_word_written_otherwise_says_how() -> None:
+    """за́мок and замо́к share a key: the entry is written as the first, and the second's
+    senses as their own word."""
+    merged = build.merge(
+        [
+            Converted("замок", ("NOUN",), [{"gloss": "castle", "tags": []}], canonical="за́мок"),
+            Converted("замок", ("NOUN",), [{"gloss": "lock", "tags": []}], canonical="замо́к"),
+            Converted("все", ("PRON",), [{"gloss": "everything", "tags": []}], canonical="всё"),
+            Converted("все", ("PRON",), [{"gloss": "everyone", "tags": []}]),
+        ]
+    )
+    lock = merged["замок", "NOUN"]
+    assert lock.canonical == "за́мок"
+    assert lock.senses == [
+        {"gloss": "castle", "tags": []},
+        {"gloss": "lock", "tags": [], "canonical": "замо́к"},
+    ]
+    everything = merged["все", "PRON"]
+    assert everything.canonical == "всё"
+    assert everything.senses[1].get("canonical") == "все"
 
 
 def test_grammar_adds_what_every_form_has() -> None:

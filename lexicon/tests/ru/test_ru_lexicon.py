@@ -16,23 +16,24 @@ def feats_of(forms: list[Form], text: str) -> list[Feats]:
     return [f["feats"] for f in forms if f["form"] == text]
 
 
-def test_stress_is_beside_the_spelling() -> None:
-    assert ru_forms.spelling("соба́ка") == {"form": "собака", "stress": [3]}
-    assert ru_forms.spelling("кто́-нибу́дь") == {"form": "кто-нибудь", "stress": [2, 7]}
+def test_marked_spelling_is_beside_the_printed_one() -> None:
+    assert ru_forms.spelling("соба́ка") == ("собака", "соба́ка")
+    assert ru_forms.spelling("кто́-нибу́дь") == ("кто-нибудь", "кто́-нибу́дь")
 
 
-def test_yo_is_stressed_unless_an_accent_says_otherwise() -> None:
-    assert ru_forms.spelling("учёный") == {"form": "учёный", "stress": [2]}
-    assert ru_forms.spelling("трёхэта́жный") == {"form": "трёхэтажный", "stress": [6]}
+def test_yo_needs_no_mark() -> None:
+    assert ru_forms.spelling("учёный") == ("учёный", "учёный")
+    assert ru_forms.spelling("трёхэта́жный") == ("трёхэтажный", "трёхэта́жный")
+    assert "marked" not in ru_forms.form(ru_forms.Word("учёный", "учёный"), {})
 
 
 def test_one_syllable_has_no_stress() -> None:
-    assert ru_forms.spelling("кто́") == {"form": "кто"}
-    assert ru_forms.spelling("нём") == {"form": "нём"}
+    assert ru_forms.spelling("кто́") == ("кто", "кто")
+    assert ru_forms.spelling("нём") == ("нём", "нём")
 
 
 def test_secondary_stress_is_dropped() -> None:
-    assert ru_forms.spelling("дрѐвнегре́ческий") == {"form": "древнегреческий", "stress": [8]}
+    assert ru_forms.spelling("дрѐвнегре́ческий") == ("древнегреческий", "древнегре́ческий")
 
 
 def test_only_one_word_of_todays_alphabet_is_a_form() -> None:
@@ -52,7 +53,7 @@ def test_table_leaves_out_the_headword_line_and_dated_rows() -> None:
             {"form": "соба́къ", "tags": ["dated", "genitive", "plural"]},
         ]
     )
-    assert [(row.spelling["form"], set(row.tags)) for row in rows] == [
+    assert [(row.spelling.plain, set(row.tags)) for row in rows] == [
         ("собака", {"nominative", "singular"})
     ]
 
@@ -102,7 +103,7 @@ def test_prepositional_and_second_locative_are_both_locative() -> None:
     rows = noun(("го́де", "prepositional singular"), ("в году́", "locative singular"))
     forms = list(ru_forms.declined(rows, "NOUN", "Masc", ["Inan"]))
     assert texts(forms, Case="Loc") == ["годе", "году"]
-    assert forms[1].get("stress") == [3]
+    assert forms[1].get("marked") == "году́"
 
 
 def test_adjective_cell_is_each_gender_it_names() -> None:
@@ -202,26 +203,31 @@ def test_participle_declines_with_its_stress_in_place() -> None:
     forms = conjugated("делать", DELAT)
     genitive = [f for f in forms if f["form"] == "делающего" and f["feats"].get("Case") == "Gen"]
     assert [f["feats"].get("Gender") for f in genitive] == ["Masc", "Neut"]
-    assert genitive[0].get("stress") == [1]
+    assert genitive[0].get("marked") == "де́лающего"
     assert genitive[0]["feats"].get("VerbForm") == "Part"
     assert texts(forms, Variant="Short") == ["делан", "делана", "делано", "деланы"]
     # взя́тый, взята́: the feminine's stress isn't the long form's for every verb
-    assert [f.get("stress") for f in forms if f["feats"].get("Variant") == "Short"] == [
-        [1],
+    assert [f.get("marked") for f in forms if f["feats"].get("Variant") == "Short"] == [
+        "де́лан",
         None,
-        [1],
-        [1],
+        "де́лано",
+        "де́ланы",
     ]
 
 
 def test_short_participle_in_yo_is_stressed_on_its_ending() -> None:
     forms = list(
         ru_forms.participle_forms(
-            {"form": "решённый", "stress": [3]}, {"VerbForm": "Part", "Voice": "Pass"}
+            ru_forms.Word("решённый", "решённый"), {"VerbForm": "Part", "Voice": "Pass"}
         )
     )
-    short = [(f["form"], f.get("stress")) for f in forms if f["feats"].get("Variant") == "Short"]
-    assert short == [("решён", [3]), ("решена", [5]), ("решено", [5]), ("решены", [5])]
+    short = [(f["form"], f.get("marked")) for f in forms if f["feats"].get("Variant") == "Short"]
+    assert short == [
+        ("решён", None),
+        ("решена", "решена́"),
+        ("решено", "решено́"),
+        ("решены", "решены́"),
+    ]
 
 
 def test_transitive_imperfective_has_a_passive_in_sya() -> None:
@@ -286,7 +292,7 @@ def test_entry_is_keyed_without_yo_and_keeps_its_spelling() -> None:
     converted = source.convert(keyed)
     assert converted is not None
     assert converted.lemma == "еще"
-    assert converted.headwords == [{"form": "ещё", "stress": [2]}]
+    assert converted.canonical == "ещё"
     assert source.convert(spoken) is None
 
 
@@ -299,23 +305,23 @@ def test_word_with_yo_is_pronounced_under_both_spellings() -> None:
     ]
 
 
-def test_headword_is_the_stressed_spelling() -> None:
+def test_canonical_is_the_stressed_spelling() -> None:
     source = lexicon_ru.Source()
     (keyed,) = source.entries(
         entry("собака", "noun", [{"form": "соба́ка", "tags": ["animate", "canonical", "feminine"]}])
     )
     converted = source.convert(keyed)
     assert converted is not None
-    assert converted.headwords == [{"form": "собака", "stress": [3]}]
+    assert converted.canonical == "соба́ка"
     assert converted.senses[0].get("when") == [{"Gender": "Fem"}]
 
 
-def test_plain_headword_adds_nothing() -> None:
+def test_canonical_like_the_lemma_adds_nothing() -> None:
     source = lexicon_ru.Source()
     (keyed,) = source.entries(entry("я", "pron"))
     converted = source.convert(keyed)
     assert converted is not None
-    assert converted.headwords == []
+    assert converted.canonical is None
 
 
 def test_syntagrus_determiners_are_det() -> None:
@@ -381,3 +387,25 @@ def test_another_spelling_of_the_same_key_is_no_relation() -> None:
     converted = source.convert(keyed)
     assert converted is not None
     assert converted.relations == []
+
+
+def test_passive_keeps_its_stress() -> None:
+    forms = conjugated("делать", DELAT)
+    assert [f.get("marked") for f in forms if f["form"] == "делаюсь"] == ["де́лаюсь"]
+
+
+def test_first_of_two_stresses_is_canonical() -> None:
+    source = lexicon_ru.Source()
+    (keyed,) = source.entries(
+        entry(
+            "Айова",
+            "name",
+            [
+                {"form": "Айо́ва", "tags": ["canonical", "feminine", "inanimate"]},
+                {"form": "А́йова", "tags": ["canonical", "feminine", "inanimate"]},
+            ],
+        )
+    )
+    converted = source.convert(keyed)
+    assert converted is not None
+    assert converted.canonical == "Айо́ва"

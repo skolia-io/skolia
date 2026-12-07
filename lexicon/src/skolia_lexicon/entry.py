@@ -6,7 +6,7 @@ from typing import NamedTuple, cast
 from skolia.pl.walenty.model import Schema
 from skolia.ud import Feats, Upos
 
-from .schema import EntryParadigm, FormRow, Paradigm, Relation, Sense, Spelling, StoredEntry
+from .schema import EntryParadigm, FormRow, Paradigm, Relation, Sense, StoredEntry
 
 type Frames = Callable[[str, Upos], list[Schema]]
 """A word's valency schemata, by lemma and part of speech."""
@@ -30,7 +30,7 @@ class Row(NamedTuple):
     """Each with its target's lemma_id when the lexicon has the target."""
     paradigms: list[Paradigm]
     grammar: Feats
-    headwords: list[Spelling] = []  # noqa: RUF012 (a NamedTuple's default is shared, never changed)
+    canonical: str | None = None
 
 
 class FeatsTable:
@@ -59,8 +59,8 @@ def make(rows: Mapping[str, Row], row: Row, frames: Frames, feats: FeatsTable) -
         "paradigms": [compact(p, feats) for p in row.paradigms],
         "frames": frames(row.lemma, row.upos),
     }
-    if row.headwords:
-        entry["headwords"] = row.headwords
+    if row.canonical is not None:
+        entry["canonical"] = row.canonical
     return entry
 
 
@@ -92,14 +92,14 @@ def _borrowed(rows: Mapping[str, Row], row: Row) -> list[Sense]:
 
 
 def compact(paradigm: Paradigm, feats: FeatsTable) -> EntryParadigm:
-    by_form: dict[tuple[str, tuple[int, ...]], list[int]] = {}
+    by_form: dict[tuple[str, str | None], list[int]] = {}
     for form in paradigm["forms"]:
-        indices = by_form.setdefault((form["form"], tuple(form.get("stress", ()))), [])
+        indices = by_form.setdefault((form["form"], form.get("marked")), [])
         index = feats(form["feats"])
         if index not in indices:
             indices.append(index)
     rows: list[FormRow] = [
-        (text, indices, list(stress)) if stress else (text, indices)
-        for (text, stress), indices in by_form.items()
+        (text, indices) if marked is None else (text, indices, marked)
+        for (text, marked), indices in by_form.items()
     ]
     return {"homonym": paradigm["homonym"], "forms": rows}

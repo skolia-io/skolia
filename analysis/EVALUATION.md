@@ -171,7 +171,7 @@ combo is the analyser. Against stanza-accurate on SynTagRus it's ahead on every 
 
 ### Russian lexicon
 
-Lexicon from Kaikki's Russian extract of 2026-12-07 (60,130 entries; 54,081 with a headword that adds ё or stress; 1,153,507 of 1,162,110 stored forms with stress).
+Lexicon from Kaikki's Russian extract of 2026-12-07 (60,130 entries; 53,870 with a canonical spelling that isn't the lemma, 930 with a sense of a word written otherwise; 1,104,201 of 1,162,110 stored forms with a marked spelling, the rest of one syllable, with ё, or unknown).
 
 Meanings, as in Lexicon coverage, on the first 1000 sentences of two test texts analysed with combo:
 
@@ -199,5 +199,5 @@ Forms, on SynTagRus test's gold lemmas and features (127,774 word tokens), by th
 - Nouns without one are indeclinable (евро, кофе, метро) or abbreviations. Most "no such form" nouns are abbreviations of a declined word (г., тыс., км).
 - Adjectives matched by text only are mostly SynTagRus's `Degree=Sup` lemmas (ближайший, дальнейший), whose tables say `Degree=Pos`.
 - Verbs: the misses read are gold lemmas of the other aspect (родился under рождаться, избежать under избегнуть) and abbreviations (см.).
-- Not checked: the stress itself, against any other source. A participle's forms are made by rule from the one Wiktionary gives; a short passive participle's feminine has no stress stored unless it is in -ена́, since some verbs move it there (взята́).
+- Not checked: the stress itself, against any other source. A participle's forms are made by rule from the one Wiktionary gives; a short passive participle's feminine has no marked spelling unless it is in -ена́, since some verbs move the stress there (взята́).
 

@@ -13,12 +13,12 @@ type Inflection = tuple[str, set[str]]
 """A form and its Wiktionary tags."""
 
 
-type FormKey = tuple[str, tuple[int, ...], tuple[tuple[str, object], ...]]
+type FormKey = tuple[str, str, tuple[tuple[str, object], ...]]
 
 
 def form_key(form: Form) -> FormKey:
-    """What makes two forms the same: spelling, stress and features."""
-    return (form["form"], tuple(form.get("stress", ())), tuple(sorted(form["feats"].items())))
+    """What makes two forms the same: spelling, marks and features."""
+    return (form["form"], form.get("marked", ""), tuple(sorted(form["feats"].items())))
 
 
 def form(text: str, feats: Feats) -> Form:

@@ -114,11 +114,8 @@
           "lemma": {
             "type": "string"
           },
-          "headwords": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Spelling"
-            }
+          "canonical": {
+            "type": "string"
           },
           "upos": {
             "$ref": "#/components/schemas/Upos"
@@ -165,27 +162,6 @@
         },
         "required": ["lemma_id", "lemma", "upos", "grammar", "senses", "relations", "paradigms", "frames", "pronunciations", "recordings"],
         "additionalProperties": false
-      },
-      "Spelling": {
-        "type": "object",
-        "properties": {
-          "form": {
-            "type": "string"
-          },
-          "stress": {
-            "$ref": "#/components/schemas/Stress"
-          }
-        },
-        "required": ["form"],
-        "additionalProperties": false
-      },
-      "Stress": {
-        "type": "array",
-        "items": {
-          "type": "integer",
-          "minimum": -9007199254740991,
-          "maximum": 9007199254740991
-        }
       },
       "Upos": {
         "type": "string",
@@ -474,6 +450,9 @@
             "items": {
               "$ref": "#/components/schemas/Example"
             }
+          },
+          "canonical": {
+            "type": "string"
           }
         },
         "required": ["gloss", "tags"],
@@ -635,7 +614,7 @@
                 }
               },
               {
-                "$ref": "#/components/schemas/Stress"
+                "type": "string"
               }
             ],
             "items": false,

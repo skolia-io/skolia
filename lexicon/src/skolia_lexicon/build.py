@@ -15,7 +15,7 @@ from .entry import FeatsTable, Frames, Row, make, no_frames
 from .inflections import FormKey, form_key
 from .pronunciation import merge as merge_pronunciations
 from .pronunciation import merge_recordings
-from .schema import Example, Paradigm, Pronunciation, Recording, Relation, Sense, Spelling
+from .schema import Example, Paradigm, Pronunciation, Recording, Relation, Sense
 from .source import Converted, LexiconSource, Pronounced
 
 LEXICON_VERSION = "12"
@@ -30,7 +30,7 @@ class Merged:
     relations: list[Relation] = field(default_factory=lambda: list[Relation]())
     paradigms: list[Paradigm] = field(default_factory=lambda: list[Paradigm]())
     grammar: Feats = field(default_factory=lambda: Feats())
-    headwords: list[Spelling] = field(default_factory=lambda: list[Spelling]())
+    canonical: str | None = None
 
 
 @dataclass
@@ -51,15 +51,22 @@ def merge(
     """Wiktionary splits a word by etymology and gender (pies the dog, the cop, the peg);
     the analyser can only tell them apart by features, so they merge into one entry
     whose senses carry the features that select them. grammar_tags come off the senses:
-    the entry's grammar says them."""
+    the entry's grammar says them. The entry is written as the first of the words is
+    (Converted.canonical), and a sense of one written otherwise says how."""
     merged: dict[tuple[str, Upos], Merged] = {}
     for entry in converted:
         for upos in entry.upos:
-            target = merged.setdefault((entry.lemma, upos), Merged(entry.lemma, upos))
-            target.senses += entry.senses
+            key = (entry.lemma, upos)
+            if key not in merged:
+                merged[key] = Merged(entry.lemma, upos, canonical=entry.canonical)
+            target = merged[key]
+            if entry.canonical == target.canonical:
+                target.senses += entry.senses
+            else:
+                written = entry.canonical or entry.lemma
+                target.senses += [cast(Sense, {**s, "canonical": written}) for s in entry.senses]
             target.relations += [r for r in entry.relations if r not in target.relations]
             target.paradigms += entry.paradigms
-            target.headwords += [h for h in entry.headwords if h not in target.headwords]
     for target in merged.values():
         target.grammar = _lift_shared_when(target.senses)
         for sense in target.senses:
@@ -198,7 +205,14 @@ def rows(
         for upos in hand.upos:
             merged.setdefault(
                 (hand.lemma, upos),
-                Merged(hand.lemma, upos, hand.senses, hand.relations, hand.paradigms),
+                Merged(
+                    hand.lemma,
+                    upos,
+                    hand.senses,
+                    hand.relations,
+                    hand.paradigms,
+                    canonical=hand.canonical,
+                ),
             )
     for verb in _named_verbs(merged.values(), derivatives):
         merged.setdefault((verb, "VERB"), Merged(verb, "VERB"))
@@ -231,7 +245,7 @@ def rows(
             relations[entry_id],
             entry.paradigms,
             entry.grammar,
-            entry.headwords,
+            entry.canonical,
         )
         for entry_id, entry in by_id
     ]
@@ -296,6 +310,8 @@ def _sense(sense: Sense) -> Sense:
         kept["when"] = when
     if examples := sense.get("examples"):
         kept["examples"] = [_example(example) for example in examples]
+    if (canonical := sense.get("canonical")) is not None:
+        kept["canonical"] = canonical
     return kept
 
 
