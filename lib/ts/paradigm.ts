@@ -77,8 +77,9 @@ export function formTables(
   return layout(new Builder(isTokenForm(forms, shown), mergeLabels), forms, entry, shown);
 }
 
-/** Matches the token's own form: the same text (ignoring case and the apostrophe's
- * shape, ’m for 'm) with the token's features, counting only features the paradigm's
+/** Matches the token's own form: the same text (ignoring case, the apostrophe's shape,
+ * ’m for 'm, and the dots of a Russian ё, which print mostly leaves off) with the token's
+ * features, counting only features the paradigm's
  * forms have. A feature none of them has doesn't tell forms apart (English first is
  * NumType=Ord, its forms only have Degree). */
 function isTokenForm(forms: Form[], token: Shown): (f: Form) => boolean {
@@ -89,7 +90,7 @@ function isTokenForm(forms: Form[], token: Shown): (f: Form) => boolean {
 }
 
 function foldText(text: string): string {
-  return text.toLowerCase().replaceAll("’", "'");
+  return text.toLowerCase().replaceAll("’", "'").replaceAll("ё", "е");
 }
 
 function chooseParadigm(featsOf: FeatsOf, entry: Pick<Entry, "paradigms">, token: Shown): Form[] {
