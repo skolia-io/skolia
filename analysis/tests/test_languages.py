@@ -6,5 +6,6 @@ from skolia_analysis import lang
 LANGUAGES = Path(__file__).resolve().parents[2] / "languages.json"
 
 
-def test_langs_are_the_manifests() -> None:
-    assert list(lang.LANGS) == list(json.loads(LANGUAGES.read_text()))
+def test_every_language_has_a_plugin() -> None:
+    """A plugin can come before its language's lexicon and image, so there may be more."""
+    assert set(json.loads(LANGUAGES.read_text())) <= set(lang.LANGS)

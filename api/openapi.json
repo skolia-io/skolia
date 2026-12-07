@@ -510,8 +510,14 @@
           "Hyph": {
             "$ref": "#/components/schemas/Yes"
           },
+          "InflClass": {
+            "$ref": "#/components/schemas/InflClass"
+          },
           "Mood": {
             "$ref": "#/components/schemas/Mood"
+          },
+          "NameType": {
+            "$ref": "#/components/schemas/NameType"
           },
           "NumForm": {
             "$ref": "#/components/schemas/NumForm"
@@ -609,7 +615,8 @@
         "enum": [
           "Hum",
           "Nhum",
-          "Inan"
+          "Inan",
+          "Anim"
         ]
       },
       "Aspect": {
@@ -654,6 +661,12 @@
           "Neut"
         ]
       },
+      "InflClass": {
+        "type": "string",
+        "enum": [
+          "Ind"
+        ]
+      },
       "Mood": {
         "type": "string",
         "enum": [
@@ -661,6 +674,20 @@
           "Imp",
           "Sub",
           "Cnd"
+        ]
+      },
+      "NameType": {
+        "type": "string",
+        "enum": [
+          "Geo",
+          "Prs",
+          "Giv",
+          "Pat",
+          "Sur",
+          "Zoo",
+          "Com",
+          "Pro",
+          "Oth"
         ]
       },
       "NumForm": {
@@ -739,7 +766,8 @@
           "Art",
           "Emp",
           "Rcp",
-          "Exc"
+          "Exc",
+          "Int,Rel"
         ]
       },
       "PunctSide": {
@@ -814,7 +842,8 @@
         "enum": [
           "Act",
           "Pass",
-          "Cau"
+          "Cau",
+          "Mid"
         ]
       },
       "Sense": {
@@ -2731,7 +2760,8 @@
           "Acc",
           "Ins",
           "Loc",
-          "Voc"
+          "Voc",
+          "Par"
         ]
       },
       "CaseRule": {

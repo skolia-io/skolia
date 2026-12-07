@@ -1,7 +1,8 @@
 """Universal Dependencies (UD) labels: parts of speech, dependency relations, morphological
 features, and a word form's reading. The label sets are the union of what the parsers can
 output: UD Polish PDB, UD English EWT and the labels in Stanza's French models (UD French GSD
-and the other French treebanks). Extend them when adding a language. The analysis checks
+and the other French treebanks), its Simplified Chinese models (UD Chinese GSDSimp) and its
+Russian models (UD Russian SynTagRus). Extend them when adding a language. The analysis checks
 parser output against these types at runtime (skolia_analysis/ud.py).
 """
 
@@ -103,8 +104,10 @@ type Deprel = Literal[
     "nmod:cmp",  # nominal modifier, comparative
     "nmod:desc",  # nominal modifier, descriptor: a title before a name, Mr. Magoo
     "nmod:flat",  # nominal modifier, flat: a noun inside a name
+    "nmod:float",  # nominal modifier, floating: каждый apart from its noun
     "nmod:poss",  # nominal modifier, possessive: jego dom
     "nmod:pred",  # nominal modifier, predicative: after bycie, bycie lekarzem
+    "nmod:pronmod",  # nominal modifier, pronominal modifier: makes a pronoun indefinite, мало кто
     "nmod:tmod",  # nominal modifier, temporal: a time noun modifying a verb, 1998年成立
     "nmod:unmarked",  # nominal modifier, unmarked: no preposition, any day this week, $5 a share
     "nsubj",  # nominal subject
@@ -121,12 +124,17 @@ type Deprel = Literal[
     "obl:agent",  # oblique nominal, agent: of a passive verb, przez brata
     "obl:arg",  # oblique nominal, argument: one the verb requires, myśleć o tobie
     "obl:cmp",  # oblique nominal, comparative: wyższy od brata
+    "obl:depict",  # oblique nominal, depictive: what the subject was then, вернулся профессором
+    "obl:float",  # oblique nominal, floating: сам or все apart from its noun, я сам этого не знал
     "obl:mod",  # oblique nominal, modifier: one the verb doesn't require, dans la rue
     "obl:orphan",  # oblique nominal, orphan: its noun is left out
     "obl:patient",  # oblique nominal, patient: the object brought before the verb by 把, 把书看完
+    "obl:pronmod",  # oblique nominal, pronominal modifier: nmod:pronmod before UD 2.17
+    "obl:tmod",  # oblique nominal, temporal modifier: a time expression, в это время
     "obl:unmarked",  # oblique nominal, unmarked: no preposition, I left yesterday
     "orphan",  # orphan: dependent of a left-out head, ja piję kawę, a on herbatę
     "parataxis",  # parataxis: a clause loosely placed next to another
+    "parataxis:discourse",  # parataxis, discourse: a comment on the sentence, к сожалению, впрочем
     "parataxis:insert",  # parataxis, insertion?: a parenthetical, moim zdaniem
     "parataxis:parenth",  # parataxis, parenthetical: an aside in brackets or dashes
     "parataxis:obj",  # parataxis, object: direct speech
@@ -149,6 +157,7 @@ type Case = Literal[
     "Ins",  # instrumental: kim? czym?
     "Loc",  # locative: o kim? o czym?
     "Voc",  # vocative: Kasiu!
+    "Par",  # partitive: some of a substance, where it differs from the genitive, выпить чаю
 ]
 type Number = Literal[
     "Sing",  # singular
@@ -164,8 +173,9 @@ type Animacy = Literal[
     "Hum",  # human: student
     "Nhum",  # non-human: an animal, pies
     "Inan",  # inanimate: stół
+    "Anim",  # animate: a person or an animal, учёный
 ]
-"""Masculine only."""
+"""Polish: masculine only, as Hum, Nhum or Inan. Russian: Anim or Inan."""
 type Person = Literal[
     "0",  # zero person: the impersonal -no/-to form, zrobiono
     "1",  # first person: robię
@@ -201,6 +211,7 @@ type Voice = Literal[
     "Act",  # active
     "Pass",  # passive
     "Cau",  # causative: a verb making someone do something, 让 in 让他走, 使, 把
+    "Mid",  # middle: a verb in -ся that isn't passive, казаться, встречаться
 ]
 type Degree = Literal[
     "Pos",  # positive: dobry
@@ -223,6 +234,7 @@ type PronType = Literal[
     "Emp",  # emphatic: the reflexive used for emphasis, I did it myself
     "Rcp",  # reciprocal: each other
     "Exc",  # exclamative: quel in quel dommage !
+    "Int,Rel",  # interrogative or relative: кто, что, either one
 ]
 type Variant = Literal[
     "Short",  # short form: w, go, mi
@@ -293,6 +305,20 @@ type Style = Literal[
     "Slng",  # slang
     "Vrnc",  # vernacular: nonstandard, ain't
 ]
+type InflClass = Literal[
+    "Ind",  # indeclinable: one form for every case, Хорезми, Мари
+]
+type NameType = Literal[
+    "Geo",  # geographical: Индия
+    "Prs",  # person: a name that isn't given name, patronymic or surname, Хорезми
+    "Giv",  # given name: Андрей
+    "Pat",  # patronymic: Васильевич
+    "Sur",  # surname: Пастухов
+    "Zoo",  # animal
+    "Com",  # company or organization: Госкомспорт
+    "Pro",  # product: Буран
+    "Oth",  # other: Фортран
+]
 type ExtPos = Upos
 """UPOS of a multi-word unit this word heads, e.g. ADP for "w związku z"."""
 
@@ -312,7 +338,9 @@ Feats = TypedDict(
         "Foreign": Yes,
         "Gender": Gender,
         "Hyph": Yes,
+        "InflClass": InflClass,
         "Mood": Mood,
+        "NameType": NameType,
         "NumForm": NumForm,
         "NumType": NumType,
         "Number": Number,
