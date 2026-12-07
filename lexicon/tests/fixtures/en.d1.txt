@@ -126,7 +126,7 @@ of	ADP	$VERSION	{"pronunciations":[{"ipa":"/ɒv/","accents":["UK"]},{"ipa":"/əv
 ## meta (key, value)
 attribution	Meanings, forms and pronunciations from Wiktionary (https://en.wiktionary.org) via kaikki.org, CC BY-SA 4.0
 lang	en
-version	11+kaikki-db8ca5d35975
+version	12+kaikki-db8ca5d35975
 ## relation (source_id, version, ord, target_lemma, target_id, kind, data)
 en:colour:NOUN	$VERSION	0	color	NULL	variant-of	{"tags": ["UK", "standard"]}
 en:doggy:NOUN	$VERSION	0	dog	en:dog:NOUN	derived-from	{"how": "diminutive"}

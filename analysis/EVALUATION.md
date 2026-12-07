@@ -168,3 +168,36 @@ combo is the analyser. Against stanza-accurate on SynTagRus it's ahead on every 
 - UDPipe's lemmas are ahead of combo's on all five sets (Taiga 92.26, GSD 90.20, PUD 94.86, Poetry 92.61). With case and ё folded on both sides, SynTagRus lemmas are 98.68 for UDPipe and 98.53 for combo.
 - The features of Trankit, DeepPavlov, Natasha and spaCy follow older or other conventions (no `PronType` or `Poss`), so their UFeats aren't comparable.
 - Memory, macOS arm64 (not the image), one process per run, on the first 20,000 characters of SynTagRus's and GSD's test texts (3,127 and 3,375 words): combo peaks at 4.3 GiB on both, as on the whole sets (it takes 8 sentences at a time). stanza-accurate peaks at 4.6 and 7.6 GiB with Stanza's batches; in batches of 1000 words it's 2.3 and 2.7 GiB, in batches of 500, 1.8 and 2.1 GiB, with the output byte for byte the same in every run, so the Stanza parsers use 1000. stanza peaks at 3.5 GiB uncapped and 1.6 GiB at 1000 on SynTagRus's.
+
+### Russian lexicon
+
+Lexicon from Kaikki's Russian extract of 2026-12-07 (60,130 entries; 53,870 with a canonical spelling that isn't the lemma, 930 with a sense of a word written otherwise; 1,104,201 of 1,162,110 stored forms with a marked spelling, the rest of one syllable, with ё, or unknown).
+
+Meanings, as in Lexicon coverage, on the first 1000 sentences of two test texts analysed with combo:
+
+| Text | Words | Exact | Other part of speech | Lowercased | No meaning |
+|---|---|---|---|---|---|
+| PUD | 16,162 | 86.6% | 5.3% | 0.3% | 7.8% |
+| SynTagRus | 13,335 | 89.0% | 5.2% | 0.3% | 5.6% |
+
+The most frequent misses are names (США, Платов, Колумб), numbers in digits, and three lemmas combo makes up for больше: мнльше, мольше and бного (30 tokens in the two texts).
+
+Forms, on SynTagRus test's gold lemmas and features (127,774 word tokens), by the reader's rule: a token matches a form with its text (case and ё folded) and its features, counting only features the entry's forms have.
+
+| | Tokens | No entry under that id | Entry without a table | Matched | Text only | No such form |
+|---|---|---|---|---|---|---|
+| NOUN | 36,734 | 1,325 | 278 | 34,808 | 68 | 255 |
+| VERB | 18,489 | 714 | 13 | 17,592 | 26 | 144 |
+| ADJ | 14,112 | 1,459 | 3 | 12,479 | 106 | 65 |
+| PRON | 7,314 | 70 | 51 | 7,177 | 5 | 11 |
+| DET | 5,517 | 1 | 1,366 | 4,130 | 15 | 5 |
+| PROPN | 5,240 | 2,432 | 217 | 2,573 | 17 | 1 |
+| NUM | 2,324 | 1,516 | 0 | 808 | 0 | 0 |
+
+- "No entry under that id" counts the exact id only, not the fallbacks above: ordinals in digits are ADJ, digits NUM, and несколько, сколько and много are adverbs in Wiktionary.
+- Determiners without a table: весь (504), такой (339) and какой (112) have none in the extract; его, её and их don't decline.
+- Nouns without one are indeclinable (евро, кофе, метро) or abbreviations. Most "no such form" nouns are abbreviations of a declined word (г., тыс., км).
+- Adjectives matched by text only are mostly SynTagRus's `Degree=Sup` lemmas (ближайший, дальнейший), whose tables say `Degree=Pos`.
+- Verbs: the misses read are gold lemmas of the other aspect (родился under рождаться, избежать under избегнуть) and abbreviations (см.).
+- Not checked: the stress itself, against any other source. A participle's forms are made by rule from the one Wiktionary gives; a short passive participle's feminine has no marked spelling unless it is in -ена́, since some verbs move the stress there (взята́).
+

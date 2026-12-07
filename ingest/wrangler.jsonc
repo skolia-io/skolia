@@ -42,7 +42,8 @@
             "pl": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "pl" } },
             "en": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "en" } },
             "fr": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "fr" } },
-            "zh": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "zh" } }
+            "zh": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "zh" } },
+            "ru": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "ru" } }
           }
         }
       ],
@@ -65,7 +66,8 @@
             "pl": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "pl" } },
             "en": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "en" } },
             "fr": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "fr" } },
-            "zh": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "zh" } }
+            "zh": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "zh" } },
+            "ru": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "ru" } }
           }
         }
       ],
@@ -88,7 +90,8 @@
             "pl": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "pl" } },
             "en": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "en" } },
             "fr": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "fr" } },
-            "zh": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "zh" } }
+            "zh": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "zh" } },
+            "ru": { "dockerfile": "../analysis/image/Dockerfile", "build_vars": { "SKOLIA_LANG": "ru" } }
           }
         }
       ],

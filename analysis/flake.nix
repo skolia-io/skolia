@@ -105,19 +105,26 @@
           HF_HUB_CACHE=$out python ${./scripts/fetch_model.py} ${repo} ${rev} ${lib.escapeShellArgs files}
           rm -rf $out/.locks
         '';
+      # The XLM-RoBERTa COMBO's models are built on: its config and tokenizer, as COMBO's
+      # checkpoints replace the base model's weights
+      xlmRobertaBase =
+        hfModel "xlm-roberta-base" "FacebookAI/xlm-roberta-base" "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089"
+          [
+            "config.json"
+            "sentencepiece.bpe.model"
+            "tokenizer.json"
+            "tokenizer_config.json"
+          ]
+          "sha256-AiE0f3w7c5qhE004zkD5m/LT6tIpjL8BvEYWF7Qp6JE=";
+      # COMBO's registry of models, where it looks up a model's language before loading its
+      # segmenter
+      comboNlpModels =
+        hfModel "combo-nlp-models" "clarin-pl/combo-nlp-models" "668b5a5d5f1afb5b57b0d9b04062c5ed3f812005"
+          [ ]
+          "sha256-6Bo6Gen1mi5AcUOvnnV4XvVmJlMUuOJhCvBOzk1Wu6g=";
       hfModels = {
-        # COMBO's checkpoints replace the base model's weights
         pl = [
-          (hfModel "xlm-roberta-base" "FacebookAI/xlm-roberta-base"
-            "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089"
-            [
-              "config.json"
-              "sentencepiece.bpe.model"
-              "tokenizer.json"
-              "tokenizer_config.json"
-            ]
-            "sha256-AiE0f3w7c5qhE004zkD5m/LT6tIpjL8BvEYWF7Qp6JE="
-          )
+          xlmRobertaBase
           (hfModel "combo-nlp" "clarin-pl/combo-nlp-xlm-roberta-base-polish-pdb-ud2.18"
             "f88e8ac3f57ea0e44e843f9ce85356963825ecae"
             [ ]
@@ -128,11 +135,21 @@
             [ ]
             "sha256-UZh3WxTUi6s0Ib9CL4XsqFwhzZSH/EhWoe5L6Kt/1xs="
           )
-          (hfModel "combo-nlp-models" "clarin-pl/combo-nlp-models"
-            "668b5a5d5f1afb5b57b0d9b04062c5ed3f812005"
+          comboNlpModels
+        ];
+        ru = [
+          xlmRobertaBase
+          (hfModel "combo-nlp-ru" "clarin-pl/combo-nlp-xlm-roberta-base-russian-syntagrus-ud2.17"
+            "afd3ac177d7b97f767540a8140465fe8acf92e7f"
             [ ]
-            "sha256-6Bo6Gen1mi5AcUOvnnV4XvVmJlMUuOJhCvBOzk1Wu6g="
+            "sha256-EhPi46u580jWggEB6UEWN600wpF7upZ9bRaMBTrKrfc="
           )
+          (hfModel "combo-seg-ru" "clarin-pl/combo-seg-xlm-roberta-base-russian-syntagrus-ud2.17"
+            "29b333e2fb43f94c68e359c01be8f638438c2fb7"
+            [ ]
+            "sha256-DnlrRSag+FcdX2ZPBtk63CaA7nw/Lz2wwAA2LBbiB/A="
+          )
+          comboNlpModels
         ];
         # The ELECTRA Stanza's models are built on, which Stanza loads from the Hub cache
         en = [
@@ -275,6 +292,11 @@
           mkdir $out
           skolia-build-lexicon pl ${input.pl."kaikki.org-dictionary-Polish.jsonl"} ${migrations} \
             $out/pl.sqlite --commons ${input.pl."commons-recordings-pl.txt"} --data ${walenty}
+        '';
+        ru = pkgs.runCommand "skolia-lexicon-ru" { nativeBuildInputs = [ lexiconEnv ]; } ''
+          mkdir $out
+          skolia-build-lexicon ru ${input.ru."kaikki.org-dictionary-Russian.jsonl"} ${migrations} \
+            $out/ru.sqlite
         '';
         zh = pkgs.runCommand "skolia-lexicon-zh" { nativeBuildInputs = [ lexiconEnv ]; } ''
           mkdir $out data

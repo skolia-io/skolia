@@ -174,6 +174,7 @@ export interface Sense {
   tags: string[];
   when?: Feats[];
   examples?: Example[];
+  canonical?: string;
 }
 
 export interface AspectPartner {
@@ -201,7 +202,7 @@ export interface VariantOf {
 
 export type Relation = AspectPartner | DerivedFrom | VariantOf;
 
-export type FormRow = [string, number[]];
+export type FormRow = [string, number[]] | [string, number[], string];
 
 export interface EntryParadigm {
   homonym: string;
@@ -472,6 +473,7 @@ export interface Recording {
 export interface Entry {
   lemma_id: string;
   lemma: string;
+  canonical?: string;
   upos: Upos;
   grammar: Feats;
   senses: Sense[];
@@ -485,6 +487,7 @@ export interface Entry {
 export interface StoredEntry {
   lemma_id: string;
   lemma: string;
+  canonical?: string;
   upos: Upos;
   grammar: Feats;
   senses: Sense[];

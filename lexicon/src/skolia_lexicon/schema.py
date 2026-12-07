@@ -1,5 +1,7 @@
 """Shape of the lexicon entries served by the Worker."""
 
+# ruff: noqa: RUF001 (Cyrillic letters that look like Latin ones)
+
 from typing import Literal, NotRequired, TypedDict
 
 from skolia.pl.walenty.model import Schema
@@ -19,6 +21,9 @@ class Sense(TypedDict):
     """The sense applies to a token whose feats include any one of these, e.g. the dog
     sense of pies has [{"Gender": "Masc", "Animacy": "Nhum"}]. Absent: always applies."""
     examples: NotRequired[list[Example]]
+    canonical: NotRequired[str]
+    """The sense's word as a dictionary writes it, when the entry holds several words and
+    this one isn't written as StoredEntry.canonical (or, without one, as the lemma)."""
 
 
 type Derivation = Literal[
@@ -69,6 +74,12 @@ type RelationKind = Literal["aspect-partner", "derived-from", "variant-of"]
 
 class Form(TypedDict):
     form: str
+    """As it's printed."""
+    marked: NotRequired[str]
+    """Russian only: as a dictionary writes it, with a combining acute accent (U+0301)
+    after the stressed vowel: го́рода. Absent when that's the form itself: a word of one
+    syllable, a word with ё and no accent, which is stressed on the ё, and when the source
+    doesn't say."""
     xpos: str
     feats: Feats
 
@@ -80,10 +91,12 @@ class Paradigm(TypedDict):
     forms: list[Form]
 
 
-type FormRow = tuple[str, list[int]]
+type FormRow = tuple[str, list[int]] | tuple[str, list[int], str]
 """A form and every feature set it has, as feature set IDs:
 ["psa", [3, 7]] is psa as genitive and as accusative. Listing each (form, feats) pair in
-full made verb paradigms ~9x bigger: a participle declines for gender, number and case."""
+full made verb paradigms ~9x bigger: a participle declines for gender, number and case.
+A form a dictionary writes with marks (Form.marked) has that third, ["города", [3],
+"го́рода"] and ["города", [9, 12], "города́"]: one spelling stressed two ways is two rows."""
 
 
 class EntryParadigm(TypedDict):
@@ -100,7 +113,8 @@ type Accent = Literal["UK", "US"]
 class Pronunciation(TypedDict):
     ipa: str
     """In the International Phonetic Alphabet, phonemic: /ˈpjɛs/. Chinese's is Sinological
-    IPA, with tone letters as numbers: /ɕy̯ɛ³⁵ ɕi³⁵/."""
+    IPA, with tone letters as numbers: /ɕy̯ɛ³⁵ ɕi³⁵/. Russian's is phonetic, the only kind
+    Wiktionary gives it: [sɐˈbakə]."""
     accents: NotRequired[list[Accent]]
     """Absent when Wiktionary gives it for every accent (all of Polish's)."""
     pinyin: NotRequired[list[str]]
@@ -125,6 +139,12 @@ class StoredEntry(TypedDict):
 
     lemma_id: str
     lemma: str
+    """As the analyser gives it and lemma_id has it (skolia.lemma.lemma_key)."""
+    canonical: NotRequired[str]
+    """How a dictionary writes the lemma, when not as lemma does: Russian's with its ё and
+    its stress marked as Form.marked is (lemma ученый: учёный; собака: соба́ка). When the
+    lemma stands for several words (замок: за́мок, a castle, and замо́к, a lock), the first
+    one's, and the others' senses have their own (Sense.canonical)."""
     upos: Upos
     grammar: Feats
     """What every form of the word has, from its paradigm and Wiktionary's tags: a verb's

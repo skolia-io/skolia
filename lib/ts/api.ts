@@ -27,7 +27,7 @@ export const MAX_ANNOTATIONS = 2000;
  * annotation at most. */
 export const ANNOTATION_BATCH = 200;
 
-export const LANGS = ["en", "fr", "pl", "zh"] as const;
+export const LANGS = ["en", "fr", "pl", "ru", "zh"] as const;
 export type Lang = (typeof LANGS)[number];
 
 export function isLang(value: unknown): value is Lang {
@@ -47,6 +47,7 @@ export const LANGUAGE_INFO: Record<Lang, LanguageInfo> = {
   en: { name: "English", endonym: "English", flag: "🇬🇧" },
   fr: { name: "French", endonym: "Français", flag: "🇫🇷" },
   pl: { name: "Polish", endonym: "Polski", flag: "🇵🇱" },
+  ru: { name: "Russian", endonym: "Русский", flag: "🇷🇺" },
   zh: { name: "Chinese", endonym: "中文", flag: "🇨🇳" },
 };
 

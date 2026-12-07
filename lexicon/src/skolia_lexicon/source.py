@@ -21,6 +21,8 @@ class Converted:
     relations: list[Relation] = field(default_factory=lambda: list[Relation]())
     paradigms: list[Paradigm] = field(default_factory=lambda: list[Paradigm]())
     """Forms from Wiktionary; empty for a language that generates them (LexiconSource.paradigms)."""
+    canonical: str | None = None
+    """How a dictionary writes the word, when not as lemma (StoredEntry.canonical)."""
 
 
 @dataclass

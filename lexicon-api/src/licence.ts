@@ -1,5 +1,5 @@
 // What the lexicon is licensed under and who to credit, in every response. Its senses,
-// relations and pronunciations (and English and French forms) are Wiktionary's, through
+// relations and pronunciations (and English, French and Russian forms) are Wiktionary's, through
 // kaikki.org's extracts, under CC BY-SA 4.0, so the lexicon is too: share-alike carries
 // over to what's made from it. Polish forms are Morfeusz 2's, generated from SGJP under
 // BSD 2-clause. Polish entries also carry Walenty valency frames and may link to
@@ -36,7 +36,7 @@ export const LICENSE: License = {
 export const LICENSE_LINK = `<${LICENSE.url}>; rel="license"`;
 
 /** Each language's section heading on English Wiktionary, which kaikki.org extracts. */
-const WIKTIONARY_SECTION: Record<Lang, string> = { en: "English", fr: "French", pl: "Polish", zh: "Chinese" };
+const WIKTIONARY_SECTION: Record<Lang, string> = { en: "English", fr: "French", pl: "Polish", ru: "Russian", zh: "Chinese" };
 
 const WIKTIONARY = {
   author: "Wiktionary contributors",
@@ -63,6 +63,7 @@ const PROVIDES: Record<Lang, { readonly wiktionary: string; readonly others: rea
       },
     ],
   },
+  ru: { wiktionary: "senses, relations, pronunciations and forms", others: [] },
   zh: {
     wiktionary: "senses and pronunciations",
     others: [

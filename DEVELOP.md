@@ -224,6 +224,7 @@ CC-CEDICT as `cedict_ts.u8` (from MDBG's `cedict_1_0_ts_utf-8_mdbg.zip`) and Uni
 uv run skolia-build-lexicon pl ../data/kaikki/kaikki.org-dictionary-Polish.jsonl ../lexicon-api/migrations ../data/lexicon/pl.sqlite --commons ../data/inputs/commons-recordings-pl.txt --data ../data/lexicon
 uv run skolia-build-lexicon en ../data/kaikki/kaikki.org-dictionary-English.jsonl ../lexicon-api/migrations ../data/lexicon/en.sqlite
 uv run skolia-build-lexicon fr ../data/kaikki/kaikki.org-dictionary-French.jsonl ../lexicon-api/migrations ../data/lexicon/fr.sqlite
+uv run skolia-build-lexicon ru ../data/kaikki/kaikki.org-dictionary-Russian.jsonl ../lexicon-api/migrations ../data/lexicon/ru.sqlite
 uv run skolia-build-lexicon zh ../data/kaikki/kaikki.org-dictionary-Chinese.jsonl ../lexicon-api/migrations ../data/lexicon/zh.sqlite --data ../data/lexicon
 ```
 

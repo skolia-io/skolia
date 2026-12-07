@@ -8,10 +8,10 @@ from skolia.pl.valency import VALENCY_FILE, Valency
 
 from ..entry import Frames, no_frames
 from ..source import LexiconSource
-from . import en, fr, pl, zh
+from . import en, fr, pl, ru, zh
 
-type Lang = Literal["en", "fr", "pl", "zh"]
-LANGS: tuple[Lang, ...] = ("en", "fr", "pl", "zh")
+type Lang = Literal["en", "fr", "pl", "ru", "zh"]
+LANGS: tuple[Lang, ...] = ("en", "fr", "pl", "ru", "zh")
 
 
 class MissingData(Exception):
@@ -28,6 +28,8 @@ def source(lang: Lang, data: Path | None = None) -> LexiconSource:
             return fr.Source()
         case "pl":
             return pl.Source()
+        case "ru":
+            return ru.Source()
         case "zh":
             if data is None:
                 raise MissingData(
@@ -42,7 +44,7 @@ def frames(lang: Lang, data: Path | None) -> Frames:
     """With data, the language's data directory, its valency lexicon's frames (Polish:
     Walenty's, VALENCY_FILE); the other languages have none."""
     match lang:
-        case "en" | "fr" | "zh":
+        case "en" | "fr" | "ru" | "zh":
             return no_frames
         case "pl":
             return Valency.load(data / VALENCY_FILE).frames if data is not None else no_frames

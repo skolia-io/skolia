@@ -191,6 +191,7 @@
           "en",
           "fr",
           "pl",
+          "ru",
           "zh"
         ]
       },
@@ -383,6 +384,9 @@
             "type": "string"
           },
           "lemma": {
+            "type": "string"
+          },
+          "canonical": {
             "type": "string"
           },
           "upos": {
@@ -869,6 +873,9 @@
             "items": {
               "$ref": "#/components/schemas/Example"
             }
+          },
+          "canonical": {
+            "type": "string"
           }
         },
         "required": [
@@ -1021,23 +1028,49 @@
         "additionalProperties": false
       },
       "FormRow": {
-        "type": "array",
-        "prefixItems": [
+        "anyOf": [
           {
-            "type": "string"
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
           },
           {
             "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            }
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3
           }
-        ],
-        "items": false,
-        "minItems": 2,
-        "maxItems": 2
+        ]
       },
       "Schema": {
         "type": "object",
@@ -2396,7 +2429,7 @@
       },
       "LemmaId": {
         "type": "string",
-        "pattern": "^(en|fr|pl|zh):[\\s\\S]{1,100}:(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$",
+        "pattern": "^(en|fr|pl|ru|zh):[\\s\\S]{1,100}:(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$",
         "description": "{lang}:{lemma}:{upos}, pl:pies:NOUN"
       },
       "DocumentId": {

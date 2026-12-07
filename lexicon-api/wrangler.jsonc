@@ -44,6 +44,11 @@
           "migrations_dir": "migrations"
         },
         {
+          "binding": "LEXICON_RU",
+          "database_name": "skolia-lexicon-ru-local",
+          "migrations_dir": "migrations"
+        },
+        {
           "binding": "LEXICON_ZH",
           "database_name": "skolia-lexicon-zh-local",
           "migrations_dir": "migrations"

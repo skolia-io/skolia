@@ -12,6 +12,7 @@ const TEXTS: Record<Lang, string> = {
   en: "I'm looking for the dog that ran away last night.",
   fr: "Je cherche le chien qui s'est enfui hier soir.",
   pl: "Szukam psa, który uciekł wczoraj wieczorem.",
+  ru: "Я ищу собаку, которая убежала вчера вечером.",
   zh: "我在找昨天晚上跑掉的狗。",
 };
 
