@@ -14,6 +14,7 @@
     type User,
   } from "@skolia/shared/api";
   import { LANGUAGES, langTag } from "@skolia/shared/lang";
+  import { written } from "@skolia/shared/lexicon";
   import { formatCaseReason } from "../lib/case-explanations.ts";
   import type { Entry, Sense } from "@skolia/shared/schema";
   import { formTables, lemmaTables, type Table } from "@skolia/shared/paradigm";
@@ -167,7 +168,8 @@
   }
 
   function lemmaOf(c: DueCard): string {
-    return entryOf(c)?.lemma ?? parseLemmaId(firstWord(c)).lemma;
+    const entry = entryOf(c);
+    return entry ? written(entry) : parseLemmaId(firstWord(c)).lemma;
   }
 
   function onkeydown(event: KeyboardEvent): void {

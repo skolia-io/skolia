@@ -50,7 +50,23 @@ const dictionary = JSON.parse(fixture("lalka.lexicon.json").toString("utf8")) as
   recordings: Record<string, Recording[]>;
 };
 const chineseDictionary = JSON.parse(fixture("xiaoming.lexicon.json").toString("utf8")) as { entries: Record<string, Entry> };
-const lexiconEntries: Readonly<Record<string, Entry>> = { ...dictionary.entries, ...chineseDictionary.entries };
+// Its feature sets are numbered from 0, as the Polish fixture's are: here they follow those
+const russianDictionary = JSON.parse(fixture("anna.lexicon.json").toString("utf8")) as { entries: Record<string, Entry>; feats: Feats[] };
+const russianEntries = Object.fromEntries(
+  Object.entries(russianDictionary.entries).map(([id, found]) => [
+    id,
+    {
+      ...found,
+      paradigms: found.paradigms.map((paradigm) => ({
+        ...paradigm,
+        forms: paradigm.forms.map(
+          ([form, ids, ...marked]) => [form, ids.map((i) => i + dictionary.feats.length), ...marked] as (typeof paradigm.forms)[number],
+        ),
+      })),
+    },
+  ]),
+);
+const lexiconEntries: Readonly<Record<string, Entry>> = { ...dictionary.entries, ...chineseDictionary.entries, ...russianEntries };
 const analysis = JSON.parse(fixture("lalka.analysis.json").toString("utf8")) as Blob;
 const text = fixture("lalka.txt").toString("utf8");
 
@@ -176,6 +192,17 @@ const XIAOMING_DOCUMENT = stored(4, {
 });
 export const XIAOMING = XIAOMING_DOCUMENT.id;
 const XIAOMING_ANALYSIS = analysisKey(XIAOMING, "s2-zh1");
+const ANNA_DOCUMENT = stored(5, {
+  title: "Анна и собака",
+  lang: "ru",
+  licence: "cc0",
+  author: null,
+  source: null,
+  words: 21,
+  tags: { level: "A1" },
+});
+export const ANNA = ANNA_DOCUMENT.id;
+const ANNA_ANALYSIS = analysisKey(ANNA, "s2-ru1");
 
 /** The levels migration 0008 makes. */
 const LEVELS = (
@@ -192,7 +219,7 @@ const LEVELS = (
 ).map(([value, description]) => ({ kind: "level", value, description }));
 
 /** Explore's list: one of each badge and licence the listing shows. */
-const documents: readonly StoredDocument[] = [lalka, PETIT_PRINCE, NOTATKI, PETER_RABBIT, XIAOMING_DOCUMENT];
+const documents: readonly StoredDocument[] = [lalka, PETIT_PRINCE, NOTATKI, PETER_RABBIT, XIAOMING_DOCUMENT, ANNA_DOCUMENT];
 
 const statuses: readonly (readonly [DocumentIdType, Status])[] = [
   [
@@ -217,6 +244,7 @@ const statuses: readonly (readonly [DocumentIdType, Status])[] = [
   [NOTATKI.id, { state: "queued", updated: "2026-11-09T09:55:00.000Z" }],
   [PETER_RABBIT.id, { state: "failed", updated: "2026-11-08T10:00:00.000Z", error: { kind: "analysis-failed" } }],
   [XIAOMING, { state: "ready", updated: "2026-11-07T10:00:00.000Z", artifacts: { analyzer: "zh/1", analysis: XIAOMING_ANALYSIS } }],
+  [ANNA, { state: "ready", updated: "2026-11-07T10:00:00.000Z", artifacts: { analyzer: "ru/0.1", analysis: ANNA_ANALYSIS } }],
 ];
 
 const JSON_TYPE = "application/json";
@@ -225,6 +253,8 @@ const JSON_TYPE = "application/json";
 const blobs: ReadonlyMap<string, StoredBlob> = new Map([
   [textKey(LALKA), { body: new Uint8Array(fixture("lalka.txt")), contentType: "text/plain; charset=utf-8" }],
   [ANALYSIS, { body: new Uint8Array(brotliCompressSync(fixture("lalka.analysis.json"))), contentType: JSON_TYPE }],
+  [textKey(ANNA), { body: new Uint8Array(fixture("anna.txt")), contentType: "text/plain; charset=utf-8" }],
+  [ANNA_ANALYSIS, { body: new Uint8Array(brotliCompressSync(fixture("anna.analysis.json"))), contentType: JSON_TYPE }],
   [textKey(XIAOMING), { body: new Uint8Array(fixture("xiaoming.txt")), contentType: "text/plain; charset=utf-8" }],
   [XIAOMING_ANALYSIS, { body: new Uint8Array(brotliCompressSync(fixture("xiaoming.analysis.json"))), contentType: JSON_TYPE }],
   ...statuses.map(
@@ -238,7 +268,7 @@ function entry(lemmaId: LemmaIdType): Entry | null {
   return found === undefined ? null : { ...found, recordings: dictionary.recordings[`${found.lemma}:${found.upos}`] ?? [] };
 }
 
-const featureSets = Object.fromEntries(dictionary.feats.map((feats, id) => [String(id), feats]));
+const featureSets = Object.fromEntries([...dictionary.feats, ...russianDictionary.feats].map((feats, id) => [String(id), feats]));
 
 /** The first readings of the Chinese characters of 小明, a name the Chinese fixture's lexicon
  * lacks, so its word sheet shows its characters' readings (lexicon-api/src/readings.ts). */
@@ -479,7 +509,7 @@ function deps(signedIn: boolean, annotations: readonly Annotation[], rubyOverWor
     roles: { of: async () => [], grants: async () => false },
     importRate: { limit: 20, windowSeconds: 3600 },
     lexicon: {
-      entries: async (ids) => ({ entries: ids.flatMap((id) => entry(id) ?? []), featureSets: { pl: featureSets } }),
+      entries: async (ids) => ({ entries: ids.flatMap((id) => entry(id) ?? []), featureSets: { pl: featureSets, ru: featureSets } }),
     },
     documents: {
       // One page: there are only a few

@@ -17,7 +17,7 @@
   import { LANGUAGES, langTag } from "@skolia/shared/lang";
   import type { Piece } from "@skolia/shared/doc";
   import type { LemmaId } from "@skolia/shared/api";
-  import { mainPronunciations, rankSenses, relationLabel } from "@skolia/shared/lexicon";
+  import { mainPronunciations, rankSenses, relationLabel, written } from "@skolia/shared/lexicon";
   import type { EntryBody, FormAudio } from "@skolia/lexicon/app";
   import { LemmaId as LemmaIdSchema } from "@skolia/shared/schemas";
   import { createForgetCards, createLearnAgain, createLearnWord, createUserWords } from "../../lib/words.ts";
@@ -78,6 +78,13 @@
   const sentence = $derived(piece.words[0]?.sentence ?? 0);
   const selectedTokens = $derived(new Set(piece.words.map((w) => w.index)));
   const language = $derived(LANGUAGES[lang]);
+
+  /** The word's dictionary form, to show beside a token that isn't written as it: another
+   * form, or the same without its stress (собака: соба́ка). */
+  function baseOf(entry: EntryBody | undefined, token: Token): string | null {
+    const base = entry ? written(entry) : token.lemma;
+    return base && !sameWord(base, token.text) ? base : null;
+  }
 
   function frameUses(entry: Entry, tokens: Token[], index: number) {
     return lang === "pl" ? polishUses(entry, tokens, index) : [];
@@ -498,8 +505,8 @@
                   >{:else}{part.text}{/if}{/each}{:else}{token.text}{/if}</span
           >
           {@render speakers(word.heard, token.text)}
-          {#if token.lemma && !sameWord(token.lemma, token.text)}
-            <span class="lemma">(<span lang={langTag(lang)}>{word.entry?.lemma ?? token.lemma}</span>)</span>
+          {#if baseOf(word.entry, token)}
+            <span class="lemma">(<span lang={langTag(lang)}>{baseOf(word.entry, token)}</span>)</span>
           {/if}
         </h2>
         {#if known.data && learnable(word)}
@@ -563,7 +570,7 @@
         <Pronunciations
           said={word.said}
           readings={word.readings}
-          lemma={word.entry ? { text: word.entry.lemma, lang, said: word.lemmaSaid } : undefined}
+          lemma={word.entry ? { text: written(word.entry), lang, said: word.lemmaSaid } : undefined}
         />
       {/if}
       {#if index === 0}
@@ -612,6 +619,7 @@
           <ol class="senses">
             {#each allSenses ? word.senses : word.senses.slice(0, SHOWN_SENSES) as { sense, fits }, i (i)}
               <li class={{ other: !fits }}>
+                {#if sense.canonical}<span class="sense-word" lang={langTag(lang)}>{sense.canonical}</span>{/if}
                 {sense.gloss}
                 {#if sense.tags.length > 0}
                   <span class="tags">{sense.tags.join(", ")}</span>
@@ -1099,6 +1107,11 @@
     font-size: 0.75rem;
     color: var(--muted);
     margin-left: 0.3rem;
+  }
+
+  .sense-word {
+    color: var(--muted);
+    margin-right: 0.3rem;
   }
 
   .example {

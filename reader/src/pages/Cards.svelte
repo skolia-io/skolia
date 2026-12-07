@@ -1,5 +1,6 @@
 <script lang="ts">
   import { langTag } from "@skolia/shared/lang";
+  import { written } from "@skolia/shared/lexicon";
   import { createQuery } from "@tanstack/svelte-query";
   import {
     LANGS,
@@ -66,7 +67,8 @@
   }
 
   function lemmaOf(lemmaId: LemmaId, page: CardPage): string {
-    return page.entries.get(lemmaId)?.lemma ?? parseLemmaId(lemmaId).lemma;
+    const entry = page.entries.get(lemmaId);
+    return entry ? written(entry) : parseLemmaId(lemmaId).lemma;
   }
 
   function glossOf(lemmaId: LemmaId, page: CardPage): string | null {
