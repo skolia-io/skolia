@@ -215,6 +215,30 @@ def test_a_reading_without_its_ipa_is_left_out() -> None:
     ]
 
 
+def test_a_reading_keeps_its_ipa_past_readings_that_arent_standard() -> None:
+    sounds = [
+        pinyin("méiyǒu"),
+        pinyin("méiyou", "toneless-final-syllable-variant"),
+        ipa("/meɪ̯³⁵ joʊ̯²¹⁴⁻²¹⁽⁴⁾/"),
+        ipa("/meɪ̯³⁵ joʊ̯³/"),
+    ]
+    assert lexicon_zh.pronunciations(sounds, "没有") == [
+        {"ipa": "/meɪ̯³⁵ joʊ̯²¹⁴⁻²¹⁽⁴⁾/", "pinyin": ["méi", "yǒu"]}
+    ]
+    sounds = [
+        pinyin("guò"),
+        pinyin("guo", "toneless-final-syllable-variant"),
+        ipa("/ku̯ɔ⁵¹/"),
+        ipa("/g̊u̯ɔ/"),
+        pinyin("Guō"),
+        ipa("/ku̯ɔ⁵⁵/"),
+    ]
+    assert lexicon_zh.pronunciations(sounds, "过") == [
+        {"ipa": "/ku̯ɔ⁵¹/", "pinyin": ["guò"]},
+        {"ipa": "/ku̯ɔ⁵⁵/", "pinyin": ["Guō"]},
+    ]
+
+
 def test_a_reading_whose_pinyin_isnt_syllables_is_left_out() -> None:
     sounds = [
         pinyin("kǎlā-OK"),
