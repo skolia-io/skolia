@@ -19,14 +19,23 @@ async function open(
 }
 
 test("explore, signed out", async ({ page }) => {
-  await open(page, "#/", { signedIn: false });
+  await open(page, "#/?lang=pl", { signedIn: false });
   await expect(page.getByText("Lalka")).toBeVisible();
   await expect(page.getByRole("button", { name: "Add Lalka to reading lists" })).toHaveCount(0);
   await expect(page).toHaveScreenshot("explore-signed-out.png", { fullPage: true });
 });
 
-test("explore", async ({ page }) => {
+test("explore, languages", async ({ page }) => {
   await open(page, "#/");
+  await page.getByRole("link", { name: "Polski" }).click();
+  await expect(page.getByText("Lalka")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("link", { name: "Русский" })).toBeVisible();
+  await expect(page).toHaveScreenshot("explore-languages.png");
+});
+
+test("explore", async ({ page }) => {
+  await open(page, "#/?lang=pl");
   await expect(page.getByText("Lalka")).toBeVisible();
   await expect(page).toHaveScreenshot("explore.png", { fullPage: true });
 });
@@ -41,7 +50,7 @@ test("my list", async ({ page }) => {
 });
 
 test("explore, reading list menu", async ({ page }) => {
-  await open(page, "#/");
+  await open(page, "#/?lang=en");
   const trigger = page.getByRole("button", { name: "Add The Tale of Peter Rabbit to reading lists" });
   const menu = page.locator("[popover]:popover-open");
   const toRead = menu.getByRole("checkbox", { name: "To read", exact: true });
@@ -115,11 +124,11 @@ test("reading lists, detail and management", async ({ page }) => {
 });
 
 test("explore, tag filter", async ({ page }) => {
-  await open(page, "#/");
+  await open(page, "#/?lang=pl");
   await page.getByLabel("Tags").click();
   await page.getByLabel("level · B1").check();
   await page.getByLabel("level · C1").check();
-  await expect(page.getByText("2 texts")).toBeVisible();
+  await expect(page.getByText("1 text", { exact: true })).toBeVisible();
   await expect(page).toHaveScreenshot("explore-tag-filter.png");
 });
 
@@ -127,7 +136,7 @@ test("explore, tag menu fits on a narrow phone", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Uses a narrow touch viewport");
   const width = 360;
   await page.setViewportSize({ width, height: 700 });
-  await open(page, "#/");
+  await open(page, "#/?lang=pl");
   await page.getByLabel("Tags").tap();
   const menu = page.locator(".tag-filter .menu");
   await expect(menu).toBeVisible();
@@ -135,7 +144,7 @@ test("explore, tag menu fits on a narrow phone", async ({ page, isMobile }) => {
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
   await expect(page).toHaveScreenshot("explore-tag-menu-narrow-phone.png");
-  await menu.getByLabel("level · B1").check();
+  await menu.getByLabel("level · C1").check();
   await expect(page.getByText("1 text", { exact: true })).toBeVisible();
 });
 
