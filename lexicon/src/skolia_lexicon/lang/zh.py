@@ -439,7 +439,8 @@ def _sense(kaikki_sense: KaikkiSense) -> Sense | None:
 
 def pronunciations(sounds: Iterable[KaikkiSound], word: str) -> list[Pronunciation]:
     """Each standard mainland reading once: its pinyin's syllables, and the Sinological IPA
-    Wiktionary gives after it, past the other romanisations, with the same tags. A reading
+    Wiktionary gives after it, past the other romanisations and the readings that aren't
+    standard (méiyou, toneless, between méiyǒu and its IPA), with the same tags. A reading
     without IPA is left out, and one whose pinyin isn't syllables (3D, B-chāo)."""
     characters = syllables.han_characters(word)
     found: list[Pronunciation] = []
@@ -447,8 +448,8 @@ def pronunciations(sounds: Iterable[KaikkiSound], word: str) -> list[Pronunciati
     for sound in sounds:
         tags = sound.get("tags", [])
         if PINYIN in tags:
-            text = _pinyin(sound)
-            reading = (text, sound) if text is not None else None
+            if (text := _pinyin(sound)) is not None:
+                reading = (text, sound)
         elif IPA in tags and reading is not None:
             text, pinyin = reading
             if (transcription := sound.get("ipa")) and _same_reading(pinyin, sound):
