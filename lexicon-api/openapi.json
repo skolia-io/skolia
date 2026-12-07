@@ -225,8 +225,14 @@
           "Hyph": {
             "$ref": "#/components/schemas/Yes"
           },
+          "InflClass": {
+            "$ref": "#/components/schemas/InflClass"
+          },
           "Mood": {
             "$ref": "#/components/schemas/Mood"
+          },
+          "NameType": {
+            "$ref": "#/components/schemas/NameType"
           },
           "NumForm": {
             "$ref": "#/components/schemas/NumForm"
@@ -309,7 +315,7 @@
       },
       "Animacy": {
         "type": "string",
-        "enum": ["Hum", "Nhum", "Inan"]
+        "enum": ["Hum", "Nhum", "Inan", "Anim"]
       },
       "Aspect": {
         "type": "string",
@@ -317,7 +323,7 @@
       },
       "Case": {
         "type": "string",
-        "enum": ["Nom", "Gen", "Dat", "Acc", "Ins", "Loc", "Voc"]
+        "enum": ["Nom", "Gen", "Dat", "Acc", "Ins", "Loc", "Voc", "Par"]
       },
       "ConjType": {
         "type": "string",
@@ -338,9 +344,17 @@
         "type": "string",
         "enum": ["Masc", "Fem", "Neut"]
       },
+      "InflClass": {
+        "type": "string",
+        "enum": ["Ind"]
+      },
       "Mood": {
         "type": "string",
         "enum": ["Ind", "Imp", "Sub", "Cnd"]
+      },
+      "NameType": {
+        "type": "string",
+        "enum": ["Geo", "Prs", "Giv", "Pat", "Sur", "Zoo", "Com", "Pro", "Oth"]
       },
       "NumForm": {
         "type": "string",
@@ -376,7 +390,7 @@
       },
       "PronType": {
         "type": "string",
-        "enum": ["Prs", "Dem", "Rel", "Int", "Ind", "Tot", "Neg", "Art", "Emp", "Rcp", "Exc"]
+        "enum": ["Prs", "Dem", "Rel", "Int", "Ind", "Tot", "Neg", "Art", "Emp", "Rcp", "Exc", "Int,Rel"]
       },
       "PunctSide": {
         "type": "string",
@@ -408,7 +422,7 @@
       },
       "Voice": {
         "type": "string",
-        "enum": ["Act", "Pass", "Cau"]
+        "enum": ["Act", "Pass", "Cau", "Mid"]
       },
       "Sense": {
         "type": "object",

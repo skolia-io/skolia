@@ -126,3 +126,45 @@ Stanza default_accurate is the analyser: ahead of every model on GSDSimp and PUD
 - default_accurate wasn't run on Beginner.
 - Memory, macOS arm64 (not the image), one process per run, on the first 20,000 characters of the GSDSimp test text (11,850 words, 495 sentences): default_accurate loads at 2.6 GiB and peaks at 9.9 GiB with Stanza's batches, since the tagger takes up to 5000 words at once whatever its batch size. Capping the tagger and the parser at 1000 words gives 4.7 GiB, at 500 words 3.5 GiB, in 38 s; the output is byte for byte the same in every run. The Chinese parser uses 500. default peaks at 5.6 GiB uncapped and 1.9 GiB at 1000, in 8 s.
 - Not tried: Trankit (2021, installs only with old torch and transformers pinned; trained on GSDSimp like Stanza) and HanLP's multilingual UD model (1.16 GB, its server sends about 140 KB/s).
+
+## Russian
+
+Through the Russian plugin with `scripts/eval_ud.py`, on the raw text of each UD Russian test set (master as of 2026-12-07): SynTagRus (8800 sentences; every model's training treebank), Taiga (1217; social media and poetry), GSD (601; Wikipedia), PUD (1000; news and Wikipedia) and Poetry (728). No candidate readings, so no snapping. F1, %.
+
+| Model | Test set | Words | UPOS | UFeats | AllTags | Lemmas | UAS | LAS | Parse time |
+|---|---|---|---|---|---|---|---|---|---|
+| combo (default) | SynTagRus | 99.73 | 98.89 | 97.50 | 97.28 | 98.44 | 94.99 | 93.69 | 282 s |
+| | Taiga | 96.46 | 93.19 | 89.90 | 88.82 | 91.06 | 85.65 | 82.10 | 36 s |
+| | GSD | 92.20 | 89.21 | 76.80 | | 88.18 | 84.87 | 81.25 | 29 s |
+| | PUD | 99.64 | 97.50 | 89.62 | | 94.62 | 93.74 | 89.41 | 42 s |
+| | Poetry | 96.64 | 94.24 | 89.46 | 88.85 | 90.60 | 81.57 | 78.39 | 25 s |
+| stanza-accurate | SynTagRus | 99.74 | 98.36 | 96.59 | 96.22 | 97.98 | 94.58 | 93.12 | 274 s |
+| | Taiga | 95.72 | 92.27 | 88.08 | 87.35 | 90.31 | 84.43 | 80.97 | 44 s |
+| | GSD | 92.83 | 89.98 | 77.27 | | 88.62 | 84.81 | 81.44 | 47 s |
+| | PUD | 99.64 | 97.55 | 89.41 | | 94.95 | 93.88 | 89.55 | 36 s |
+| | Poetry | 95.48 | 92.56 | 86.76 | 86.05 | 89.34 | 80.14 | 76.45 | 29 s |
+| stanza | SynTagRus | 99.74 | 98.14 | 95.61 | 95.20 | 97.76 | 92.97 | 91.18 | 119 s |
+| | Taiga | 95.48 | 91.65 | 86.39 | 85.51 | 89.94 | 81.94 | 78.06 | 16 s |
+| | GSD | 91.43 | 88.54 | 75.46 | | 87.16 | 81.46 | 78.04 | 14 s |
+| | PUD | 99.49 | 97.25 | 88.58 | | 94.59 | 92.67 | 88.19 | 17 s |
+| | Poetry | 95.17 | 91.13 | 83.17 | 82.54 | 88.48 | 78.10 | 73.60 | 10 s |
+
+AllTags is left out for GSD and PUD, whose XPOS column the models don't fill.
+
+Not integrated, scored on the same texts by their own pipelines, SynTagRus test unless a set is named:
+
+| Model | Words | UPOS | UFeats | Lemmas | UAS | LAS | Why not |
+|---|---|---|---|---|---|---|---|
+| UDPipe 2 (`russian-syntagrus-ud-2.17-251125`, LINDAT API) | 99.68 | 98.74 | 97.34 | 98.54 | 94.28 | 92.82 | behind combo but for lemmas; tried via the public web service only |
+| Trankit 1.1.2 (`russian`, XLM-R large), first 2000 sentences | 99.65 | 96.67 | 82.60 | 96.94 | 93.57 | 89.11 | models of 2021 with older features; installs only with torch 2.0 |
+| DeepPavlov 1.7.0 (`ru_syntagrus_joint_parsing`, razdel's tokens) | 98.74 | 95.32 | 82.48 | 85.01 | 91.61 | 86.98 | trained on UD 2.3; lemmas from spaCy, lowercased |
+| Natasha 1.6.0 (Slovnet 0.6.0, pymorphy3 2.0.6) | 98.73 | 93.85 | 78.90 | 92.29 | 79.40 | 75.61 | older features; its heads needn't form a tree, repaired to score |
+| spaCy 3.8.18 (`ru_core_news_lg`) | 98.38 | 93.15 | 76.69 | 87.54 | 85.11 | 81.37 | its own feature names (`Person=Third`); lemmas lowercased |
+
+combo is the analyser. Against stanza-accurate on SynTagRus it's ahead on every column but words: UFeats error 3.4% → 2.5%, lemma error 2.0% → 1.6%, LAS error 6.9% → 6.3%, in the same time. It's ahead on Taiga and Poetry too; on GSD and PUD the two are within half a point on features, lemmas and LAS, stanza-accurate ahead on most.
+
+- combo and UDPipe are trained on SynTagRus as of UD 2.17 and Stanza's models on an earlier release, and the gold is master, so part of combo's lead may be the annotation's version: Stanza's models give `obl:pronmod` where 2.17 and master have `nmod:pronmod`, and never `nmod:float`.
+- The other four sets are out of domain and each annotated a little differently, so their gaps to SynTagRus are partly the treebanks'. Unchecked how much. GSD's raw text has HTML entities (`&#39;`), and every model's words score 91 to 95 there. PUD has no `NameType`, which combo and UDPipe give.
+- UDPipe's lemmas are ahead of combo's on all five sets (Taiga 92.26, GSD 90.20, PUD 94.86, Poetry 92.61). With case and ё folded on both sides, SynTagRus lemmas are 98.68 for UDPipe and 98.53 for combo.
+- The features of Trankit, DeepPavlov, Natasha and spaCy follow older or other conventions (no `PronType` or `Poss`), so their UFeats aren't comparable.
+- Memory, macOS arm64 (not the image), one process per run, on the first 20,000 characters of SynTagRus's and GSD's test texts (3,127 and 3,375 words): combo peaks at 4.3 GiB on both, as on the whole sets (it takes 8 sentences at a time). stanza-accurate peaks at 4.6 and 7.6 GiB with Stanza's batches; in batches of 1000 words it's 2.3 and 2.7 GiB, in batches of 500, 1.8 and 2.1 GiB, with the output byte for byte the same in every run, so the Stanza parsers use 1000. stanza peaks at 3.5 GiB uncapped and 1.6 GiB at 1000 on SynTagRus's.
