@@ -205,6 +205,15 @@
             pretrain/fasttext157.pt forward_charlm/gigaword.pt backward_charlm/gigaword.pt
         '';
       };
+      # pkuseg's Chinese word segmenter (the zh plugin's PKUSEG_MODEL), unpacked where the
+      # plugin looks under PKUSEG_HOME; the URL spacy-pkuseg downloads it from
+      pkusegHome = pkgs.linkFarm "pkuseg-home" {
+        spacy_ontonotes = pkgs.fetchzip {
+          url = "https://github.com/explosion/spacy-pkuseg/releases/download/v0.0.26/spacy_ontonotes.zip";
+          hash = "sha256-VGyjKGmnZ+KRId/O87S4pOB/qt5c8PcuIe/gkdxCWB4=";
+          stripRoot = false;
+        };
+      };
       # Stanza's name for a language, where it differs (the plugin's STANZA_LANG)
       stanzaLang = lang: { zh = "zh-hans"; }.${lang} or lang;
       stanzaResources =
@@ -301,7 +310,8 @@
         // lib.optionalAttrs (lang == "pl") { SKOLIA_DATA = "${walenty}"; }
         // lib.optionalAttrs (stanzaModels ? ${lang}) {
           STANZA_RESOURCES_DIR = "${stanzaResources lang}";
-        };
+        }
+        // lib.optionalAttrs (lang == "zh") { PKUSEG_HOME = "${pkusegHome}"; };
 
       # One layer per model (Cloudflare's registry times out committing a 3 GB layer),
       # PyTorch, the other dependencies; the code and the rest on top
@@ -323,7 +333,9 @@
           name = "skolia-ingest-${lang}";
           layers =
             map (m: n2c.nix2container.buildLayer { deps = [ m ]; }) (
-              hfModels.${lang} ++ lib.optional (stanzaModels ? ${lang}) stanzaModels.${lang}
+              hfModels.${lang}
+              ++ lib.optional (stanzaModels ? ${lang}) stanzaModels.${lang}
+              ++ lib.optional (lang == "zh") pkusegHome
             )
             ++ [
               torchLayer
