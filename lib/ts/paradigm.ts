@@ -21,7 +21,11 @@ export interface Table {
 }
 
 export interface Form {
+  /** As printed, which a token is matched against. */
   text: string;
+  /** As a dictionary writes it, when it marks more than print does: Russian's stress
+   * (го́рода). The tables show it. */
+  marked?: string;
   feats: Feats;
 }
 
@@ -89,16 +93,16 @@ function isTokenForm(forms: Form[], token: Shown): (f: Form) => boolean {
   return (f) => foldText(f.text) === text && featsMatch(f.feats, feats);
 }
 
-function foldText(text: string): string {
+export function foldText(text: string): string {
   return text.toLowerCase().replaceAll("’", "'").replaceAll("ё", "е");
 }
 
 function chooseParadigm(featsOf: FeatsOf, entry: Pick<Entry, "paradigms">, token: Shown): Form[] {
   const expanded = entry.paradigms.map((p) =>
-    p.forms.flatMap(([text, ids]) =>
+    p.forms.flatMap(([text, ids, marked]) =>
       ids.flatMap((id) => {
         const feats = featsOf(id);
-        return feats ? [{ text, feats }] : [];
+        return feats ? [marked === undefined ? { text, feats } : { text, marked, feats }] : [];
       }),
     ),
   );
@@ -160,9 +164,7 @@ export class Builder {
       cells.set(row, byColumn);
       const cell = byColumn.get(column) ?? [];
       byColumn.set(column, cell);
-      const existing = cell.find((c) => c.text === form.text);
-      if (existing) existing.current ||= this.isCurrent(form);
-      else cell.push({ text: form.text, current: this.isCurrent(form) });
+      this.add(cell, form);
     }
     const rows = rowOrder.filter(([key]) => cells.has(key));
     const present = new Set([...cells.values()].flatMap((byColumn) => [...byColumn.keys()]));
@@ -181,12 +183,16 @@ export class Builder {
   list(title: string, forms: Form[]): Table | null {
     if (forms.length === 0) return null;
     const cell: FormCell[] = [];
-    for (const form of forms) {
-      const existing = cell.find((c) => c.text === form.text);
-      if (existing) existing.current ||= this.isCurrent(form);
-      else cell.push({ text: form.text, current: this.isCurrent(form) });
-    }
+    for (const form of forms) this.add(cell, form);
     return { title, columns: [""], rows: [{ label: "", cells: [cell] }] };
+  }
+
+  /** The form in the cell once, as it's shown: го́рода and города́ are two. */
+  private add(cell: FormCell[], form: Form): void {
+    const text = form.marked ?? form.text;
+    const existing = cell.find((c) => c.text === text);
+    if (existing) existing.current ||= this.isCurrent(form);
+    else cell.push({ text, current: this.isCurrent(form) });
   }
 
   private mergeColumns(title: string, columns: string[], rowLabels: string[], grid: FormCell[][][]): Table {

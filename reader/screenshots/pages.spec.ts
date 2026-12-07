@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Annotation } from "@skolia/shared/api";
-import { LALKA, XIAOMING, serve, shortAudio } from "./api.ts";
+import { ANNA, LALKA, XIAOMING, serve, shortAudio } from "./api.ts";
 
 /** Opens the page at hash and checks none of the API requests it made failed. */
 async function open(
@@ -408,3 +408,20 @@ test("word sheet, Chinese", async ({ page }) => {
   await expect(sheet.getByText("measure word with")).toBeVisible();
   await expect(page).toHaveScreenshot("word-sheet-chinese.png");
 });
+
+for (const [name, word, table, form] of [
+  ["a noun", "1.4", "Declension", "го́роде"],
+  ["an adjective", "1.3", "Declension", "ста́ром"],
+  ["a verb", "2.2", "Past", "чита́ла"],
+  ["a participle", "2.6", "Past passive participle", "напи́санную"],
+] as const) {
+  test(`word sheet, Russian, ${name}`, async ({ page }) => {
+    await open(page, `#/doc/${ANNA}?w=${word}`);
+    const sheet = page.getByRole("complementary", { name: "Word details" });
+    await sheet.locator("summary", { hasText: new RegExp(`^${table}$`, "iu") }).click();
+    const current = sheet.locator(".current", { hasText: form }).first();
+    await current.scrollIntoViewIfNeeded();
+    await expect(current).toBeVisible();
+    await expect(page).toHaveScreenshot(`word-sheet-russian-${name.split(" ")[1]}.png`);
+  });
+}

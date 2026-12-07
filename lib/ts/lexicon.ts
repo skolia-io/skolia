@@ -23,6 +23,12 @@ export function pinyinText(syllables: readonly string[]): string {
   return syllables.map((syllable, i) => (i > 0 && /^[aoe]/iu.test(syllable.normalize("NFD")) ? `'${syllable}` : syllable)).join("");
 }
 
+/** The entry's word as a dictionary writes it: Russian's with ё and its stress marked
+ * (соба́ка), which its lemma leaves out. */
+export function written(entry: { lemma: string; canonical?: string }): string {
+  return entry.canonical ?? entry.lemma;
+}
+
 /** Every feature the token has (bar contextual ones) has the same value in feats. */
 export function featsMatch(feats: Feats, token: Feats): boolean {
   return Object.entries(token).every(([key, value]) => CONTEXTUAL.has(key) || (feats as Record<string, string>)[key] === value);
