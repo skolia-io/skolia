@@ -2,9 +2,9 @@
 // (LexiconService, src/main.ts). infra/load-lexicon.py config <env> replaces each "${…}",
 // quotes and all, with a JSON value and writes wrangler.<env>.jsonc, which just
 // deploy-lexicon deploys; local's is wrangler.jsonc, committed, for wrangler dev and the
-// tests. Each language's database is a build's, loaded once by infra/load-lexicon.py and
-// never written again: a new build is a new database, and deploying the config that binds
-// it is the switch.
+// tests. d1_databases is each language's database (languages.json), bound as LEXICON_{LANG}:
+// a build's, loaded once by infra/load-lexicon.py and never written again, so a new build is
+// a new database, and deploying the config that binds it is the switch.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "skolia-lexicon",
@@ -26,12 +26,7 @@
     "${environment}": {
       "name": "${name}",
       "routes": "${routes}",
-      "d1_databases": [
-        { "binding": "LEXICON_EN", "database_name": "${LEXICON_EN}", "migrations_dir": "migrations" },
-        { "binding": "LEXICON_FR", "database_name": "${LEXICON_FR}", "migrations_dir": "migrations" },
-        { "binding": "LEXICON_PL", "database_name": "${LEXICON_PL}", "migrations_dir": "migrations" },
-        { "binding": "LEXICON_ZH", "database_name": "${LEXICON_ZH}", "migrations_dir": "migrations" }
-      ]
+      "d1_databases": "${d1_databases}"
     }
   }
 }

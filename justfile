@@ -4,8 +4,8 @@
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-# Each has its own lexicon database, LEXICON_{LANG} in lexicon-api/wrangler.template.jsonc (lib/ts/api.ts LANGS)
-langs := "en fr pl zh"
+# The languages (languages.json). Each has its own lexicon database, bound as LEXICON_{LANG} (infra/load-lexicon.py config)
+langs := `jq -r 'keys | join(" ")' languages.json`
 
 _default:
     @just --list

@@ -58,7 +58,7 @@ log = logging.getLogger("load-lexicon")
 TEMPLATE = LEXICON / "wrangler.template.jsonc"
 # Where just dev-api's wrangler dev keeps its local state, every Worker's
 DEV_STATE = ROOT / "api" / ".wrangler" / "state"
-LANGS = ("en", "fr", "pl", "zh")
+LANGS: tuple[str, ...] = tuple(json.loads((ROOT / "languages.json").read_text()))
 # infra/variables.tf's location
 LOCATION = "oc"
 # D1's longest statement is 100 KB; the longest row is 35 KB (English)
@@ -68,7 +68,7 @@ VERSION_HEX = 16
 # 48 bits of the version, in a database's name
 NAME_HEX = 12
 # A string that's all placeholder, so the template is JSONC too
-PLACEHOLDER = re.compile(r"\"\$\{([A-Za-z_][A-Za-z0-9_]*)\}\"")
+PLACEHOLDER = re.compile(r"^( *)(.*)\"\$\{([A-Za-z_][A-Za-z0-9_]*)\}\"", re.MULTILINE)
 
 TABLES = {
     "entry": ("lemma_id",),
@@ -368,14 +368,22 @@ def wrangler_env(env: str) -> str:
 
 
 def render(template: str, values: Mapping[str, Json]) -> str:
-    """template with each "${name}" replaced by values[name] as JSON. Every placeholder needs a
-    value and every value a placeholder."""
-    names = set(cast(list[str], PLACEHOLDER.findall(template)))
+    """template with each "${name}" replaced by values[name] as JSON, an object's or a list's
+    lines indented as the placeholder's line is. Every placeholder needs a value and every
+    value a placeholder, one to a line."""
+    names = {cast(str, match[3]) for match in PLACEHOLDER.finditer(template)}
     if missing := names - values.keys():
         raise SystemExit(f"{TEMPLATE.name}: no value for {', '.join(sorted(missing))}")
     if unused := values.keys() - names:
         raise SystemExit(f"{TEMPLATE.name}: nothing to replace for {', '.join(sorted(unused))}")
-    return PLACEHOLDER.sub(lambda match: json.dumps(values[match[1]]), template)
+    return PLACEHOLDER.sub(
+        lambda match: (
+            match[1]
+            + match[2]
+            + json.dumps(values[match[3]], indent=2).replace("\n", "\n" + match[1])
+        ),
+        template,
+    )
 
 
 def nix_out(lang: str) -> str:
@@ -411,7 +419,14 @@ def config(env: str, sample: int | None, *, check: bool) -> None:
             "environment": wrangler_env(env),
             "name": name,
             "routes": routes,
-            **{binding(lang): names[lang] for lang in LANGS},
+            "d1_databases": [
+                {
+                    "binding": binding(lang),
+                    "database_name": names[lang],
+                    "migrations_dir": "migrations",
+                }
+                for lang in LANGS
+            ],
         },
     )
     made = f"// Made by infra/load-lexicon.py config {env} from wrangler.template.jsonc\n" + text

@@ -30,9 +30,9 @@ wrangler() { "$root/infra/wrangler.sh" "$env" "$@"; }
 registry_wrangler() { "$root/infra/wrangler.sh" account "$@"; }
 cd "$root"
 
-# One image per language, each named after it in ingest/wrangler.jsonc's images. CI's
-# matrix in .github/workflows/ci.yml lists them too.
-langs=(pl en fr zh)
+# One image per language (languages.json), each named after it in ingest/wrangler.jsonc's
+# images
+read -ra langs <<<"$(jq -r 'keys | join(" ")' languages.json)"
 repo=registry.cloudflare.com/$CLOUDFLARE_ACCOUNT_ID
 
 tag_of() { nix eval --raw "./analysis#ingest-$1.imageTag"; }

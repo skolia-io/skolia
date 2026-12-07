@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the lexicon inputs pinned in analysis/inputs.sha256 in the Nix store,
+# Puts a language's lexicon inputs (languages.json), pinned in analysis/inputs.sha256, in the Nix store,
 # where the flake finds them by hash, unless the lexicon itself can be fetched from the Nix cache:
 #   fetch_inputs.sh [lang...]   every language when none is given
 # Each input is kept in R2 as skolia-lexicon-sources/{sha256}-{name}.zst, since kaikki.org
@@ -9,19 +9,15 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$root/data/inputs"
 
-[ $# -gt 0 ] || set -- en fr pl zh
+[ $# -gt 0 ] || set -- $(jq -r 'keys | join(" ")' "$root/languages.json")
 for lang in "$@"; do
+  if ! names=$(jq -er --arg lang "$lang" '.[$lang].inputs | " " + join(" ") + " "' "$root/languages.json" 2>/dev/null); then
+    echo "fetch_inputs.sh: unknown language $lang" >&2
+    exit 2
+  fi
   built=("$root/analysis#lexicon-$lang")
-  case $lang in
-    en) names=" kaikki.org-dictionary-English.jsonl " ;;
-    fr) names=" kaikki.org-dictionary-French.jsonl " ;;
-    pl)
-      names=" kaikki.org-dictionary-Polish.jsonl walenty_20180630-text.zip commons-recordings-pl.txt "
-      built+=("$root/analysis#walenty")
-      ;;
-    zh) names=" kaikki.org-dictionary-Chinese.jsonl cedict_ts.u8 Unihan.zip " ;;
-    *) echo "fetch_inputs.sh: unknown language $lang" >&2; exit 2 ;;
-  esac
+  # Polish's image has Walenty's frames too
+  if [ "$lang" = pl ]; then built+=("$root/analysis#walenty"); fi
   # --max-jobs 0: fetch, but never build
   if nix build --no-link --max-jobs 0 "${built[@]}" 2>/dev/null; then
     continue
