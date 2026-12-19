@@ -4,7 +4,9 @@
 |---|---|---|
 | `analysis/` | analyser, `skolia-ingest`'s container (job worker) | Python, uv |
 | `lexicon/` | the lexicon build: Kaikki's extract to each language's SQLite file in the lexicon Worker's D1 schema | Python, uv |
-| `lexicon-api/` | `skolia-lexicon`: the lexicon Worker | TypeScript, Hono on Workers |
+| `lexicon-api/` | `skolia-lexicon`: the lexicon Worker, its API at /v1 and the lexicon app at its root | TypeScript, Hono on Workers |
+| `lexicon-app/` | the lexicon app: the dictionary on its own, which the lexicon Worker serves | Svelte 5, TypeScript, Vite |
+| `lexicon-ui/` | the dictionary's pages and lookups, and the design tokens, which the reader and the lexicon app share | Svelte 5, TypeScript |
 | `api/` | `skolia-api`: documents, import, serving analyses and bundles | TypeScript, Hono on Workers |
 | `ingest/` | `skolia-ingest`'s Worker: runs ingest for each document (a Workflow) and the analysis containers | TypeScript, Workers |
 | `reader/` | the reader app (phone and desktop) | Svelte 5, TypeScript, Vite |
@@ -32,7 +34,7 @@ extra-trusted-public-keys = nix-cache.andyyu.io-1:+SGDInebCOChTtOfCeGffBw3qjb73S
 
 ```fish
 direnv allow                 # once: .envrc loads the dev shell
-just dev                     # http://localhost:5173 (Vite), or :8787 for the built reader
+just dev                     # http://localhost:5173 (Vite), or :8787 for the built reader; the lexicon app on :5174
 just e2e                     # fresh local state, lexicon samples: the end-to-end tests (just e2e staging: against staging)
 ```
 

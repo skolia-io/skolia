@@ -3,7 +3,7 @@
   import type { Lang, Licence, Tags, User } from "@skolia/shared/api";
   import { LANGS, LANGUAGE_INFO, MAX_TEXT_LENGTH, isShareable } from "@skolia/shared/api";
   import { importDocument, signIn } from "../lib/api.ts";
-  import Button from "../components/Button.svelte";
+  import Button from "@skolia/lexicon-ui/Button.svelte";
   import Field from "../components/Field.svelte";
   import Page from "../components/Page.svelte";
   import SourceFields from "../components/SourceFields.svelte";

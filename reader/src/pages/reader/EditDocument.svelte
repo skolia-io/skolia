@@ -3,7 +3,7 @@
   import type { DocumentSummary, Licence, Tags } from "@skolia/shared/api";
   import { MAX_TITLE_LENGTH, isShareable } from "@skolia/shared/api";
   import { deleteDocument, updateDocument } from "../../lib/api.ts";
-  import Button from "../../components/Button.svelte";
+  import Button from "@skolia/lexicon-ui/Button.svelte";
   import Field from "../../components/Field.svelte";
   import SourceFields from "../../components/SourceFields.svelte";
   import TagFields from "../../components/TagFields.svelte";

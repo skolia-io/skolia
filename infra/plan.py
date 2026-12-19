@@ -225,14 +225,15 @@ CHECK_RECIPE = (
     ".oxlintrc.json",
 )
 # What a project's tests read outside it, besides its workspace dependencies: the reader's
-# build, which the API's bundle serves (api/wrangler.jsonc assets), the curated texts
+# build, which the API's bundle serves (api/wrangler.jsonc assets), the lexicon app's, which
+# the lexicon Worker the API's and the lexicon's tests run serves, the curated texts
 # (api/src/curated.test.ts) and the TypeScript the analysis generates (tests/test_ts_types.py).
 # The analysis check also runs Ruff on the infrastructure scripts and curated/curate.py.
 UV_WORKSPACE = ("pyproject.toml", "uv.lock", ".python-version", "typings")
 CHECK_READS: dict[str, tuple[str, ...]] = {
-    "api": ("reader", "curated"),
+    "api": ("reader", "lexicon-app", "curated"),
     # just lint lexicon-api checks wrangler.jsonc is load-lexicon.py's render of the template
-    "lexicon-api": LEXICON_LOAD,
+    "lexicon-api": (*LEXICON_LOAD, "lexicon-app"),
     # The uv workspace's projects read its config, lock and stubs, and each other: the
     # analysis uses lib/py, and the lexicon's entry types (scripts/gen_ts_types.py); the
     # lexicon's tests build into lexicon-api/migrations
@@ -295,7 +296,9 @@ def targets() -> dict[str, Target]:
         "ingest": Target("deploy", ("ingest", *(f"./analysis#ingest-{lang}" for lang in LANGS))),
         "lexicon": Target("deploy", (*LEXICON_LOAD, *LEXICON_EXPORTS)),
         # Bound to the databases its builds are loaded into, so a new build is a new deploy
-        "lexicon-worker": Target("deploy", ("lexicon-api", *LEXICON_LOAD, *LEXICON_EXPORTS)),
+        "lexicon-worker": Target(
+            "deploy", ("lexicon-api", "lexicon-app", *LEXICON_LOAD, *LEXICON_EXPORTS)
+        ),
         "web": Target("deploy", (".#skolia-worker",), content=lambda planner: planner.version()),
         "e2e": Target(
             "deploy",

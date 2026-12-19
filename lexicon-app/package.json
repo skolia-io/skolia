@@ -1,0 +1,25 @@
+{
+  "name": "@skolia/lexicon-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --fail-on-warnings"
+  },
+  "dependencies": {
+    "@skolia/lexicon-ui": "workspace:*",
+    "@skolia/shared": "workspace:*",
+    "@tanstack/svelte-query": "6.3.6",
+    "svelte": "5.57.2"
+  },
+  "devDependencies": {
+    "@skolia/lexicon": "workspace:*",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@types/node": "26.6.5",
+    "svelte-check": "4.7.7",
+    "typescript": "6.0.3",
+    "vite": "8.3.4"
+  }
+}

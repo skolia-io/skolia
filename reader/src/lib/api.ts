@@ -1,10 +1,8 @@
-// skolia-api client, typed by the API's routes (AppType), and the lexicon's, typed by its
-// own (lexicon-api/src/app.ts), which the API passes through at /api/lexicon/. The analysis
+// skolia-api client, typed by the API's routes (AppType); the lexicon's is @skolia/lexicon-ui/api. The analysis
 // is a blob the API passes through, typed by the Python schemas
 // (lib/ts/schema.gen.ts); the API is ours, so it's trusted to match.
 import { hc } from "hono/client";
 import type { AppType } from "@skolia/api/app";
-import type { AppType as LexiconApp, EntriesBody, FormAudio, SearchResultsBody } from "@skolia/lexicon/app";
 import {
   ANNOTATION_PAGE,
   MAX_LOOKUP,
@@ -47,26 +45,15 @@ import {
   type WordState,
 } from "@skolia/shared/api";
 import { allPages, type Cursor } from "@skolia/shared/page";
-import { SCHEMA, type Blob, type Upos } from "@skolia/shared/schema";
-import { ApiError } from "@skolia/shared/schemas";
-import { describeApiError } from "./api-errors.ts";
+import { SCHEMA, type Blob } from "@skolia/shared/schema";
+import { failure } from "@skolia/shared/api-errors";
 
 const api = hc<AppType>("/").api;
-const lexicon = hc<LexiconApp>("/api/lexicon").v1;
 
 export interface Reading {
   lang: Lang;
   text: string;
   analysis: Blob;
-}
-
-async function failure(response: Response): Promise<Error> {
-  const body: unknown = await response.json().catch(() => null);
-  const structured = ApiError.safeParse(body);
-  if (structured.success) return new Error(describeApiError(structured.data.error));
-  // Older API deployments and the separate lexicon API still send a string.
-  const legacy = body && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : null;
-  return new Error(legacy ?? `${response.status} ${response.statusText}`);
 }
 
 export async function currentUser(): Promise<User | null> {
@@ -311,49 +298,6 @@ export async function setWordState(lemmaId: LemmaId, state: WordState): Promise<
 export async function deleteCard(cardId: CardId): Promise<void> {
   const response = await api.me.cards[":cardId"].$delete({ param: { cardId } });
   if (!response.ok) throw await failure(response);
-}
-
-export class LexiconVersionChanged extends Error {}
-
-export async function getEntry(id: LemmaId, version: string | null): Promise<EntriesBody | null> {
-  const response: Response = await lexicon.entries[":id"].$get(
-    { param: { id: lemmaParam(id) }, query: version === null ? {} : { version } },
-    { init: { credentials: "omit" } },
-  );
-  if (response.status === 404) {
-    await response.body?.cancel();
-    return null;
-  }
-  if (response.status === 409) throw new LexiconVersionChanged("The lexicon changed during lookup");
-  if (!response.ok) throw await failure(response);
-  return (await response.json()) as EntriesBody;
-}
-
-export async function getFormAudio(lang: Lang, form: string, upos: Upos, version: string | null): Promise<FormAudio> {
-  const response: Response = await lexicon.lexicons[":lang"].forms[":form"].$get(
-    { param: { lang, form: encodeURIComponent(form) }, query: { upos, ...(version === null ? {} : { version }) } },
-    { init: { credentials: "omit" } },
-  );
-  if (response.status === 404) return { pronunciations: [], recordings: [] };
-  if (response.status === 409) throw new LexiconVersionChanged("The lexicon changed during lookup");
-  if (!response.ok) throw await failure(response);
-  return (await response.json()) as FormAudio;
-}
-
-export async function searchLexicon(lang: Lang, q: string, version: string | null): Promise<SearchResultsBody> {
-  const response: Response = await lexicon.lexicons[":lang"].search.$get(
-    { param: { lang }, query: { q, ...(version === null ? {} : { version }) } },
-    { init: { credentials: "omit" } },
-  );
-  if (response.status === 409) throw new LexiconVersionChanged("The lexicon changed during the search");
-  if (!response.ok) throw await failure(response);
-  return (await response.json()) as SearchResultsBody;
-}
-
-export async function getLexiconInfo(lang: Lang) {
-  const response = await lexicon.lexicons[":lang"].$get({ param: { lang } }, { init: { cache: "no-store", credentials: "omit" } });
-  if (!response.ok) throw await failure(response);
-  return response.json();
 }
 
 export async function getSettings(): Promise<Settings> {

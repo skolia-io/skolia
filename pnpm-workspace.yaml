@@ -3,6 +3,8 @@ packages:
   - e2e
   - ingest
   - lexicon-api
+  - lexicon-app
+  - lexicon-ui
   - oauth-proxy
   - reader
   - lib/ts

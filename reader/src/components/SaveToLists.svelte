@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { DocumentId } from "@skolia/shared/api";
-  import Button from "./Button.svelte";
+  import Button from "@skolia/lexicon-ui/Button.svelte";
   import {
     queryReadingLists,
     createMemberships,

@@ -1,6 +1,6 @@
 // Made by infra/load-lexicon.py config local from wrangler.template.jsonc
-// skolia-lexicon: the lexicon's public API (src/app.ts) and the RPC the API's cards use
-// (LexiconService, src/main.ts). infra/load-lexicon.py config <env> replaces each "${…}",
+// skolia-lexicon: the lexicon's public API (src/app.ts), its app (lexicon-app/) and the RPC
+// the API's cards use (LexiconService, src/main.ts). infra/load-lexicon.py config <env> replaces each "${…}",
 // quotes and all, with a JSON value and writes wrangler.<env>.jsonc, which just
 // deploy-lexicon deploys; local's is wrangler.jsonc, committed, for wrangler dev and the
 // tests. d1_databases is each language's database (languages.json), bound as LEXICON_{LANG}:
@@ -18,6 +18,14 @@
   "preview_urls": false,
   "cache": { "enabled": true },
   "observability": { "enabled": true, "issues": { "enabled": true } },
+  // The lexicon app (lexicon-app/, built first) at the root; the Worker runs first only for the
+  // API, /v1/*
+  "assets": {
+    "directory": "../lexicon-app/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/v1/*"]
+  },
   // Runs near D1 when that's faster than near the caller
   "placement": { "mode": "smart" },
   // The one environment's name, routes and databases, deployed with --env so its traces are

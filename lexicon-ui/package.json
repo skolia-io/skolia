@@ -1,0 +1,38 @@
+{
+  "name": "@skolia/lexicon-ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./api": "./src/api.ts",
+    "./queries": "./src/queries.ts",
+    "./context": "./src/context.ts",
+    "./routes": "./src/routes.ts",
+    "./readings": "./src/readings.ts",
+    "./storage": "./src/storage.ts",
+    "./theme.css": "./src/theme.css",
+    "./Button.svelte": "./src/Button.svelte",
+    "./SearchField.svelte": "./src/SearchField.svelte",
+    "./EntryDetails.svelte": "./src/EntryDetails.svelte",
+    "./ParadigmTable.svelte": "./src/ParadigmTable.svelte",
+    "./Pronunciations.svelte": "./src/Pronunciations.svelte",
+    "./DictionarySearch.svelte": "./src/DictionarySearch.svelte",
+    "./DictionaryEntry.svelte": "./src/DictionaryEntry.svelte"
+  },
+  "scripts": {
+    "check": "svelte-check --fail-on-warnings",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@skolia/shared": "workspace:*",
+    "@tanstack/svelte-query": "6.3.6",
+    "hono": "4.13.16",
+    "svelte": "5.57.2"
+  },
+  "devDependencies": {
+    "@skolia/lexicon": "workspace:*",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@types/node": "26.6.5",
+    "svelte-check": "4.7.7",
+    "typescript": "6.0.3"
+  }
+}

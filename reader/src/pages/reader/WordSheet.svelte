@@ -28,9 +28,9 @@
   import type { ReaderMode } from "../../lib/mode.ts";
   import { formTables } from "@skolia/shared/paradigm";
   import { CASE_NAME, featureWords, posLabel, roleLabel } from "@skolia/shared/ud";
-  import Button from "../../components/Button.svelte";
-  import EntryDetails from "../../components/EntryDetails.svelte";
-  import Pronunciations from "../../components/Pronunciations.svelte";
+  import Button from "@skolia/lexicon-ui/Button.svelte";
+  import EntryDetails from "@skolia/lexicon-ui/EntryDetails.svelte";
+  import Pronunciations from "@skolia/lexicon-ui/Pronunciations.svelte";
   import Recordings from "../../components/Recordings.svelte";
   import type { AudioAnnotation, Clip } from "../../lib/annotations.ts";
   import SentenceDiagram from "./SentenceDiagram.svelte";

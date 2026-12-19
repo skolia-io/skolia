@@ -5,6 +5,7 @@ __pycache__/
 /data/
 node_modules/
 /reader/dist/
+/lexicon-app/dist/
 .wrangler/
 /api/dist/
 .dev.vars

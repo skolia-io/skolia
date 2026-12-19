@@ -6,7 +6,7 @@
   import { getDocument, getText, loadReading, refreshDocument, type Reading } from "../../lib/api.ts";
   import { layout, tokenKey, type Layout, type Piece } from "@skolia/shared/doc";
   import { afterPoll, notice as noticeFor, queueText, retryAfter } from "../../lib/reading.ts";
-  import Button from "../../components/Button.svelte";
+  import Button from "@skolia/lexicon-ui/Button.svelte";
   import EditDocument from "./EditDocument.svelte";
   import WordSheet from "./WordSheet.svelte";
   import WordRuby from "./WordRuby.svelte";

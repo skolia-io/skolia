@@ -17,7 +17,7 @@
   import { createCardList, createDeleteCard, type CardPage } from "../lib/cards.ts";
   import { countsQuery } from "../lib/queries.ts";
   import { CARD_KIND_LABELS, scheduleLabel } from "../lib/schedule.ts";
-  import Button from "../components/Button.svelte";
+  import Button from "@skolia/lexicon-ui/Button.svelte";
   import Page from "../components/Page.svelte";
 
   /** lang: from the route, or the language with the most to review. */

@@ -19,10 +19,10 @@
   import type { Entry, Sense } from "@skolia/shared/schema";
   import { formTables, lemmaTables, type Table } from "@skolia/shared/paradigm";
   import { featureWords, UPOS_LABEL } from "@skolia/shared/ud";
-  import Button from "../components/Button.svelte";
+  import Button from "@skolia/lexicon-ui/Button.svelte";
   import Page from "../components/Page.svelte";
-  import ParadigmTable from "../components/ParadigmTable.svelte";
-  import Pronunciations from "../components/Pronunciations.svelte";
+  import ParadigmTable from "@skolia/lexicon-ui/ParadigmTable.svelte";
+  import Pronunciations from "@skolia/lexicon-ui/Pronunciations.svelte";
   import { createQuery, useQueryClient } from "@tanstack/svelte-query";
   import { review, signIn } from "../lib/api.ts";
   import { createRemoveCloze } from "../lib/clozes.ts";

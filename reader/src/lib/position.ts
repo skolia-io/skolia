@@ -4,7 +4,7 @@
 import type { DocumentId } from "@skolia/shared/api";
 import { getPosition, putPosition } from "./api.ts";
 import { formatWord, parseWord, type WordKey } from "./link.ts";
-import { browserStorage } from "./storage.ts";
+import { browserStorage } from "@skolia/lexicon-ui/storage";
 
 export interface Positions {
   /** Where the reader was, or null for the start. */

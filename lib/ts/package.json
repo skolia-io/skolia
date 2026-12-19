@@ -6,6 +6,7 @@
     "./schema": "./schema.gen.ts",
     "./status": "./status.ts",
     "./api": "./api.ts",
+    "./api-errors": "./api-errors.ts",
     "./keys": "./keys.ts",
     "./schemas": "./schemas.ts",
     "./page": "./page.ts",

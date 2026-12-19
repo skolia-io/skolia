@@ -11,7 +11,7 @@
   import DocumentList from "../components/DocumentList.svelte";
   import ExploreReadingMenu from "../components/ExploreReadingMenu.svelte";
   import Page from "../components/Page.svelte";
-  import SearchField from "../components/SearchField.svelte";
+  import SearchField from "@skolia/lexicon-ui/SearchField.svelte";
 
   let { user }: { user: User | null | undefined } = $props();
 
