@@ -19,11 +19,10 @@
   "cache": { "enabled": true },
   "observability": { "enabled": true, "issues": { "enabled": true } },
   // The lexicon app (lexicon-app/, built first) at the root; the Worker runs first only for the
-  // API, /v1/*
+  // API, /v1/*. The app routes after the #, so any other path is a 404.
   "assets": {
     "directory": "../lexicon-app/dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
     "run_worker_first": ["/v1/*"]
   },
   // Runs near D1 when that's faster than near the caller

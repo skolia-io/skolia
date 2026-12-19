@@ -51,7 +51,9 @@
 </script>
 
 <a class="back" href={routes.searchHref(lang, "")}>← Dictionary</a>
-{#if found.isPending}
+{#if info.error}
+  <p class="error">{info.error.message}</p>
+{:else if found.isPending}
   <p class="muted" role="status">Loading…</p>
 {:else if found.error}
   <p class="error">{found.error.message}</p>

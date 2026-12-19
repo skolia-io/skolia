@@ -43,11 +43,23 @@
   const results = createQuery(() => ({ ...queries.searchQuery(client, lang, searched, version), placeholderData: keepPreviousData }));
   const shown = $derived(searched === "" ? [] : (results.data?.results ?? []));
 
+  /** A link to the search, such as the nav's, starts it again from what the link says. */
+  function onhashchange(): void {
+    const next = routes.parse(location.hash);
+    if (next?.page !== "dictionary") return;
+    lang = next.lang ?? lang;
+    query = next.q;
+    searched = next.q.trim();
+  }
+
+  /** Only once the results are the query's own, not the last query's while it's typed. */
   function onkeydown(event: KeyboardEvent): void {
-    const first = shown[0];
+    const first = query.trim() === searched && !results.isPlaceholderData ? shown[0] : undefined;
     if (event.key === "Enter" && first) location.assign(routes.entryHref(first.lemmaId));
   }
 </script>
+
+<svelte:window onhashchange={onhashchange} />
 
 <div class="bar">
   <select bind:value={lang} aria-label="Language">
@@ -61,7 +73,9 @@
   </div>
 </div>
 
-{#if results.error}
+{#if info.error}
+  <p class="error">{info.error.message}</p>
+{:else if results.error}
   <p class="error">{results.error.message}</p>
 {:else if searched !== "" && results.isSuccess && shown.length === 0}
   <p class="muted">No words start with “{searched}”.</p>
