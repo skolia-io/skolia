@@ -52,6 +52,15 @@ class AudioRow(NamedTuple):
     """{"pronunciations": [...], "recordings": [...]} as JSON."""
 
 
+class SearchKey(NamedTuple):
+    """A folded spelling an entry is found by (search.keys)."""
+
+    key: str
+    lemma_id: str
+    zipf: int
+    """The lemma's frequency, search.zipf."""
+
+
 @dataclass(frozen=True)
 class Contents:
     """Everything a lexicon file holds."""
@@ -63,6 +72,7 @@ class Contents:
     featuresets: Sequence[Feats] = ()
     """The feature sets paradigms point into, by id."""
     audio: Sequence[AudioRow] = ()
+    search_keys: Sequence[SearchKey] = ()
 
 
 def write(path: Path, migrations: Path, contents: Contents) -> None:
@@ -104,6 +114,10 @@ def write(path: Path, migrations: Path, contents: Contents) -> None:
         db.executemany(
             "INSERT INTO form_pronunciation (form, upos, version, data) VALUES (?, ?, ?, ?)",
             ((a.form, a.upos or "", version, a.data) for a in contents.audio),
+        )
+        db.executemany(
+            "INSERT INTO search_key (key, version, lemma_id, zipf) VALUES (?, ?, ?, ?)",
+            ((k.key, version, k.lemma_id, k.zipf) for k in contents.search_keys),
         )
 
 

@@ -5,6 +5,7 @@
   "exports": {
     "./app": "./src/app.ts",
     "./rpc": "./src/rpc.ts",
+    "./search": "./src/search.ts",
     "./testing": "./src/testing/load.ts"
   },
   "scripts": {

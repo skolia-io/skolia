@@ -6,6 +6,7 @@ import type { StoredEntry } from "@skolia/shared/schema";
 import { sql } from "@skolia/util/sql";
 import { prepare } from "@skolia/util/d1";
 import { lexiconsOf, type LexiconBindings } from "../store.ts";
+import { fold } from "../search.ts";
 
 export { lexiconBinding, lexiconsOf, type LexiconBindings } from "../store.ts";
 
@@ -28,6 +29,8 @@ export async function loadLexicon(
   version: string,
   entries: readonly TestEntry[],
   featureSets: readonly Record<string, string>[] = [],
+  /** Each entry's frequency for search_key.zipf, by lemma id; 0 when not given. */
+  zipf: Readonly<Partial<Record<string, number>>> = {},
 ): Promise<void> {
   const db = lexiconsOf(env)[lang];
   const whole = entries.map((e): StoredEntry => ({
@@ -62,6 +65,14 @@ export async function loadLexicon(
         ),
       ),
     ),
+    ...whole.flatMap((e) =>
+      [...new Set([e.lemma, e.canonical ?? e.lemma].map(fold))].map((key) =>
+        prepare(
+          db,
+          sql`INSERT INTO search_key (key, version, lemma_id, zipf) VALUES ${sql.tuple([key, version, e.lemma_id, zipf[e.lemma_id] ?? 0])}`,
+        ),
+      ),
+    ),
     ...featureSets.flatMap((set, id) =>
       Object.entries(set).map(([feature, value]) =>
         prepare(db, sql`INSERT INTO featureset (version, id, feature, value) VALUES ${sql.tuple([version, id, feature, value])}`),
@@ -92,7 +103,9 @@ export async function loadAudio(env: LexiconBindings, lang: Lang, version: strin
 export async function clearLexicons(env: LexiconBindings): Promise<void> {
   for (const db of Object.values(lexiconsOf(env))) {
     await db.batch(
-      ["entry", "relation", "featureset", "form_pronunciation", "loaded"].map((t) => prepare(db, sql`DELETE FROM ${sql.id(t)}`)),
+      ["entry", "relation", "featureset", "form_pronunciation", "search_key", "loaded"].map((t) =>
+        prepare(db, sql`DELETE FROM ${sql.id(t)}`),
+      ),
     );
   }
 }

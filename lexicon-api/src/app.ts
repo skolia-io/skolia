@@ -48,7 +48,7 @@ const NOT_MODIFIED = { description: "The representation matches If-None-Match" }
 
 export type AppType = ReturnType<typeof createApp>;
 
-export type { EntriesBody, EntryBody } from "./schemas.ts";
+export type { EntriesBody, EntryBody, SearchResultsBody } from "./schemas.ts";
 export type { FormAudio, Found, Lexicon, ReadingSource, Readings } from "./ports.ts";
 
 export function createApp(deps: Deps) {
@@ -139,6 +139,25 @@ export function createApp(deps: Deps) {
         const { lang, form } = c.req.valid("param");
         const { upos } = c.req.valid("query");
         return c.json(await deps.lexicon.formAudio(lang, c.var.version, form, upos), 200);
+      },
+    )
+    .get(
+      "/lexicons/:lang/search",
+      describe({
+        tags: [TAG],
+        summary: "Search by spelling",
+        description:
+          "The entries whose spelling starts with q, ignoring case, diacritics and stress marks, or in Chinese whose pinyin does (with or without tones and spaces): spelt as q first, then folded to it, then with the most senses.",
+      }),
+      validator("param", api.LangParam, badRequest()),
+      validator("query", api.SearchQuery, badRequest()),
+      responds({ 200: json(api.SearchResults, "The entries found"), 304: NOT_MODIFIED, 404: UNAVAILABLE, 409: VERSION_CHANGED }),
+      versioned((c) => schemas.Lang.parse(c.req.param("lang"))),
+      conditional,
+      async (c) => {
+        const { lang } = c.req.valid("param");
+        const { q, limit } = c.req.valid("query");
+        return c.json({ results: [...(await deps.lexicon.search(lang, c.var.version, q, limit))] }, 200);
       },
     )
     .get(

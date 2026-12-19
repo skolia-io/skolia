@@ -12,10 +12,13 @@ import {
   type Found,
   type Include,
   type Incoming,
+  SEARCH_WINDOW,
   type Lexicon,
+  type SearchResult,
   type StoredAudio,
 } from "./ports.ts";
 import { characterReadings, charactersOf, wordReadings } from "./readings.ts";
+import { PREFIX_END, fold } from "./search.ts";
 
 const EntryRow = z.object({ data: z.string() });
 
@@ -59,6 +62,10 @@ const CLOSEST_UPOS: Partial<Record<Upos, readonly Upos[]>> = {
 const AudioRow = z.object({ form: z.string(), upos: z.string(), data: z.string() });
 
 const Candidate = z.object({ lemma_id: schemas.LemmaId, upos: z.enum(UPOS), sense_count: z.number() });
+
+const KeyRow = z.object({ key: z.string(), lemma_id: schemas.LemmaId, zipf: z.number().int() });
+
+const ListedRow = z.object({ lemma_id: schemas.LemmaId, canonical: z.string().nullable(), gloss: z.string().nullable() });
 
 const NONE: Found = { entries: [], related: [], incoming: new Map(), featureSets: null };
 
@@ -130,6 +137,54 @@ export class D1Lexicon implements Lexicon {
     return await this.#find(this.dbs[lang], version, { lemma }, include);
   }
 
+  async search(lang: Lang, version: string, query: string, limit: number): Promise<readonly SearchResult[]> {
+    const folded = fold(query);
+    if (folded === "") return [];
+    const db = this.dbs[lang];
+    const { results } = await prepare(db, QUERIES.search(version, folded)).all();
+    const typed = query.trim().toLowerCase();
+    const keys = results.map((row) => {
+      const { key, lemma_id, zipf } = KeyRow.parse(row);
+      return { key, zipf, id: lemma_id, ...parseLemmaId(lemma_id) };
+    });
+    const rank = (row: (typeof keys)[number]) => [
+      row.lemma.toLowerCase() === typed ? 0 : 1,
+      row.key === folded ? 0 : 1,
+      row.upos === "PROPN" ? 1 : 0,
+      -row.zipf,
+      row.lemma.length,
+    ];
+    const best = new Map<LemmaId, (typeof keys)[number]>();
+    for (const row of keys) {
+      const seen = best.get(row.id);
+      if (seen === undefined || compareRanks(rank(row), rank(seen)) < 0) best.set(row.id, row);
+    }
+    const ranked = [...best.values()].sort((a, b) => compareRanks(rank(a), rank(b)) || (a.id < b.id ? -1 : 1)).slice(0, limit);
+    if (ranked.length === 0) return [];
+    const ids = ranked.map((row) => row.id);
+    const [listed, audio] = await db.batch([
+      prepare(db, QUERIES.listed(version, ids)),
+      prepare(db, QUERIES.formAudio(version, [...new Set(ranked.map((row) => row.lemma))])),
+    ]);
+    const entries = new Map((listed?.results ?? []).map((row) => [ListedRow.parse(row).lemma_id, ListedRow.parse(row)]));
+    const rows = (audio?.results ?? []).map((row) => AudioRow.parse(row));
+    return ranked.flatMap((row) => {
+      const entry = entries.get(row.id);
+      return entry === undefined
+        ? []
+        : [
+            {
+              lemmaId: row.id,
+              lemma: row.lemma,
+              canonical: entry.canonical,
+              upos: row.upos,
+              gloss: entry.gloss,
+              pronunciation: audioOf([row.lemma], rows, row.upos).pronunciations[0] ?? null,
+            },
+          ];
+    });
+  }
+
   /** What the API's cards show: the entries, each language's from the version it serves.
    * Ids it doesn't have are left out. */
   async entries(ids: readonly LemmaId[]): Promise<Lookup> {
@@ -172,6 +227,10 @@ export class D1Lexicon implements Lexicon {
     const used = new Set([...asked, ...related].flatMap((e) => e.paradigms.flatMap((p) => p.forms.flatMap(([, sets]) => sets))));
     return { entries: asked, related, incoming, featureSets: used.size === 0 ? null : await featureSets(db, version, used) };
   }
+}
+
+function compareRanks(a: readonly number[], b: readonly number[]): number {
+  return a.reduce((order, value, i) => order || value - (b[i] ?? 0), 0);
 }
 
 /** The feature sets of version with these ids. */
@@ -250,6 +309,16 @@ export const QUERIES = {
   featureSets: (version: string, ids: readonly number[]) =>
     sql`SELECT id, feature, value FROM featureset WHERE version = ${version} AND id IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`,
   served: () => sql`SELECT version FROM loaded`,
+  /** The keys that start with a folded prefix, SEARCH_WINDOW at most, in key order: a range of
+   * search_key's primary key, which holds what ranking needs, so no entry is read. */
+  search: (version: string, folded: string) =>
+    sql`SELECT key, lemma_id, zipf FROM search_key
+       WHERE key >= ${folded} AND key < ${folded + PREFIX_END} AND version = ${version}
+       ORDER BY key LIMIT ${SEARCH_WINDOW}`,
+  /** What a search lists of each entry it found. */
+  listed: (version: string, ids: readonly LemmaId[]) =>
+    sql`SELECT lemma_id, data ->> '$.canonical' AS canonical, data ->> '$.senses[0].gloss' AS gloss
+       FROM entry WHERE version = ${version} AND lemma_id IN ${sql.tuple(ids)}`,
 };
 
 /** The selector's entries of version, by id, each with its lemma's audio as formAudio

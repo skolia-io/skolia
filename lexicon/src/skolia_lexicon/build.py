@@ -7,10 +7,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NamedTuple, assert_never, cast
 
+import wordfreq
+
 from skolia.lemma import lemma_id
 from skolia.ud import Feats, Upos
 
-from . import commons, kaikki, store
+from . import commons, kaikki, search, store
 from .entry import FeatsTable, Frames, Row, make, no_frames
 from .inflections import FormKey, form_key
 from .pronunciation import merge as merge_pronunciations
@@ -18,7 +20,7 @@ from .pronunciation import merge_recordings
 from .schema import Example, Paradigm, Pronunciation, Recording, Relation, Sense
 from .source import Converted, LexiconSource, Pronounced
 
-LEXICON_VERSION = "12"
+LEXICON_VERSION = "13"
 """Goes up when what the build makes changes, so every environment loads it again."""
 
 
@@ -350,6 +352,7 @@ def build(
         _edges(built),
         feats.table,
         _audio(extract.pronunciations, extract.recordings, by_word),
+        _search_keys(built, extract.pronunciations, wordfreq.get_frequency_dict(lang)),
     )
     stats = Stats(
         entries=extract.read,
@@ -410,6 +413,24 @@ def _audio(
         if found
     ]
     return said + heard
+
+
+def _search_keys(
+    built: Iterable[Row], pronunciations: Pronunciations, frequencies: Mapping[str, float]
+) -> list[store.SearchKey]:
+    """Each entry's keys, but only the first of the entries with the same spelling and senses
+    (a Chinese character's, filed under every part of speech it may have), so that a search
+    lists it once."""
+    first: dict[str, Row] = {}
+    for row in sorted(built, key=lambda row: row.lemma_id):
+        first.setdefault(json.dumps([row.lemma, row.senses], ensure_ascii=False), row)
+    return [
+        store.SearchKey(key, row.lemma_id, search.zipf(frequencies, row.lemma))
+        for row in first.values()
+        for key in search.keys(
+            row.lemma, row.canonical, row.senses, pronunciations.get((row.lemma, row.upos), [])
+        )
+    ]
 
 
 def _version(source: LexiconSource, inputs: Inputs) -> str:

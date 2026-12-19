@@ -2,7 +2,7 @@ import { queryOptions, type QueryClient } from "@tanstack/svelte-query";
 import { LEXICON_CONCURRENCY, langOf, type Lang, type LemmaId } from "@skolia/shared/api";
 import type { Token } from "@skolia/shared/schema";
 import { LemmaId as LemmaIdSchema } from "@skolia/shared/schemas";
-import { getEntry, getFormAudio, getLexiconInfo, LexiconVersionChanged } from "./api.ts";
+import { getEntry, getFormAudio, getLexiconInfo, LexiconVersionChanged, searchLexicon } from "./api.ts";
 import { configQuery } from "./queries.ts";
 import type { ReadingSource } from "@skolia/lexicon/app";
 
@@ -130,6 +130,15 @@ export async function prefetchReadings(client: QueryClient, lang: Lang, token: T
   const id = tokenLemma(token);
   const found = id === undefined ? undefined : await client.fetchQuery(entryQuery(client, id, version)).catch(() => undefined);
   if (formNeeded(token, found)) await client.prefetchQuery(formAudioQuery(client, lang, token, version, true));
+}
+
+export function searchQuery(client: QueryClient, lang: Lang, q: string, version: string | null | undefined) {
+  return queryOptions({
+    queryKey: ["lexicon", "search", lang, version ?? null, q] as const,
+    queryFn: () => searchLexicon(lang, q, version ?? null).catch((error: unknown) => versionError(client, lang, error)),
+    enabled: version !== undefined && q.trim() !== "",
+    staleTime: version == null ? VERSION_CHECK_INTERVAL : Infinity,
+  });
 }
 
 export function lexiconInfoQuery(lang: Lang | undefined) {
