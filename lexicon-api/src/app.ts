@@ -147,7 +147,7 @@ export function createApp(deps: Deps) {
         tags: [TAG],
         summary: "Search by spelling",
         description:
-          "The entries whose spelling starts with q, ignoring case, diacritics and stress marks, or in Chinese whose pinyin does (with or without tones and spaces): spelt as q first, then folded to it, then with the most senses.",
+          "The entries whose spelling starts with q, ignoring case, diacritics and stress marks, or in Chinese whose pinyin does (with or without tones and spaces): spelt as q first, then folded to it, then names last, then the most frequent. When more than 1,000 spellings start with q, only the first 1,000 in alphabetical order are ranked.",
       }),
       validator("param", api.LangParam, badRequest()),
       validator("query", api.SearchQuery, badRequest()),
