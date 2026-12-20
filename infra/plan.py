@@ -238,7 +238,7 @@ CHECK_READS: dict[str, tuple[str, ...]] = {
     # analysis uses lib/py, and the lexicon's entry types (scripts/gen_ts_types.py); the
     # lexicon's tests build into lexicon-api/migrations
     "lib/py": UV_WORKSPACE,
-    "lexicon": (*UV_WORKSPACE, "lib/py", "lexicon-api/migrations"),
+    "lexicon": (*UV_WORKSPACE, "lib/py", "lexicon-api/migrations", "lexicon-api/src/ports.ts"),
     "analysis": (
         *UV_WORKSPACE,
         "lib/py",

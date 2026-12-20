@@ -20,7 +20,7 @@ from .pronunciation import merge_recordings
 from .schema import Example, Paradigm, Pronunciation, Recording, Relation, Sense
 from .source import Converted, LexiconSource, Pronounced
 
-LEXICON_VERSION = "13"
+LEXICON_VERSION = "14"
 """Goes up when what the build makes changes, so every environment loads it again."""
 
 
@@ -346,13 +346,18 @@ def build(
         for paradigms in [row.paradigms or source.paradigms(row.lemma, row.upos)]
     ]
     meta = {"lang": lang, "version": _version(source, inputs), "attribution": source.attribution}
+    search_keys = _search_keys(built, extract.pronunciations, wordfreq.get_frequency_dict(lang))
     contents = store.Contents(
         meta,
         entries,
         _edges(built),
         feats.table,
         _audio(extract.pronunciations, extract.recordings, by_word),
-        _search_keys(built, extract.pronunciations, wordfreq.get_frequency_dict(lang)),
+        search_keys,
+        [
+            store.SearchPrefix(*row)
+            for row in search.prefixes(search.Keyed(*key) for key in search_keys)
+        ],
     )
     stats = Stats(
         entries=extract.read,

@@ -100,10 +100,29 @@ export async function loadAudio(env: LexiconBindings, lang: Lang, version: strin
 }
 
 /** Empties every language's lexicon. */
+/** A prefix's ranked entries, as the build lists a prefix many keys start with. */
+export async function loadSearchPrefix(
+  env: LexiconBindings,
+  lang: Lang,
+  version: string,
+  prefix: string,
+  ranked: readonly { readonly key: string; readonly lemma_id: string; readonly zipf: number }[],
+): Promise<void> {
+  const db = lexiconsOf(env)[lang];
+  await db.batch(
+    ranked.map((row, rank) =>
+      prepare(
+        db,
+        sql`INSERT INTO search_prefix (prefix, version, rank, key, lemma_id, zipf) VALUES ${sql.tuple([prefix, version, rank, row.key, row.lemma_id, row.zipf])}`,
+      ),
+    ),
+  );
+}
+
 export async function clearLexicons(env: LexiconBindings): Promise<void> {
   for (const db of Object.values(lexiconsOf(env))) {
     await db.batch(
-      ["entry", "relation", "featureset", "form_pronunciation", "search_key", "loaded"].map((t) =>
+      ["entry", "relation", "featureset", "form_pronunciation", "search_key", "search_prefix", "loaded"].map((t) =>
         prepare(db, sql`DELETE FROM ${sql.id(t)}`),
       ),
     );

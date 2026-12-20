@@ -1837,7 +1837,7 @@ $VERSION	332	Person	1
 ## meta (key, value)
 attribution	Meanings, forms and pronunciations from Wiktionary (https://en.wiktionary.org) via kaikki.org, CC BY-SA 4.0
 lang	ru
-version	13+kaikki-94c2eb547ded
+version	14+kaikki-94c2eb547ded
 ## relation (source_id, version, ord, target_lemma, target_id, kind, data)
 ru:делать:VERB	$VERSION	0	сделать	ru:сделать:VERB	aspect-partner	{"aspect": "Perf"}
 ru:елка:NOUN	$VERSION	0	ель	NULL	derived-from	{"how": "diminutive"}
@@ -1854,3 +1854,4 @@ ru:сделать:VERB	$VERSION	0	делать	ru:делать:VERB	aspect-partn
 ученыи	$VERSION	ru:ученый:NOUN	416
 этот	$VERSION	ru:этот:DET	595
 я	$VERSION	ru:я:PRON	691
+## search_prefix (prefix, version, rank, key, lemma_id, zipf)

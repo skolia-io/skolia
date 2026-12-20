@@ -7,7 +7,7 @@ import { sql, type Sql } from "@skolia/util/sql";
 import { LICENSE } from "./licence.ts";
 import { MAX_CHARACTERS_READ, MAX_INCOMING } from "./ports.ts";
 import { QUERIES } from "./store.ts";
-import { glossed, loadAudio, loadLexicon, type TestEntry } from "./testing/load.ts";
+import { glossed, loadAudio, loadLexicon, loadSearchPrefix, type TestEntry } from "./testing/load.ts";
 import { client, env, setup, useLocal } from "./testing/local.ts";
 
 useLocal();
@@ -433,6 +433,53 @@ test("a search finds entries by a prefix, folded: the exact spelling, then names
   assert.deepEqual(turtle, { lemmaId: "pl:żółw:NOUN", lemma: "żółw", canonical: null, upos: "NOUN", gloss: "turtle", pronunciation: null });
 });
 
+test("a prefix the build ranked many entries for is searched by its ranking, after the keys spelt so", async () => {
+  const app = setup();
+  await loadLexicon(
+    env,
+    "pl",
+    "lex/1",
+    [glossed("pl:za:ADP", "behind"), glossed("pl:zaba:NOUN", "a word first in key order"), glossed("pl:zawsze:ADV", "always")],
+    [],
+    { "pl:za:ADP": 600, "pl:zaba:NOUN": 100, "pl:zawsze:ADV": 550 },
+  );
+  await loadSearchPrefix(env, "pl", "lex/1", "za", [{ key: "zawsze", lemma_id: "pl:zawsze:ADV", zipf: 550 }]);
+  const search = (q: string) => body("search", client(app).lexicons[":lang"].search.$get({ param: { lang: "pl" }, query: { q } }));
+  assert.deepEqual(
+    (await search("za")).results.map((r) => r.lemma),
+    ["za", "zawsze"],
+  );
+  assert.deepEqual(
+    (await search("zab")).results.map((r) => r.lemma),
+    ["zaba"],
+  );
+});
+
+test("a search for a prefix the build ranked reads its list and the keys spelt so, not every key it starts", async () => {
+  await loadLexicon(
+    env,
+    "pl",
+    "lex/1",
+    [glossed("pl:za:ADP", "behind"), glossed("pl:zaba:NOUN", "frog"), glossed("pl:zawsze:ADV", "always"), glossed("pl:zbir:NOUN", "thug")],
+    [],
+    {},
+  );
+  const rowsRead = async (query: Sql) => {
+    const { text, params } = compile(query);
+    return (
+      await env.LEXICON_PL.prepare(text)
+        .bind(...params)
+        .all()
+    ).meta.rows_read;
+  };
+  assert.equal(await rowsRead(QUERIES.search("lex/1", "z")), 4);
+  await loadSearchPrefix(env, "pl", "lex/1", "z", [{ key: "zawsze", lemma_id: "pl:zawsze:ADV", zipf: 550 }]);
+  assert.deepEqual(
+    await Promise.all([QUERIES.searchPrefix, QUERIES.searchExact, QUERIES.search].map((query) => rowsRead(query("lex/1", "z")))),
+    [1, 0, 1],
+  );
+});
+
 test("anyone can read it, from any origin", async () => {
   const app = setup();
   const response = await client(app, { Origin: "https://example.com" }).lexicons[":lang"].$get({ param: { lang: "pl" } });
@@ -453,6 +500,8 @@ test("each lookup seeks an index, and none sorts rows the index doesn't give in 
     incoming: QUERIES.incoming("v", "pl:golić:VERB"),
     featureSets: QUERIES.featureSets("v", [1, 2]),
     search: QUERIES.search("v", "pie"),
+    searchPrefix: QUERIES.searchPrefix("v", "pi"),
+    searchExact: QUERIES.searchExact("v", "pi"),
     listed: QUERIES.listed("v", ["pl:pies:NOUN", "pl:kot:NOUN"]),
   };
   const plans = await Promise.all(
@@ -466,7 +515,9 @@ test("each lookup seeks an index, and none sorts rows the index doesn't give in 
   );
   const wrong = plans.filter(({ plan }) =>
     plan.some(
-      (d) => /^SCAN (entry|relation|featureset|form_pronunciation|search_key|target|source)\b/u.test(d) || /USE TEMP B-TREE/u.test(d),
+      (d) =>
+        /^SCAN (entry|relation|featureset|form_pronunciation|search_key|search_prefix|target|source)\b/u.test(d) ||
+        /USE TEMP B-TREE/u.test(d),
     ),
   );
   assert.deepEqual(wrong, [], wrong.map(({ name, plan }) => `${name}: ${plan.join("; ")}`).join("\n"));
