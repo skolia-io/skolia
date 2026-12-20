@@ -455,6 +455,31 @@ test("a prefix the build ranked many entries for is searched by its ranking, aft
   );
 });
 
+test("a search for a prefix the build ranked reads its list and the keys spelt so, not every key it starts", async () => {
+  await loadLexicon(
+    env,
+    "pl",
+    "lex/1",
+    [glossed("pl:za:ADP", "behind"), glossed("pl:zaba:NOUN", "frog"), glossed("pl:zawsze:ADV", "always"), glossed("pl:zbir:NOUN", "thug")],
+    [],
+    {},
+  );
+  const rowsRead = async (query: Sql) => {
+    const { text, params } = compile(query);
+    return (
+      await env.LEXICON_PL.prepare(text)
+        .bind(...params)
+        .all()
+    ).meta.rows_read;
+  };
+  assert.equal(await rowsRead(QUERIES.search("lex/1", "z")), 4);
+  await loadSearchPrefix(env, "pl", "lex/1", "z", [{ key: "zawsze", lemma_id: "pl:zawsze:ADV", zipf: 550 }]);
+  assert.deepEqual(
+    await Promise.all([QUERIES.searchPrefix, QUERIES.searchExact, QUERIES.search].map((query) => rowsRead(query("lex/1", "z")))),
+    [1, 0, 1],
+  );
+});
+
 test("anyone can read it, from any origin", async () => {
   const app = setup();
   const response = await client(app, { Origin: "https://example.com" }).lexicons[":lang"].$get({ param: { lang: "pl" } });
@@ -476,6 +501,7 @@ test("each lookup seeks an index, and none sorts rows the index doesn't give in 
     featureSets: QUERIES.featureSets("v", [1, 2]),
     search: QUERIES.search("v", "pie"),
     searchPrefix: QUERIES.searchPrefix("v", "pi"),
+    searchExact: QUERIES.searchExact("v", "pi"),
     listed: QUERIES.listed("v", ["pl:pies:NOUN", "pl:kot:NOUN"]),
   };
   const plans = await Promise.all(
