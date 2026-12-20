@@ -1,4 +1,5 @@
-import type { ApiError } from "@skolia/shared/api";
+import type { ApiError } from "./api.ts";
+import { ApiError as ApiErrorSchema } from "./schemas.ts";
 
 type Failure = ApiError["error"];
 
@@ -53,4 +54,14 @@ export function describeApiError(error: Failure): string {
     default:
       return MESSAGE[error.code];
   }
+}
+
+/** The error a failed response carries, described, or its status. */
+export async function failure(response: Response): Promise<Error> {
+  const body: unknown = await response.json().catch(() => null);
+  const structured = ApiErrorSchema.safeParse(body);
+  if (structured.success) return new Error(describeApiError(structured.data.error));
+  // Older API deployments and the separate lexicon API still send a string.
+  const legacy = body && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : null;
+  return new Error(legacy ?? `${response.status} ${response.statusText}`);
 }

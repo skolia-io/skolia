@@ -41,7 +41,12 @@ test("the guard finds SQL run other than from a Sql", () => {
 test("no source outside the tests runs SQL other than from a Sql", () => {
   const files = DIRS.flatMap((dir) =>
     readdirSync(join(ROOT, dir), { recursive: true, encoding: "utf8" })
-      .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts") && !file.split("/").includes("node_modules"))
+      .filter(
+        (file) =>
+          file.endsWith(".ts") &&
+          !file.endsWith(".test.ts") &&
+          !file.split("/").some((part) => part === "node_modules" || part === ".wrangler"),
+      )
       .map((file) => join(ROOT, dir, file)),
   );
   assert.ok(files.length > 10, `only ${files.length} files`);

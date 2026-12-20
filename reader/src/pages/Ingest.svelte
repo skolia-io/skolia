@@ -3,7 +3,7 @@
   import { describeIngestFailure } from "../lib/ingest-failures.ts";
   import { createQuery } from "@tanstack/svelte-query";
   import { LANGUAGE_INFO, type IngestedDocument, type StageTime, type User } from "@skolia/shared/api";
-  import Button from "../components/Button.svelte";
+  import Button from "@skolia/lexicon-ui/Button.svelte";
   import Page from "../components/Page.svelte";
   import { signIn } from "../lib/api.ts";
   import { OUTCOME_LABELS, STAGE_LABELS, ago, between, duration, liveStatus } from "../lib/ingest.ts";

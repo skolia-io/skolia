@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ApiError } from "@skolia/shared/schemas";
+import { ApiError } from "./schemas.ts";
 import { describeApiError } from "./api-errors.ts";
 
 test("formats structured errors without server prose", () => {

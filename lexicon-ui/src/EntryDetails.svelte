@@ -5,11 +5,17 @@
   import { langTag } from "@skolia/shared/lang";
   import { relationLabel, type RankedSense } from "@skolia/shared/lexicon";
   import type { Table } from "@skolia/shared/paradigm";
-  import type { polishUses } from "../lib/valency.ts";
   import Button from "./Button.svelte";
   import ParadigmTable from "./ParadigmTable.svelte";
 
-  type Use = ReturnType<typeof polishUses>[number];
+  /** A way the word is used: its head, then a pattern whose case labels are marked; here,
+   * the way the sentence it's read in uses it. */
+  type Use = {
+    readonly head: string;
+    readonly pattern: readonly { readonly text: string; readonly label: boolean }[];
+    readonly tags: readonly string[];
+    readonly here: boolean;
+  };
 
   /** An entry's meanings, relations, uses and tables, as the word sheet and the dictionary
    * show them. relationHref: where a relation links, when it does. */

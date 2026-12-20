@@ -7,10 +7,11 @@
   import Dictionary from "./pages/Dictionary.svelte";
   import DictionaryEntry from "./pages/DictionaryEntry.svelte";
   import Explore from "./pages/Explore.svelte";
-  import { parseDictionary, type DictionaryRoute } from "./lib/dictionary.ts";
+  import type { DictionaryRoute } from "@skolia/lexicon-ui/routes";
+  import { dictionary as dictionaryRoutes } from "./lib/lexicon.ts";
   import Ingest from "./pages/Ingest.svelte";
   import { userQuery } from "./lib/queries.ts";
-  import Button from "./components/Button.svelte";
+  import Button from "@skolia/lexicon-ui/Button.svelte";
   import Nav from "./components/Nav.svelte";
   import Reader from "./pages/reader/Reader.svelte";
   import ReadingList from "./pages/ReadingList.svelte";
@@ -43,7 +44,7 @@
     if (hash === "#/settings") return { page: "settings" };
     if (hash === "#/about") return { page: "about" };
     if (hash === "#/analysis") return { page: "ingest" };
-    const dictionary = parseDictionary(hash);
+    const dictionary = dictionaryRoutes.parse(hash);
     if (dictionary !== null) return dictionary;
     // After the id, a word in the text (lib/link.ts), which Reader reads
     const [, doc] = /^#\/doc\/([^?]+)(?:\?.*)?$/.exec(hash) ?? [];

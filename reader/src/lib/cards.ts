@@ -14,7 +14,8 @@ import {
 import { langOf, type Card, type CardId, type CardKey, type Lang, type LemmaId, type Paginated } from "@skolia/shared/api";
 import type { Entry } from "@skolia/shared/schema";
 import type { Cursor } from "@skolia/shared/page";
-import { deleteCard, LexiconVersionChanged, listCards } from "./api.ts";
+import { LexiconVersionChanged } from "@skolia/lexicon-ui/api";
+import { deleteCard, listCards } from "./api.ts";
 import { entryQuery, lexiconInfoQuery } from "./lexicon.ts";
 import { cardsChanged, userQuery } from "./queries.ts";
 

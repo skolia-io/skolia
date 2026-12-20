@@ -4,6 +4,12 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    better-auth:
+      specifier: 1.7.12
+      version: 1.7.12
+
 overrides:
   '@standard-community/standard-openapi': 0.2.11
 
@@ -160,6 +166,71 @@ importers:
         specifier: 4.158.0
         version: 4.158.0(@cloudflare/workers-types@5.20261104.1)(@types/node@26.6.5)
 
+  lexicon-app:
+    dependencies:
+      '@skolia/lexicon-ui':
+        specifier: workspace:*
+        version: link:../lexicon-ui
+      '@skolia/shared':
+        specifier: workspace:*
+        version: link:../lib/ts
+      '@tanstack/svelte-query':
+        specifier: 6.3.6
+        version: 6.3.6(svelte@5.57.2)
+      svelte:
+        specifier: 5.57.2
+        version: 5.57.2
+    devDependencies:
+      '@skolia/lexicon':
+        specifier: workspace:*
+        version: link:../lexicon-api
+      '@sveltejs/vite-plugin-svelte':
+        specifier: 7.3.1
+        version: 7.3.1(svelte@5.57.2)(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@types/node':
+        specifier: 26.6.5
+        version: 26.6.5
+      svelte-check:
+        specifier: 4.7.7
+        version: 4.7.7(picomatch@4.0.7)(svelte@5.57.2)(typescript@6.0.3)
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vite:
+        specifier: 8.3.4
+        version: 8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
+
+  lexicon-ui:
+    dependencies:
+      '@skolia/shared':
+        specifier: workspace:*
+        version: link:../lib/ts
+      '@tanstack/svelte-query':
+        specifier: 6.3.6
+        version: 6.3.6(svelte@5.57.2)
+      hono:
+        specifier: 4.13.16
+        version: 4.13.16
+      svelte:
+        specifier: 5.57.2
+        version: 5.57.2
+    devDependencies:
+      '@skolia/lexicon':
+        specifier: workspace:*
+        version: link:../lexicon-api
+      '@sveltejs/vite-plugin-svelte':
+        specifier: 7.3.1
+        version: 7.3.1(svelte@5.57.2)(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@types/node':
+        specifier: 26.6.5
+        version: 26.6.5
+      svelte-check:
+        specifier: 4.7.7
+        version: 4.7.7(picomatch@4.0.7)(svelte@5.57.2)(typescript@6.0.3)
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
   lib/ts:
     dependencies:
       zod:
@@ -184,6 +255,9 @@ importers:
 
   reader:
     dependencies:
+      '@skolia/lexicon-ui':
+        specifier: workspace:*
+        version: link:../lexicon-ui
       '@skolia/shared':
         specifier: workspace:*
         version: link:../lib/ts

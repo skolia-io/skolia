@@ -11,7 +11,7 @@ _default:
     @just --list
 
 # Typecheck and lint everything
-check: (lint "api") (lint "e2e") (lint "ingest") (lint "lexicon-api") (lint "oauth-proxy") (lint "reader") (lint "lib/ts") (lint "util") (lint "analysis") (lint "lexicon") (lint "lib/py") (lint "terraform")
+check: (lint "api") (lint "e2e") (lint "ingest") (lint "lexicon-api") (lint "lexicon-app") (lint "lexicon-ui") (lint "oauth-proxy") (lint "reader") (lint "lib/ts") (lint "util") (lint "analysis") (lint "lexicon") (lint "lib/py") (lint "terraform")
 
 # One project's checks and tests, CI's check job for it: a workspace package's directory, analysis or terraform (infra/plan.py projects)
 check-project project: (lint project) && (unit project)
@@ -64,7 +64,7 @@ unit project:
 
 # Format everything just check checks the format of
 fmt:
-    pnpm exec oxfmt --write api e2e ingest lexicon-api oauth-proxy reader lib/ts util infra package.json .oxfmtrc.json .oxlintrc.json
+    pnpm exec oxfmt --write api e2e ingest lexicon-api lexicon-app lexicon-ui oauth-proxy reader lib/ts util infra package.json .oxfmtrc.json .oxlintrc.json
     uv run --locked ruff format analysis lexicon lib/py infra/*.py curated/*.py
     terraform -chdir=infra fmt -recursive
 
@@ -74,7 +74,7 @@ lint-rust manifest="Cargo.toml":
     cargo clippy --manifest-path "$1" --workspace --all-targets --all-features -- -D warnings -D clippy::pedantic
 
 # Unit tests, and the built Worker's Durable Object in workerd
-test: build (unit "api") (unit "e2e") (unit "ingest") (unit "lexicon-api") (unit "oauth-proxy") (unit "reader") (unit "lib/ts") (unit "util") (unit "analysis") (unit "lexicon") (unit "lib/py")
+test: build (unit "api") (unit "e2e") (unit "ingest") (unit "lexicon-api") (unit "lexicon-ui") (unit "oauth-proxy") (unit "reader") (unit "lib/ts") (unit "util") (unit "analysis") (unit "lexicon") (unit "lib/py")
 
 # Screenshots of the reader's pages (reader/screenshots) in Playwright's Linux image, so they come
 # out the same on a Mac and in CI. --update-snapshots accepts what changed. --ipc=host, as
@@ -86,9 +86,9 @@ screenshot *args:
         mcr.microsoft.com/playwright:v$(node -p 'require("./reader/package.json").devDependencies["@playwright/test"]')-noble \
         node_modules/.bin/playwright test "$@"
 
-# The reader and the API bundle (api/dist, for the workerd tests)
+# The reader, the lexicon app, which the lexicon Worker serves, and the API bundle (api/dist, for the workerd tests)
 build:
-    pnpm --filter @skolia/reader build
+    pnpm --filter @skolia/reader --filter @skolia/lexicon-app build
     pnpm --dir api exec wrangler deploy --dry-run --outdir dist --env dev
 
 # Write the API's and the lexicon's OpenAPI specs (api/openapi.json, lexicon-api/openapi.json) from their routes;
@@ -100,7 +100,7 @@ openapi:
 # wrangler dev (all four Workers, the ingest container, local D1/R2/queue) and the reader's Vite server,
 # with the curated texts in curated/ synced once the API is up
 [parallel]
-dev: dev-api dev-reader dev-sync-curated
+dev: dev-api dev-reader dev-lexicon dev-sync-curated
 
 # Waits up to 30 minutes for wrangler dev (dev-api builds the ingest images first), then just sync-curated local
 dev-sync-curated:
@@ -120,7 +120,7 @@ dev-sync-curated:
 # wrangler dev on :8787 with local state in api/.wrangler/state
 [working-directory('api')]
 dev-api: install images env-local
-    pnpm --filter @skolia/reader build
+    pnpm --filter @skolia/reader --filter @skolia/lexicon-app build
     pnpm exec wrangler d1 migrations apply DB --local --env dev </dev/null
     for lang in {{ langs }}; do pnpm exec wrangler d1 migrations apply "LEXICON_$(tr a-z A-Z <<<"$lang")" -c ../lexicon-api/wrangler.jsonc --local --persist-to .wrangler/state --env dev </dev/null; done
     pnpm exec wrangler d1 migrations apply INGEST_DB -c ../ingest/wrangler.jsonc --local --persist-to .wrangler/state --env dev </dev/null
@@ -148,6 +148,10 @@ env-local:
 # Vite on :5173, proxying /api to :8787
 dev-reader: install
     pnpm --filter @skolia/reader dev --port 5173 --strictPort
+
+# The lexicon app's Vite on :5174, proxying /v1 to the lexicon through :8787's /api/lexicon
+dev-lexicon: install
+    pnpm --filter @skolia/lexicon-app dev --port 5174 --strictPort
 
 # Build each language's ingest image with Nix and load it into Docker for wrangler dev
 images:
@@ -261,6 +265,7 @@ deploy-lexicon env:
     case {{ env }} in pr-*) sample="--sample 3000" ;; *) sample= ;; esac
     infra/plan.py deploying {{ env }} lexicon-worker
     infra/load-lexicon.py config {{ env }} $sample
+    pnpm --filter @skolia/lexicon-app build
     pnpm --dir lexicon-api exec wrangler deploy -c wrangler.{{ env }}.jsonc --env {{ env }}
     infra/plan.py deployed {{ env }} lexicon-worker
 

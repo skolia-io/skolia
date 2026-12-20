@@ -4,7 +4,7 @@
   import type { Pronunciation } from "@skolia/shared/schema";
   import { pinyinText } from "@skolia/shared/lexicon";
   import type { Readings } from "@skolia/lexicon/app";
-  import { readingsNote } from "../lib/lexicon.ts";
+  import { readingsNote } from "./readings.ts";
 
   /** A word's IPA, each under its accents, after its pinyin if it has some. readings: its
    * readings by character, shown when they aren't the dictionary's own. lemma: the dictionary

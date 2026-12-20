@@ -6,10 +6,10 @@
   import { signIn } from "../lib/api.ts";
   import { queryReadingLists, createReadingListEdit, findReadingLists } from "../lib/reading-lists.ts";
   import { hashQuery, readReadingList } from "../lib/filters.ts";
-  import Button from "../components/Button.svelte";
+  import Button from "@skolia/lexicon-ui/Button.svelte";
   import Page from "../components/Page.svelte";
   import ReadingListContents from "../components/ReadingListContents.svelte";
-  import SearchField from "../components/SearchField.svelte";
+  import SearchField from "@skolia/lexicon-ui/SearchField.svelte";
 
   let { user }: { user: User | null | undefined } = $props();
   let query = $state(hashQuery(location.hash));
