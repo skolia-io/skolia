@@ -165,6 +165,15 @@ test("nav drawer", async ({ page, isMobile }) => {
   await expect(page).toHaveScreenshot("nav-drawer.png");
 });
 
+test("dictionary, languages", async ({ page }) => {
+  await open(page, "#/dictionary", { signedIn: false });
+  await page.getByRole("link", { name: /Polski/ }).click();
+  await expect(page.getByRole("link", { name: "Polish: pick another language" })).toBeVisible();
+  await page.goto("#/dictionary");
+  await page.mouse.move(1, 700);
+  await expect(page).toHaveScreenshot("dictionary-languages.png", { fullPage: true });
+});
+
 test("dictionary, search", async ({ page }) => {
   await open(page, "#/dictionary/pl?q=sk", { signedIn: false });
   await expect(page.getByRole("link", { name: /sklep/ })).toBeVisible();

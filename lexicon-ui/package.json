@@ -12,6 +12,7 @@
     "./theme.css": "./src/theme.css",
     "./Button.svelte": "./src/Button.svelte",
     "./SearchField.svelte": "./src/SearchField.svelte",
+    "./LanguagePicker.svelte": "./src/LanguagePicker.svelte",
     "./EntryDetails.svelte": "./src/EntryDetails.svelte",
     "./ParadigmTable.svelte": "./src/ParadigmTable.svelte",
     "./Pronunciations.svelte": "./src/Pronunciations.svelte",

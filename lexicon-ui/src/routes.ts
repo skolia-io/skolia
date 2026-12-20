@@ -7,6 +7,8 @@ export type DictionaryRoute =
   | { readonly page: "entry"; readonly id: LemmaId };
 
 export type DictionaryRoutes = {
+  /** The languages to pick a search's from. */
+  readonly languagesHref: string;
   readonly searchHref: (lang: Lang, q: string) => string;
   readonly entryHref: (id: LemmaId) => string;
   /** The route a location hash is, or null when it's none of the dictionary's. */
@@ -19,6 +21,7 @@ export function dictionaryRoutes(prefix: string): DictionaryRoutes {
   const entryPath = new RegExp(`^${escaped}/entry/(.+)$`);
   const searchPath = new RegExp(`^${escaped}(?:/([a-z]+))?/?$`);
   return {
+    languagesHref: `${prefix}/`,
     searchHref: (lang, q) => `${prefix}/${lang}${q === "" ? "" : `?${new URLSearchParams({ q }).toString()}`}`,
     entryHref: (id) => `${prefix}/entry/${encodeURIComponent(id)}`,
     parse(hash) {
