@@ -6,7 +6,7 @@
   import { pinyinText } from "@skolia/shared/lexicon";
   import { UPOS_LABEL } from "@skolia/shared/ud";
   import { getLexicon } from "./context.ts";
-  import SearchField from "./SearchField.svelte";
+  import SearchField from "@skolia/controls/SearchField.svelte";
 
   const SEARCH_DELAY_MS = 150;
 

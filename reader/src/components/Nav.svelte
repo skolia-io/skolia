@@ -3,7 +3,7 @@
   import type { User } from "@skolia/shared/api";
   import { signIn, signOut } from "../lib/api.ts";
   import { forgetUser } from "../lib/queries.ts";
-  import Button from "@skolia/lexicon-ui/Button.svelte";
+  import Button from "@skolia/controls/Button.svelte";
 
   let {
     page,

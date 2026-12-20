@@ -8,11 +8,6 @@
     "./context": "./src/context.ts",
     "./routes": "./src/routes.ts",
     "./readings": "./src/readings.ts",
-    "./storage": "./src/storage.ts",
-    "./theme.css": "./src/theme.css",
-    "./Button.svelte": "./src/Button.svelte",
-    "./SearchField.svelte": "./src/SearchField.svelte",
-    "./LanguagePicker.svelte": "./src/LanguagePicker.svelte",
     "./EntryDetails.svelte": "./src/EntryDetails.svelte",
     "./ParadigmTable.svelte": "./src/ParadigmTable.svelte",
     "./Pronunciations.svelte": "./src/Pronunciations.svelte",
@@ -24,6 +19,7 @@
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "@skolia/controls": "workspace:*",
     "@skolia/shared": "workspace:*",
     "@tanstack/svelte-query": "6.3.6",
     "hono": "4.13.16",

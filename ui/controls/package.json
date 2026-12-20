@@ -1,0 +1,22 @@
+{
+  "name": "@skolia/controls",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./Button.svelte": "./src/Button.svelte",
+    "./SearchField.svelte": "./src/SearchField.svelte",
+    "./LanguagePicker.svelte": "./src/LanguagePicker.svelte"
+  },
+  "scripts": {
+    "check": "svelte-check --fail-on-warnings"
+  },
+  "dependencies": {
+    "@skolia/shared": "workspace:*",
+    "svelte": "5.57.2"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "svelte-check": "4.7.7",
+    "typescript": "6.0.3"
+  }
+}

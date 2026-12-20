@@ -3,7 +3,7 @@
   import type { Lang, ReadingListId } from "@skolia/shared/api";
   import { createReadingListDocuments, createReadingListChange } from "../lib/reading-lists.ts";
   import DocumentList from "./DocumentList.svelte";
-  import Button from "@skolia/lexicon-ui/Button.svelte";
+  import Button from "@skolia/controls/Button.svelte";
   let { id, lang, controls }: { id: ReadingListId; lang: Lang | undefined; controls: Snippet } = $props();
   const texts = createReadingListDocuments(
     () => id,
