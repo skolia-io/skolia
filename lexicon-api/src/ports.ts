@@ -47,6 +47,23 @@ export const MAX_CHARACTERS_READ = 16;
 /** A form's audio, and its readings where its language reads by character. */
 export type FormAudio = StoredAudio & { readonly readings?: Readings };
 
+/** The most results a search gives. */
+export const MAX_SEARCH_RESULTS = 50;
+
+/** The prefix matches a search reads, at most, before it ranks them. */
+export const SEARCH_WINDOW = 1000;
+
+/** An entry a search found: enough to list it, and its id to look it up. */
+export type SearchResult = {
+  readonly lemmaId: LemmaId;
+  readonly lemma: string;
+  /** How a dictionary writes it, when not as lemma: соба́ка. */
+  readonly canonical: string | null;
+  readonly upos: Upos;
+  readonly gloss: string | null;
+  readonly pronunciation: Pronunciation | null;
+};
+
 /** Each language's lexicon. A version's rows don't change once loaded, so a caller reads
  * the version first (served) and looks up in it: what it caches under a version is what
  * that version has. */
@@ -61,4 +78,7 @@ export interface Lexicon {
   resolve(lang: Lang, version: string, id: LemmaId, include: Include): Promise<Found>;
   /** The entries spelt lemma, one per part of speech, MAX_HOMOGRAPHS at most, in version. */
   byLemma(lang: Lang, version: string, lemma: string, include: Include): Promise<Found>;
+  /** The entries a spelling starts with, folded (search.ts), best first: spelt so, then
+   * folded so, then names last, then the most frequent. */
+  search(lang: Lang, version: string, query: string, limit: number): Promise<readonly SearchResult[]>;
 }

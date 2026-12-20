@@ -3,7 +3,7 @@
 import * as z from "zod";
 import { UPOS } from "@skolia/shared/api";
 import * as schemas from "@skolia/shared/schemas";
-import { MAX_CHARACTERS_READ, MAX_INCOMING, READING_SOURCES } from "./ports.ts";
+import { MAX_CHARACTERS_READ, MAX_INCOMING, MAX_SEARCH_RESULTS, READING_SOURCES } from "./ports.ts";
 
 export const License = z
   .object({
@@ -122,6 +122,34 @@ export const FormAudio = z
   .meta({ id: "FormAudio" });
 
 export const IdParam = z.object({ id: schemas.LemmaId });
+
+export const SearchQuery = z.object({
+  q: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .describe("The start of a spelling: any case, with or without diacritics, stress marks or tones; pinyin for Chinese"),
+  limit: z.coerce.number().int().min(1).max(MAX_SEARCH_RESULTS).default(20),
+  version: Version,
+});
+
+export const SearchResults = z
+  .object({
+    results: z.array(
+      z.object({
+        lemmaId: schemas.LemmaId,
+        lemma: z.string(),
+        canonical: z.string().nullable().describe("How a dictionary writes it, when not as lemma: соба́ка"),
+        upos: z.enum(UPOS),
+        gloss: z.string().nullable().describe("Its first sense's gloss"),
+        pronunciation: schemas.Pronunciation.nullable().describe("The lemma's first pronunciation"),
+      }),
+    ),
+  })
+  .meta({ id: "SearchResults", description: "Entries whose spelling or reading starts with the query, best first" });
+
+export type SearchResultsBody = z.output<typeof SearchResults>;
 
 export type EntryBody = z.output<typeof Entry>;
 

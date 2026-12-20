@@ -28,6 +28,7 @@ import {
   type UserId as UserIdType,
 } from "@skolia/shared/api";
 import { caseReasonFor } from "../src/lib/case-explanations.ts";
+import { fold } from "@skolia/lexicon/search";
 import { readingParts } from "@skolia/shared/lang/zh/ruby";
 import { analysisKey, statusKey, textKey } from "@skolia/shared/keys";
 import { MAX_TEXT_LENGTH, type Blob, type Entry, type Feats, type Pronunciation, type Recording, type Status } from "@skolia/shared/schema";
@@ -291,6 +292,25 @@ const lexicon: Lexicon = {
   },
   byLemma: async (_lang, _version, lemma) =>
     found(Object.keys(lexiconEntries).flatMap((id) => (lexiconEntries[id]?.lemma === lemma ? (entry(LemmaId.parse(id)) ?? []) : []))),
+  search: async (lang, _version, query, limit) =>
+    Object.entries(lexiconEntries)
+      .flatMap(([id, found]) =>
+        id.startsWith(`${lang}:`) &&
+        [found.lemma, found.canonical].some((spelling) => spelling != null && fold(spelling).startsWith(fold(query)))
+          ? [
+              {
+                lemmaId: LemmaId.parse(id),
+                lemma: found.lemma,
+                canonical: found.canonical ?? null,
+                upos: found.upos,
+                gloss: found.senses[0]?.gloss ?? null,
+                pronunciation: dictionary.pronunciations[`${found.lemma}:${found.upos}`]?.[0] ?? null,
+              },
+            ]
+          : [],
+      )
+      .toSorted((a, b) => a.lemma.length - b.lemma.length || a.lemma.localeCompare(b.lemma))
+      .slice(0, limit),
 };
 
 function found(entries: readonly Entry[]): Found {

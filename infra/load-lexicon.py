@@ -75,6 +75,7 @@ TABLES = {
     "relation": ("source_id", "ord"),
     "featureset": ("id", "feature"),
     "form_pronunciation": ("form", "upos"),
+    "search_key": ("key", "lemma_id"),
 }
 """The tables the export fills, copied column for column, since it has D1's schema, with
 each one's primary key but version."""
@@ -220,6 +221,9 @@ def exported(
         if keep is not None and table == "relation":
             source = columns.index("source_id")
             rows = (row for row in rows if row[source] in keep)
+        if keep is not None and table == "search_key":
+            keyed = columns.index("lemma_id")
+            rows = (row for row in rows if row[keyed] in keep)
         if words is not None and table == "form_pronunciation":
             form = columns.index("form")
             rows = (row for row in rows if str(row[form]).lower() in words)

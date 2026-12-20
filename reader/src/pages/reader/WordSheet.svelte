@@ -29,7 +29,7 @@
   import { formTables } from "@skolia/shared/paradigm";
   import { CASE_NAME, featureWords, posLabel, roleLabel } from "@skolia/shared/ud";
   import Button from "../../components/Button.svelte";
-  import ParadigmTable from "../../components/ParadigmTable.svelte";
+  import EntryDetails from "../../components/EntryDetails.svelte";
   import Pronunciations from "../../components/Pronunciations.svelte";
   import Recordings from "../../components/Recordings.svelte";
   import type { AudioAnnotation, Clip } from "../../lib/annotations.ts";
@@ -160,7 +160,6 @@
   let usesFor = $state<number | null>(null);
   const allSenses = $derived(sensesFor === piece.id);
   const allUses = $derived(usesFor === piece.id);
-  const SHOWN_USES = 5;
 
   /** "kogoś/czegoś [gen.]" -> the words, and the bracketed labels to style apart. */
   const client = useQueryClient();
@@ -615,115 +614,30 @@
       {/if}
 
       {#if word.partOfWord === null}
-        {#if word.senses.length > 0}
-          <ol class="senses">
-            {#each allSenses ? word.senses : word.senses.slice(0, SHOWN_SENSES) as { sense, fits }, i (i)}
-              <li class={{ other: !fits }}>
-                {#if sense.canonical}<span class="sense-word" lang={langTag(lang)}>{sense.canonical}</span>{/if}
-                {sense.gloss}
-                {#if sense.tags.length > 0}
-                  <span class="tags">{sense.tags.join(", ")}</span>
-                {/if}
-                {#each sense.examples ?? [] as example, j (j)}
-                  <div class="example">
-                    <span lang={langTag(lang)}>{example.text}</span>
-                    {#if example.translation}
-                      <span class="muted"> — {example.translation}</span>
-                    {/if}
-                  </div>
-                {/each}
-              </li>
-            {/each}
-          </ol>
-          {#if word.senses.length > SHOWN_SENSES}
-            <Button variant="link" onclick={() => (sensesFor = allSenses ? null : piece.id)}>
-              {allSenses ? "Fewer meanings" : `All ${word.senses.length} meanings`}
-            </Button>
-          {/if}
-        {:else if word.loading}
-          <p class="muted" role="status">Loading dictionary entry…</p>
-        {:else if word.lookupError}
-          <p class="muted" role="status">Couldn’t load the dictionary entry.</p>
-        {:else}
-          <p class="muted">No dictionary meaning yet.</p>
-        {/if}
-
-        {#if word.entry && word.entry.relations.length > 0}
-          <ul class="relations">
-            {#each word.entry.relations as relation (relation.kind + relation.lemma)}
-              <li>
-                {relationLabel(relation)}
-                <span lang={langTag(lang)}>{relation.lemma}</span>
-              </li>
-            {/each}
-          </ul>
-        {/if}
-
-        {#if word.uses.length > 0}
-          <div class="frames">
-            <h3>Used with</h3>
-            <ul lang={langTag(lang)}>
-              {#each allUses ? word.uses : word.uses.slice(0, SHOWN_USES) as frame, i (i)}
-                <li class={{ here: frame.here }}>
-                  {#if frame.here}
-                    <span class="here-label" lang="en">in this sentence</span>
-                  {/if}
-                  <span class="frame-head">{frame.head}</span>
-                  {#each frame.pattern as part, j (j)}
-                    {#if part.label}
-                      <span class="case-label">{part.text}</span>
-                    {:else}
-                      {part.text}
-                    {/if}
-                  {/each}
-                  {#if frame.tags.length > 0}
-                    <span class="tags">{frame.tags.join(", ")}</span>
-                  {/if}
-                </li>
-              {/each}
-            </ul>
-            {#if word.uses.length > SHOWN_USES}
-              <Button variant="link" onclick={() => (usesFor = allUses ? null : piece.id)}>
-                {allUses ? "Fewer" : `All ${word.uses.length} uses`}
-              </Button>
+        <EntryDetails
+          lang={lang}
+          senses={word.senses}
+          relations={word.entry?.relations ?? []}
+          uses={word.uses}
+          idioms={word.idioms}
+          tables={word.tables}
+          formsOpen={sheet.forms}
+          allSenses={allSenses}
+          ontoggleSenses={() => (sensesFor = allSenses ? null : piece.id)}
+          allUses={allUses}
+          ontoggleUses={() => (usesFor = allUses ? null : piece.id)}
+          shownSenses={SHOWN_SENSES}
+        >
+          {#snippet empty()}
+            {#if word.loading}
+              <p class="muted" role="status">Loading dictionary entry…</p>
+            {:else if word.lookupError}
+              <p class="muted" role="status">Couldn’t load the dictionary entry.</p>
+            {:else}
+              <p class="muted">No dictionary meaning yet.</p>
             {/if}
-          </div>
-        {/if}
-
-        {#if word.idioms.length > 0}
-          <details class="frames">
-            <summary>Idioms ({word.idioms.length})</summary>
-            <ul lang={langTag(lang)}>
-              {#each word.idioms as frame, i (i)}
-                <li class={{ here: frame.here }}>
-                  {#if frame.here}
-                    <span class="here-label" lang="en">in this sentence</span>
-                  {/if}
-                  <span class="frame-head">{frame.head}</span>
-                  {#each frame.pattern as part, j (j)}
-                    {#if part.label}
-                      <span class="case-label">{part.text}</span>
-                    {:else}
-                      {part.text}
-                    {/if}
-                  {/each}
-                  {#if frame.tags.length > 0}
-                    <span class="tags">{frame.tags.join(", ")}</span>
-                  {/if}
-                </li>
-              {/each}
-            </ul>
-            <p class="muted small">Fixed words are shown in their dictionary form.</p>
-          </details>
-        {/if}
-
-        {#each word.tables as table (table.title)}
-          <ParadigmTable
-            lang={lang}
-            table={table}
-            bind:open={() => sheet.forms[table.title] ?? false, (open) => (sheet.forms[table.title] = open ?? false)}
-          />
-        {/each}
+          {/snippet}
+        </EntryDetails>
       {/if}
     </section>
   {/each}
@@ -1088,90 +1002,5 @@
   .why-label {
     font-weight: 600;
     margin-right: 0.3rem;
-  }
-
-  .senses {
-    padding-left: 1.4rem;
-    margin: 0.6rem 0;
-  }
-
-  .senses li {
-    margin-bottom: 0.4rem;
-  }
-
-  .senses li.other {
-    color: var(--muted);
-  }
-
-  .tags {
-    font-size: 0.75rem;
-    color: var(--muted);
-    margin-left: 0.3rem;
-  }
-
-  .sense-word {
-    color: var(--muted);
-    margin-right: 0.3rem;
-  }
-
-  .example {
-    font-size: 0.9rem;
-    font-style: italic;
-    margin-top: 0.15rem;
-  }
-
-  .relations {
-    padding-left: 1.2rem;
-    font-size: 0.95rem;
-  }
-
-  .frames h3,
-  .frames summary {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-    margin: 1rem 0 0.3rem;
-    cursor: default;
-  }
-
-  .frames summary {
-    cursor: pointer;
-  }
-
-  .frames ul {
-    list-style: none;
-    padding: 0;
-    margin: 0.2rem 0;
-  }
-
-  .frames li {
-    padding: 0.15rem 0;
-    line-height: 1.5;
-  }
-
-  .frames li.here {
-    border-left: 3px solid var(--trigger);
-    padding-left: 0.5rem;
-    background: color-mix(in srgb, var(--trigger) 10%, transparent);
-    border-radius: 0 6px 6px 0;
-  }
-
-  .here-label {
-    display: block;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--trigger);
-  }
-
-  .frame-head {
-    font-weight: 600;
-  }
-
-  .case-label {
-    font-size: 0.75rem;
-    color: var(--accent);
-    margin-left: 0.15rem;
   }
 </style>

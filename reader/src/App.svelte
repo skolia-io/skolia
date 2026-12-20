@@ -4,7 +4,10 @@
   import * as schemas from "@skolia/shared/schemas";
   import About from "./pages/About.svelte";
   import Cards from "./pages/Cards.svelte";
+  import Dictionary from "./pages/Dictionary.svelte";
+  import DictionaryEntry from "./pages/DictionaryEntry.svelte";
   import Explore from "./pages/Explore.svelte";
+  import { parseDictionary, type DictionaryRoute } from "./lib/dictionary.ts";
   import Ingest from "./pages/Ingest.svelte";
   import { userQuery } from "./lib/queries.ts";
   import Button from "./components/Button.svelte";
@@ -24,7 +27,8 @@
     | { page: "settings" }
     | { page: "about" }
     | { page: "ingest" }
-    | { page: "reader"; id: DocumentId };
+    | { page: "reader"; id: DocumentId }
+    | DictionaryRoute;
 
   function parse(hash: string): Route {
     // After the path, a list's filters (lib/filters.ts), which the list reads
@@ -39,6 +43,8 @@
     if (hash === "#/settings") return { page: "settings" };
     if (hash === "#/about") return { page: "about" };
     if (hash === "#/analysis") return { page: "ingest" };
+    const dictionary = parseDictionary(hash);
+    if (dictionary !== null) return dictionary;
     // After the id, a word in the text (lib/link.ts), which Reader reads
     const [, doc] = /^#\/doc\/([^?]+)(?:\?.*)?$/.exec(hash) ?? [];
     const id = schemas.DocumentId.safeParse(doc);
@@ -103,6 +109,15 @@
     <Settings user={user} />
   {:else if route.page === "about"}
     <About />
+  {:else if route.page === "dictionary"}
+    <!-- Its own search, typed, is in the address already: only a new language starts it again -->
+    {#key route.lang}
+      <Dictionary />
+    {/key}
+  {:else if route.page === "entry"}
+    {#key route.id}
+      <DictionaryEntry id={route.id} />
+    {/key}
   {:else if route.page === "ingest"}
     <Ingest user={user} />
   {:else}

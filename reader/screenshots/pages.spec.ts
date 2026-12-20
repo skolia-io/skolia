@@ -165,6 +165,20 @@ test("nav drawer", async ({ page, isMobile }) => {
   await expect(page).toHaveScreenshot("nav-drawer.png");
 });
 
+test("dictionary, search", async ({ page }) => {
+  await open(page, "#/dictionary/pl?q=sk", { signedIn: false });
+  await expect(page.getByRole("link", { name: /sklep/ })).toBeVisible();
+  await expect(page).toHaveScreenshot("dictionary-search.png", { fullPage: true });
+  await page.getByRole("link", { name: /sklep/ }).click();
+  await expect(page.getByRole("heading", { name: "sklep", level: 2 })).toBeVisible();
+});
+
+test("dictionary, entry", async ({ page }) => {
+  await open(page, "#/dictionary/entry/pl%3Asklep%3ANOUN", { signedIn: false });
+  await expect(page.getByRole("heading", { name: "sklep", level: 2 })).toBeVisible();
+  await expect(page).toHaveScreenshot("dictionary-entry.png", { fullPage: true });
+});
+
 test("about", async ({ page }) => {
   await open(page, "#/about");
   await expect(page).toHaveScreenshot("about.png");

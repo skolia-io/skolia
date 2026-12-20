@@ -4058,9 +4058,22 @@ psa	PROPN	$VERSION	{"pronunciations":[{"ipa":"/psa/"}],"recordings":[]}
 ## meta (key, value)
 attribution	Meanings and pronunciations from Wiktionary (https://en.wiktionary.org) via kaikki.org, CC BY-SA 4.0; recordings of words from Wikimedia Commons (https://commons.wikimedia.org), mostly Lingua Libre's, each credited and licensed on its file page; forms from Morfeusz 2 / SGJP (http://morfeusz.sgjp.pl), BSD 2-clause; verb valency from Walenty, IPI PAN (http://zil.ipipan.waw.pl/Walenty), CC BY-SA 4.0
 lang	pl
-version	12+kaikki-b587661bc6d6+morfeusz-1.99.15+commons-00ee1937c274
+version	13+kaikki-b587661bc6d6+morfeusz-1.99.15+commons-00ee1937c274
 ## relation (source_id, version, ord, target_lemma, target_id, kind, data)
 pl:bzikać:VERB	$VERSION	0	bzykać	NULL	variant-of	{"tags": ["intransitive", "regional"]}
 pl:golić:VERB	$VERSION	0	zgolić	pl:zgolić:VERB	aspect-partner	{"aspect": "Perf"}
 pl:piesek:NOUN	$VERSION	0	pies	pl:pies:NOUN	derived-from	{"how": "diminutive"}
 pl:zgolić:VERB	$VERSION	0	golić	pl:golić:VERB	derived-from	{"how": "perfective"}
+## search_key (key, version, lemma_id, zipf)
+bzikac	$VERSION	pl:bzikać:VERB	0
+dziekuje	$VERSION	pl:dziękuję:INTJ	555
+galaktyka	$VERSION	pl:galaktyka:NOUN	315
+golic	$VERSION	pl:golić:VERB	315
+i	$VERSION	pl:i:CCONJ	742
+i	$VERSION	pl:i:PART	742
+kot	$VERSION	pl:kot:NOUN	446
+ktory	$VERSION	pl:który:DET	614
+pani	$VERSION	pl:pani:NOUN	551
+pies	$VERSION	pl:pies:NOUN	470
+piesek	$VERSION	pl:piesek:NOUN	380
+zgolic	$VERSION	pl:zgolić:VERB	247

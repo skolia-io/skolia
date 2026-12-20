@@ -1715,6 +1715,71 @@
         "required": ["pronunciations", "recordings"],
         "additionalProperties": false
       },
+      "SearchResults": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lemmaId": {
+                  "$ref": "#/components/schemas/LemmaId"
+                },
+                "lemma": {
+                  "type": "string"
+                },
+                "canonical": {
+                  "description": "How a dictionary writes it, when not as lemma: соба́ка",
+                  "type": ["string", "null"]
+                },
+                "upos": {
+                  "type": "string",
+                  "enum": [
+                    "ADJ",
+                    "ADP",
+                    "ADV",
+                    "AUX",
+                    "CCONJ",
+                    "DET",
+                    "INTJ",
+                    "NOUN",
+                    "NUM",
+                    "PART",
+                    "PRON",
+                    "PROPN",
+                    "PUNCT",
+                    "SCONJ",
+                    "SYM",
+                    "VERB",
+                    "X"
+                  ]
+                },
+                "gloss": {
+                  "description": "Its first sense's gloss",
+                  "type": ["string", "null"]
+                },
+                "pronunciation": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Pronunciation"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The lemma's first pronunciation"
+                }
+              },
+              "required": ["lemmaId", "lemma", "canonical", "upos", "gloss", "pronunciation"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["results"],
+        "additionalProperties": false,
+        "description": "Entries whose spelling or reading starts with the query, best first"
+      },
       "Entries": {
         "type": "object",
         "properties": {
@@ -2126,6 +2191,157 @@
               ]
             },
             "required": true
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Pin the lookup to the version from GET /v1/lexicons/{lang} to enable edge caching"
+          }
+        ]
+      }
+    },
+    "/v1/lexicons/{lang}/search": {
+      "get": {
+        "operationId": "getV1LexiconsByLangSearch",
+        "tags": ["Lexicon"],
+        "summary": "Search by spelling",
+        "description": "The entries whose spelling starts with q, ignoring case, diacritics and stress marks, or in Chinese whose pinyin does (with or without tones and spaces): spelt as q first, then folded to it, then names last, then the most frequent. When more than 1,000 spellings start with q, only the first 1,000 in alphabetical order are ranked.",
+        "responses": {
+          "200": {
+            "description": "The entries found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The representation matches If-None-Match"
+          },
+          "400": {
+            "description": "The request doesn't fit its schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "const": "invalid-request"
+                        },
+                        "path": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": ["code", "path"]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No lexicon version is served",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "const": "lexicon-unavailable"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The requested version is no longer served",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "const": "lexicon-version-changed"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lang",
+            "schema": {
+              "$ref": "#/components/schemas/Lang"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": true,
+            "description": "The start of a spelling: any case, with or without diacritics, stress marks or tones; pinyin for Chinese"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
           },
           {
             "in": "query",

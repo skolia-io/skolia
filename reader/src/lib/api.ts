@@ -4,7 +4,7 @@
 // (lib/ts/schema.gen.ts); the API is ours, so it's trusted to match.
 import { hc } from "hono/client";
 import type { AppType } from "@skolia/api/app";
-import type { AppType as LexiconApp, EntriesBody, FormAudio } from "@skolia/lexicon/app";
+import type { AppType as LexiconApp, EntriesBody, FormAudio, SearchResultsBody } from "@skolia/lexicon/app";
 import {
   ANNOTATION_PAGE,
   MAX_LOOKUP,
@@ -338,6 +338,16 @@ export async function getFormAudio(lang: Lang, form: string, upos: Upos, version
   if (response.status === 409) throw new LexiconVersionChanged("The lexicon changed during lookup");
   if (!response.ok) throw await failure(response);
   return (await response.json()) as FormAudio;
+}
+
+export async function searchLexicon(lang: Lang, q: string, version: string | null): Promise<SearchResultsBody> {
+  const response: Response = await lexicon.lexicons[":lang"].search.$get(
+    { param: { lang }, query: { q, ...(version === null ? {} : { version }) } },
+    { init: { credentials: "omit" } },
+  );
+  if (response.status === 409) throw new LexiconVersionChanged("The lexicon changed during the search");
+  if (!response.ok) throw await failure(response);
+  return (await response.json()) as SearchResultsBody;
 }
 
 export async function getLexiconInfo(lang: Lang) {

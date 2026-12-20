@@ -10,7 +10,7 @@
     user,
     onerror,
   }: {
-    page: "explore" | "list" | "upload" | "review" | "cards" | "settings" | "about" | "ingest" | "reader";
+    page: "explore" | "dictionary" | "entry" | "list" | "upload" | "review" | "cards" | "settings" | "about" | "ingest" | "reader";
     user: User | null | undefined;
     onerror: (message: string) => void;
   } = $props();
@@ -44,9 +44,10 @@
     }
   }
 
-  /** The drawer's icons, drawn in 16 by 16 with strokes: a compass, an open book, an arrow up out of a tray, a stack of cards, an i in a circle. */
+  /** The drawer's icons, drawn in 16 by 16 with strokes: a compass, a closed book, an open book, an arrow up out of a tray, a stack of cards, an i in a circle. */
   const ICONS = {
     explore: "M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13ZM10.5 5.5 9 9 5.5 10.5 7 7Z",
+    dictionary: "M3 2.5h7.5a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2ZM3 11.5a2 2 0 0 1 2-2h7.5M6 5.5h4",
     list: "M2 3h4a2 2 0 0 1 2 2v8a1.5 1.5 0 0 0-1.5-1.5H2ZM14 3h-4a2 2 0 0 0-2 2v8a1.5 1.5 0 0 1 1.5-1.5H14Z",
     upload: "M8 11V2.5M4.5 6 8 2.5 11.5 6M2.5 10.5v3h11v-3",
     review: "M3 5h8v8.5H3ZM5.5 2.5H13V11",
@@ -80,6 +81,7 @@
   {/snippet}
   <nav id="nav-drawer" popover bind:this={drawer}>
     {@render link("#/", "Explore", page === "explore", ICONS.explore, false)}
+    {@render link("#/dictionary", "Dictionary", page === "dictionary" || page === "entry", ICONS.dictionary, false)}
     {#if user}
       {@render link("#/list", "Reading lists", page === "list", ICONS.list, false)}
       {@render link("#/upload", "Upload", page === "upload", ICONS.upload, false)}
