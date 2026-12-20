@@ -52,6 +52,16 @@ class AudioRow(NamedTuple):
     """{"pronunciations": [...], "recordings": [...]} as JSON."""
 
 
+class SearchPrefix(NamedTuple):
+    """An entry a prefix many keys start with finds, at its rank among them (search.prefixes)."""
+
+    prefix: str
+    rank: int
+    key: str
+    lemma_id: str
+    zipf: int
+
+
 class SearchKey(NamedTuple):
     """A folded spelling an entry is found by (search.keys)."""
 
@@ -73,6 +83,7 @@ class Contents:
     """The feature sets paradigms point into, by id."""
     audio: Sequence[AudioRow] = ()
     search_keys: Sequence[SearchKey] = ()
+    search_prefixes: Sequence[SearchPrefix] = ()
 
 
 def write(path: Path, migrations: Path, contents: Contents) -> None:
@@ -118,6 +129,14 @@ def write(path: Path, migrations: Path, contents: Contents) -> None:
         db.executemany(
             "INSERT INTO search_key (key, version, lemma_id, zipf) VALUES (?, ?, ?, ?)",
             ((k.key, version, k.lemma_id, k.zipf) for k in contents.search_keys),
+        )
+        db.executemany(
+            "INSERT INTO search_prefix (prefix, version, rank, key, lemma_id, zipf)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                (p.prefix, version, p.rank, p.key, p.lemma_id, p.zipf)
+                for p in contents.search_prefixes
+            ),
         )
 
 

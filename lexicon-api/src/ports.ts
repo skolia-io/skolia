@@ -53,6 +53,10 @@ export const MAX_SEARCH_RESULTS = 50;
 /** The prefix matches a search reads, at most, before it ranks them. */
 export const SEARCH_WINDOW = 1000;
 
+/** How many of a prefix's ranked entries a search reads, when the build listed it because more
+ * than SEARCH_WINDOW keys start with it (search_prefix). */
+export const SEARCH_PREFIX_TOP = 100;
+
 /** An entry a search found: enough to list it, and its id to look it up. */
 export type SearchResult = {
   readonly lemmaId: LemmaId;

@@ -12,6 +12,7 @@ import {
   type Found,
   type Include,
   type Incoming,
+  SEARCH_PREFIX_TOP,
   SEARCH_WINDOW,
   type Lexicon,
   type SearchResult,
@@ -141,12 +142,17 @@ export class D1Lexicon implements Lexicon {
     const folded = fold(query);
     if (folded === "") return [];
     const db = this.dbs[lang];
-    const { results } = await prepare(db, QUERIES.search(version, folded)).all();
+    // A prefix more keys start with than the window holds has the build's ranked list: those
+    // and the keys spelt as the query, which the window starts with
+    const [listedPrefix, window] = await db.batch([
+      prepare(db, QUERIES.searchPrefix(version, folded)),
+      prepare(db, QUERIES.search(version, folded)),
+    ]);
+    const windowed = (window?.results ?? []).map((row) => KeyRow.parse(row));
+    const prefixed = (listedPrefix?.results ?? []).map((row) => KeyRow.parse(row));
+    const found = prefixed.length === 0 ? windowed : [...windowed.filter((row) => row.key === folded), ...prefixed];
     const typed = query.trim().toLowerCase();
-    const keys = results.map((row) => {
-      const { key, lemma_id, zipf } = KeyRow.parse(row);
-      return { key, zipf, id: lemma_id, ...parseLemmaId(lemma_id) };
-    });
+    const keys = found.map(({ key, lemma_id, zipf }) => ({ key, zipf, id: lemma_id, ...parseLemmaId(lemma_id) }));
     const rank = (row: (typeof keys)[number]) => [
       row.lemma.toLowerCase() === typed ? 0 : 1,
       row.key === folded ? 0 : 1,
@@ -315,6 +321,11 @@ export const QUERIES = {
     sql`SELECT key, lemma_id, zipf FROM search_key
        WHERE key >= ${folded} AND key < ${folded + PREFIX_END} AND version = ${version}
        ORDER BY key LIMIT ${SEARCH_WINDOW}`,
+  /** A prefix's ranked entries, when the build listed them (lexicon/search.py prefixes). */
+  searchPrefix: (version: string, folded: string) =>
+    sql`SELECT key, lemma_id, zipf FROM search_prefix
+       WHERE prefix = ${folded} AND version = ${version}
+       ORDER BY rank LIMIT ${SEARCH_PREFIX_TOP}`,
   /** What a search lists of each entry it found. */
   listed: (version: string, ids: readonly LemmaId[]) =>
     sql`SELECT lemma_id, data ->> '$.canonical' AS canonical, data ->> '$.senses[0].gloss' AS gloss
