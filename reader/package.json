@@ -11,8 +11,10 @@
     "screenshots": "playwright test"
   },
   "dependencies": {
+    "@skolia/controls": "workspace:*",
     "@skolia/lexicon-ui": "workspace:*",
     "@skolia/shared": "workspace:*",
+    "@skolia/theme": "workspace:*",
     "@tanstack/svelte-query": "6.3.6",
     "hono": "4.13.16",
     "svelte": "5.57.2"

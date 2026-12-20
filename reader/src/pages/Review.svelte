@@ -19,7 +19,7 @@
   import type { Entry, Sense } from "@skolia/shared/schema";
   import { formTables, lemmaTables, type Table } from "@skolia/shared/paradigm";
   import { featureWords, UPOS_LABEL } from "@skolia/shared/ud";
-  import Button from "@skolia/lexicon-ui/Button.svelte";
+  import Button from "@skolia/controls/Button.svelte";
   import Page from "../components/Page.svelte";
   import ParadigmTable from "@skolia/lexicon-ui/ParadigmTable.svelte";
   import Pronunciations from "@skolia/lexicon-ui/Pronunciations.svelte";

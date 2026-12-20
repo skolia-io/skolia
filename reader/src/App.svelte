@@ -11,7 +11,7 @@
   import { dictionary as dictionaryRoutes } from "./lib/lexicon.ts";
   import Ingest from "./pages/Ingest.svelte";
   import { userQuery } from "./lib/queries.ts";
-  import Button from "@skolia/lexicon-ui/Button.svelte";
+  import Button from "@skolia/controls/Button.svelte";
   import Nav from "./components/Nav.svelte";
   import Reader from "./pages/reader/Reader.svelte";
   import ReadingList from "./pages/ReadingList.svelte";

@@ -1,7 +1,7 @@
 // How the reader shows a text (Settings' rubyOverWords, textScale and textScaleByLang):
 // signed in, the account's settings; signed out, this browser's.
 import { isLang, MAX_TEXT_SCALE, MIN_TEXT_SCALE, type Lang, type Settings, type User } from "@skolia/shared/api";
-import { browserStorage } from "@skolia/lexicon-ui/storage";
+import { browserStorage } from "./storage.ts";
 
 export type Display = Pick<Settings, "rubyOverWords" | "textScale" | "textScaleByLang">;
 

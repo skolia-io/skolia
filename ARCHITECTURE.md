@@ -115,6 +115,7 @@ flowchart TB
     APIS["api/"]
     LXS["lexicon-api/ (Worker, migrations)"]
     LXU["lexicon-ui/, lexicon-app/ (the dictionary)"]
+    UI["ui/controls/, ui/theme/ (shared controls, design tokens)"]
     TFS["infra/*.tf"]
   end
   subgraph Nix["analysis/flake.nix"]
@@ -153,6 +154,8 @@ flowchart TB
   APIS -.->|"type AppType"| RDR
   SH --> LXU
   LXU --> RDR
+  UI --> LXU
+  UI --> RDR
   LXS -.->|"type AppType"| LXU
   LXU -->|"lexicon app assets"| DLX
   PY --> VENV

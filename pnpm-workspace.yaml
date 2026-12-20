@@ -8,6 +8,8 @@ packages:
   - oauth-proxy
   - reader
   - lib/ts
+  - ui/controls
+  - ui/theme
   - util
 # One better-auth for the API and the OAuth proxy, which pass each other its encrypted
 # sign-in state and profile

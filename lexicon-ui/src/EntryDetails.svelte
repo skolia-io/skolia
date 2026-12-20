@@ -5,7 +5,7 @@
   import { langTag } from "@skolia/shared/lang";
   import { relationLabel, type RankedSense } from "@skolia/shared/lexicon";
   import type { Table } from "@skolia/shared/paradigm";
-  import Button from "./Button.svelte";
+  import Button from "@skolia/controls/Button.svelte";
   import ParadigmTable from "./ParadigmTable.svelte";
 
   /** A way the word is used: its head, then a pattern whose case labels are marked; here,

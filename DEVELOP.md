@@ -6,7 +6,9 @@
 | `lexicon/` | the lexicon build: Kaikki's extract to each language's SQLite file in the lexicon Worker's D1 schema | Python, uv |
 | `lexicon-api/` | `skolia-lexicon`: the lexicon Worker, its API at /v1 and the lexicon app at its root | TypeScript, Hono on Workers |
 | `lexicon-app/` | the lexicon app: the dictionary on its own, which the lexicon Worker serves | Svelte 5, TypeScript, Vite |
-| `lexicon-ui/` | the dictionary's pages and lookups, and the design tokens, which the reader and the lexicon app share | Svelte 5, TypeScript |
+| `lexicon-ui/` | the dictionary's pages and lookups, which the reader and the lexicon app share | Svelte 5, TypeScript |
+| `ui/controls/` | controls the reader and the dictionary share: buttons, the search field, the language picker | Svelte 5, TypeScript |
+| `ui/theme/` | the design tokens: colours, fonts and sizes, as CSS variables | CSS |
 | `api/` | `skolia-api`: documents, import, serving analyses and bundles | TypeScript, Hono on Workers |
 | `ingest/` | `skolia-ingest`'s Worker: runs ingest for each document (a Workflow) and the analysis containers | TypeScript, Workers |
 | `reader/` | the reader app (phone and desktop) | Svelte 5, TypeScript, Vite |

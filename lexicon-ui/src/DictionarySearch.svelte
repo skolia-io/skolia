@@ -1,6 +1,6 @@
 <script lang="ts">
   import { getLexicon } from "./context.ts";
-  import LanguagePicker from "./LanguagePicker.svelte";
+  import LanguagePicker from "@skolia/controls/LanguagePicker.svelte";
   import WordSearch from "./WordSearch.svelte";
 
   /** The languages to pick from, or a picked one's search. A new language is a new location, and

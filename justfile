@@ -11,7 +11,7 @@ _default:
     @just --list
 
 # Typecheck and lint everything
-check: (lint "api") (lint "e2e") (lint "ingest") (lint "lexicon-api") (lint "lexicon-app") (lint "lexicon-ui") (lint "oauth-proxy") (lint "reader") (lint "lib/ts") (lint "util") (lint "analysis") (lint "lexicon") (lint "lib/py") (lint "terraform")
+check: (lint "api") (lint "e2e") (lint "ingest") (lint "lexicon-api") (lint "lexicon-app") (lint "lexicon-ui") (lint "oauth-proxy") (lint "reader") (lint "lib/ts") (lint "ui/controls") (lint "ui/theme") (lint "util") (lint "analysis") (lint "lexicon") (lint "lib/py") (lint "terraform")
 
 # One project's checks and tests, CI's check job for it: a workspace package's directory, analysis or terraform (infra/plan.py projects)
 check-project project: (lint project) && (unit project)
@@ -44,7 +44,7 @@ lint project:
         ;;
       *)
         pnpm exec oxfmt --check {{ project }} package.json .oxfmtrc.json .oxlintrc.json
-        pnpm exec oxlint {{ project }}
+        pnpm exec oxlint --no-error-on-unmatched-pattern {{ project }}
         pnpm --filter ./{{ project }} run --if-present check
         case {{ project }} in api | lexicon-api) redocly lint {{ project }}/openapi.json ;; esac
         case {{ project }} in lexicon-api) infra/load-lexicon.py config local --check ;; esac
@@ -64,7 +64,7 @@ unit project:
 
 # Format everything just check checks the format of
 fmt:
-    pnpm exec oxfmt --write api e2e ingest lexicon-api lexicon-app lexicon-ui oauth-proxy reader lib/ts util infra package.json .oxfmtrc.json .oxlintrc.json
+    pnpm exec oxfmt --write api e2e ingest lexicon-api lexicon-app lexicon-ui oauth-proxy reader lib/ts ui util infra package.json .oxfmtrc.json .oxlintrc.json
     uv run --locked ruff format analysis lexicon lib/py infra/*.py curated/*.py
     terraform -chdir=infra fmt -recursive
 
@@ -74,7 +74,7 @@ lint-rust manifest="Cargo.toml":
     cargo clippy --manifest-path "$1" --workspace --all-targets --all-features -- -D warnings -D clippy::pedantic
 
 # Unit tests, and the built Worker's Durable Object in workerd
-test: build (unit "api") (unit "e2e") (unit "ingest") (unit "lexicon-api") (unit "lexicon-ui") (unit "oauth-proxy") (unit "reader") (unit "lib/ts") (unit "util") (unit "analysis") (unit "lexicon") (unit "lib/py")
+test: build (unit "api") (unit "e2e") (unit "ingest") (unit "lexicon-api") (unit "lexicon-ui") (unit "oauth-proxy") (unit "reader") (unit "lib/ts") (unit "ui/controls") (unit "ui/theme") (unit "util") (unit "analysis") (unit "lexicon") (unit "lib/py")
 
 # Screenshots of the reader's pages (reader/screenshots) in Playwright's Linux image, so they come
 # out the same on a Mac and in CI. --update-snapshots accepts what changed. --ipc=host, as
