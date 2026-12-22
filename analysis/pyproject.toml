@@ -7,7 +7,7 @@ requires-python = ">=3.12,<3.14"
 dependencies = [
     "stanza>=1.15",
     "morfeusz2>=1.99",
-    "transformers>=5.22.1",
+    "transformers>=5.25.0",
     "combo-nlp==4.0.14",
     # Listed only to pick its source below; COMBO and Stanza are what need it
     "torch==2.15.0",
